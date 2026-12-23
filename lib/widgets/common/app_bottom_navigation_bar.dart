@@ -1,3 +1,4 @@
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/glass/glass_runtime.dart';
@@ -16,13 +17,15 @@ class AppNavItem {
   final String label;
 }
 
-/// App-wide transparent, elevated bottom navigation.
+/// App-wide bottom navigation.
 ///
-/// Deliberately renders no background platter, blur layer or selection pill:
-/// the bar floats transparently over the ambient app background with lightly
-/// shadowed icons/labels, and selection is communicated the iOS way through
-/// tint, weight and a subtle scale/glow. This also removes the package tab
-/// bar's shader/backdrop-group cost from the most frequently visible screen.
+/// Glass mode uses the package's native iOS 26/27 floating
+/// [GlassTabBar.bottom] capsule with adaptive quality separation (full quality
+/// for the moving lens, lightweight standard track) and joins the enclosing
+/// [GlassScaffold] hoisted backdrop group for a single shared backdrop read.
+///
+/// Battery saver / reduce-transparency falls back to a zero-shader transparent
+/// elevated bar so the navigation remains fully usable on every device.
 class AppBottomNavigationBar extends StatelessWidget
     implements PreferredSizeWidget {
   const AppBottomNavigationBar({
@@ -30,16 +33,207 @@ class AppBottomNavigationBar extends StatelessWidget
     required this.items,
     required this.selectedIndex,
     required this.onSelected,
-    this.height = 60,
+    this.popoverItems = const [],
+    this.popoverSelectedIndex,
+    this.onPopoverSelected,
+    this.popoverLabel = 'Science',
+    this.popoverIcon = Icons.science_outlined,
+    this.popoverSelectedIcon = Icons.science,
+    this.height = 62,
+    this.verticalPadding = 12,
   });
 
   final List<AppNavItem> items;
   final int selectedIndex;
   final ValueChanged<int> onSelected;
+
+  /// Secondary destinations merged into the native pull-down popover attached to
+  /// the floating tab bar (for example Math, Physics and Chemistry).
+  final List<AppNavItem> popoverItems;
+  final int? popoverSelectedIndex;
+  final ValueChanged<int>? onPopoverSelected;
+  final String popoverLabel;
+  final IconData popoverIcon;
+  final IconData popoverSelectedIcon;
   final double height;
+  final double verticalPadding;
 
   @override
-  Size get preferredSize => Size.fromHeight(height + 8);
+  Size get preferredSize => Size.fromHeight(height + verticalPadding * 2);
+
+  @override
+  Widget build(BuildContext context) {
+    final runtime = context.glassRuntime;
+    if (runtime.solidFallback) {
+      return _SolidTransparentNav(
+        items: items,
+        selectedIndex: selectedIndex,
+        onSelected: onSelected,
+        popoverItems: popoverItems,
+        popoverSelectedIndex: popoverSelectedIndex,
+        onPopoverSelected: onPopoverSelected,
+        popoverLabel: popoverLabel,
+        popoverIcon: popoverIcon,
+        popoverSelectedIcon: popoverSelectedIcon,
+        height: height,
+      );
+    }
+
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final primary = colorScheme.primary;
+    final onSurfaceVariant = colorScheme.onSurfaceVariant;
+    final design = runtime.design;
+    final performance = runtime.performance;
+    final reduceMotion = context.isReduceMotionEnabled;
+    final effectiveQuality = runtime.effectiveQuality ?? performance.maxQuality;
+    final backgroundQuality =
+        performance.tabBarBackgroundQuality.index > effectiveQuality.index
+        ? effectiveQuality
+        : performance.tabBarBackgroundQuality;
+
+    // GlassScaffold/CupertinoPageScaffold provide no Material ancestor. Wrap
+    // the tab bar in a transparent Material so its Text labels get a proper
+    // DefaultTextStyle instead of Flutter's debug fallback style (yellow
+    // underlines / mismatched metrics).
+    return Material(
+      type: MaterialType.transparency,
+      child: GlassTabBar.bottom(
+        tabs: [
+          for (final item in items)
+            GlassTab(
+              icon: Icon(item.icon),
+              activeIcon: Icon(item.selectedIcon),
+              label: item.label,
+              semanticsIdentifier: item.label,
+            ),
+        ],
+        selectedIndex: selectedIndex,
+        onTabSelected: (index) {
+          if (index != selectedIndex) {
+            AppHaptics.tap(context, strength: AppHapticStrength.selection);
+            onSelected(index);
+          }
+        },
+        extraButton: popoverItems.isEmpty
+            ? null
+            : GlassTabBarExtraButton.menu(
+                icon: Icon(
+                  popoverSelectedIndex != null
+                      ? popoverSelectedIcon
+                      : popoverIcon,
+                ),
+                label: popoverLabel,
+                selected: popoverSelectedIndex != null,
+                size: design.tabBarHeight,
+                placement: GlassExtraButtonPlacement.right,
+                menuWidth: 238,
+                menuItems: [
+                  for (var i = 0; i < popoverItems.length; i++)
+                    () {
+                      final item = popoverItems[i];
+                      final isSelected = popoverSelectedIndex == i;
+                      return GlassMenuItem(
+                        title: item.label,
+                        icon: Icon(
+                          isSelected ? item.selectedIcon : item.icon,
+                          size: 20,
+                          color: isSelected
+                              ? primary
+                              : onSurfaceVariant.withValues(alpha: 0.85),
+                        ),
+                        trailing: isSelected
+                            ? Icon(
+                                Icons.check_rounded,
+                                size: 18,
+                                color: primary,
+                              )
+                            : null,
+                        semanticsSelected: isSelected,
+                        onTap: () {
+                          AppHaptics.tap(
+                            context,
+                            strength: AppHapticStrength.selection,
+                          );
+                          onPopoverSelected?.call(i);
+                        },
+                      );
+                    }(),
+                ],
+              ),
+        barHeight: design.tabBarHeight,
+        horizontalPadding: design.tabBarHorizontalPadding,
+        verticalPadding: design.tabBarVerticalPadding,
+        barBorderRadius: GlassDefaults.capsuleRadius,
+        iconSize: design.tabBarIconSize,
+        selectedIconColor: primary,
+        unselectedIconColor: onSurfaceVariant.withValues(alpha: 0.65),
+        selectedLabelColor: primary,
+        unselectedLabelColor: onSurfaceVariant.withValues(alpha: 0.65),
+        selectedLabelStyle: CosmicTypography.inter.copyWith(
+          fontSize: design.tabBarSelectedFontSize,
+          fontWeight: FontWeight.w700,
+        ),
+        unselectedLabelStyle: CosmicTypography.inter.copyWith(
+          fontSize: design.tabBarUnselectedFontSize,
+          fontWeight: FontWeight.w500,
+        ),
+        indicatorColor: primary.withValues(
+          alpha: design.tabBarIndicatorOpacity,
+        ),
+        quality: effectiveQuality,
+        // Keep the static track on the single-pass shader while the moving lens
+        // keeps the user's tier. On minimal both resolve to minimal.
+        backgroundQuality: backgroundQuality,
+        // The lifted lens magnification warps labels differently on Android
+        // GLES. Use the clean single-layer indicator so every tab keeps the same
+        // icon/label scale and only tint/weight/indicator show selection.
+        maskingQuality: MaskingQuality.off,
+        indicatorJelly: reduceMotion
+            ? IndicatorJellyPhysics.disabled
+            : IndicatorJellyPhysics.native,
+        indicatorLens: IndicatorLensOptics.disabled,
+        magnification: 1.0,
+        interactionBehavior: reduceMotion
+            ? GlassInteractionBehavior.none
+            : (performance.enableDynamicLighting
+                  ? GlassInteractionBehavior.full
+                  : GlassInteractionBehavior.scaleOnly),
+        pressScale: reduceMotion ? 1.0 : 1.04,
+        glowDuration: design.motion.normal,
+        enableBlend: true,
+        groupBackdrop: true,
+        adaptiveBrightness: false,
+      ),
+    );
+  }
+}
+
+/// Zero-shader fallback used for battery saver / reduce transparency.
+class _SolidTransparentNav extends StatelessWidget {
+  const _SolidTransparentNav({
+    required this.items,
+    required this.selectedIndex,
+    required this.onSelected,
+    required this.popoverItems,
+    required this.popoverSelectedIndex,
+    required this.onPopoverSelected,
+    required this.popoverLabel,
+    required this.popoverIcon,
+    required this.popoverSelectedIcon,
+    required this.height,
+  });
+
+  final List<AppNavItem> items;
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
+  final List<AppNavItem> popoverItems;
+  final int? popoverSelectedIndex;
+  final ValueChanged<int>? onPopoverSelected;
+  final String popoverLabel;
+  final IconData popoverIcon;
+  final IconData popoverSelectedIcon;
+  final double height;
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +259,7 @@ class AppBottomNavigationBar extends StatelessWidget
             children: [
               for (var i = 0; i < items.length; i++)
                 Expanded(
-                  child: _NavTab(
+                  child: _SolidNavTab(
                     item: items[i],
                     selected: i == selectedIndex,
                     primary: primary,
@@ -82,6 +276,24 @@ class AppBottomNavigationBar extends StatelessWidget
                     },
                   ),
                 ),
+              if (popoverItems.isNotEmpty)
+                SizedBox(
+                  width: 62,
+                  child: _SolidPopoverButton(
+                    items: popoverItems,
+                    selectedIndex: popoverSelectedIndex,
+                    onSelected: onPopoverSelected,
+                    label: popoverLabel,
+                    icon: popoverSelectedIndex != null
+                        ? popoverSelectedIcon
+                        : popoverIcon,
+                    primary: primary,
+                    unselected: unselected,
+                    isDark: isDark,
+                    reduceMotion: reduceMotion,
+                    height: height,
+                  ),
+                ),
             ],
           ),
         ),
@@ -90,8 +302,136 @@ class AppBottomNavigationBar extends StatelessWidget
   }
 }
 
-class _NavTab extends StatelessWidget {
-  const _NavTab({
+class _SolidPopoverButton extends StatelessWidget {
+  const _SolidPopoverButton({
+    required this.items,
+    required this.selectedIndex,
+    required this.onSelected,
+    required this.label,
+    required this.icon,
+    required this.primary,
+    required this.unselected,
+    required this.isDark,
+    required this.reduceMotion,
+    required this.height,
+  });
+
+  final List<AppNavItem> items;
+  final int? selectedIndex;
+  final ValueChanged<int>? onSelected;
+  final String label;
+  final IconData icon;
+  final Color primary;
+  final Color unselected;
+  final bool isDark;
+  final bool reduceMotion;
+  final double height;
+
+  Future<void> _open(BuildContext context, Offset globalPosition) async {
+    final overlayBox =
+        Overlay.of(context).context.findRenderObject() as RenderBox?;
+    if (overlayBox == null) return;
+    final local = overlayBox.globalToLocal(globalPosition);
+    final width = 228.0;
+    final colorScheme = Theme.of(context).colorScheme;
+    final selected = selectedIndex;
+    final picked = await showMenu<int>(
+      context: context,
+      position: RelativeRect.fromLTRB(
+        (local.dx - width / 2).clamp(8.0, overlayBox.size.width - width - 8),
+        overlayBox.size.height - height - 128,
+        (overlayBox.size.width - local.dx - width / 2).clamp(
+          8.0,
+          overlayBox.size.width - width - 8,
+        ),
+        8,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: BorderSide(color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
+      ),
+      color: colorScheme.surfaceContainerHigh,
+      items: [
+        for (var i = 0; i < items.length; i++)
+          PopupMenuItem<int>(
+            value: i,
+            height: 48,
+            child: Row(
+              children: [
+                Icon(
+                  selected == i ? items[i].selectedIcon : items[i].icon,
+                  size: 20,
+                  color: selected == i ? primary : colorScheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    items[i].label,
+                    style: CosmicTypography.inter.copyWith(
+                      fontSize: 14,
+                      fontWeight: selected == i
+                          ? FontWeight.w700
+                          : FontWeight.w500,
+                      color: selected == i ? primary : colorScheme.onSurface,
+                    ),
+                  ),
+                ),
+                if (selected == i)
+                  Icon(Icons.check_rounded, size: 18, color: primary),
+              ],
+            ),
+          ),
+      ],
+    );
+    if (picked != null) {
+      AppHaptics.tap(context, strength: AppHapticStrength.selection);
+      onSelected?.call(picked);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isSelected = selectedIndex != null;
+    final color = isSelected ? primary : unselected;
+    final duration = reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 200);
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: label,
+      excludeSemantics: true,
+      child: Builder(
+        builder: (context) => GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapUp: (details) => _open(context, details.globalPosition),
+          child: Center(
+            child: AnimatedContainer(
+              duration: duration,
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: isSelected
+                    ? primary.withValues(alpha: 0.16)
+                    : (isDark
+                          ? Colors.white.withValues(alpha: 0.06)
+                          : Colors.black.withValues(alpha: 0.04)),
+                border: Border.all(
+                  color: color.withValues(alpha: isSelected ? 0.45 : 0.18),
+                ),
+              ),
+              child: Icon(icon, size: 23, color: color),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SolidNavTab extends StatelessWidget {
+  const _SolidNavTab({
     required this.item,
     required this.selected,
     required this.primary,
@@ -113,7 +453,7 @@ class _NavTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final duration = reduceMotion
         ? Duration.zero
-        : const Duration(milliseconds: 220);
+        : const Duration(milliseconds: 200);
     final color = selected ? primary : unselected;
     final shadows = selected
         ? [

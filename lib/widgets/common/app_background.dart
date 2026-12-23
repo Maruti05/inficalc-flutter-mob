@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/glass/glass_runtime.dart';
+
 /// Static ambient backdrop that gives Liquid Glass something elegant to
 /// refract.
 ///
@@ -19,6 +21,8 @@ class AppBackground extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final primary = colors.primary;
     final secondary = colors.secondary;
+    final design = context.glassRuntime.design;
+    final glowOpacity = design.backgroundGlowOpacity.clamp(0.0, 1.0);
 
     final baseColors = isDark
         ? [
@@ -32,15 +36,21 @@ class AppBackground extends StatelessWidget {
             Color.alphaBlend(secondary.withValues(alpha: 0.12), colors.surface),
           ];
 
-    final glowA = isDark
-        ? primary.withValues(alpha: 0.40)
-        : primary.withValues(alpha: 0.22);
-    final glowB = isDark
-        ? secondary.withValues(alpha: 0.30)
-        : secondary.withValues(alpha: 0.20);
-    final glowC = isDark
-        ? const Color(0xFF7B61FF).withValues(alpha: 0.16)
-        : const Color(0xFF7FB8FF).withValues(alpha: 0.18);
+    final glowA =
+        (isDark
+                ? primary.withValues(alpha: 0.40)
+                : primary.withValues(alpha: 0.22))
+            .withValues(alpha: (isDark ? 0.40 : 0.22) * glowOpacity);
+    final glowB =
+        (isDark
+                ? secondary.withValues(alpha: 0.30)
+                : secondary.withValues(alpha: 0.20))
+            .withValues(alpha: (isDark ? 0.30 : 0.20) * glowOpacity);
+    final glowC =
+        (isDark
+                ? const Color(0xFF7B61FF).withValues(alpha: 0.16)
+                : const Color(0xFF7FB8FF).withValues(alpha: 0.18))
+            .withValues(alpha: (isDark ? 0.16 : 0.18) * glowOpacity);
 
     final background = RepaintBoundary(
       child: Stack(

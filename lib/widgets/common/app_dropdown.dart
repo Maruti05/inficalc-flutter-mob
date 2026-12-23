@@ -5,7 +5,12 @@ import '../../core/design/app_design_tokens.dart';
 import '../../core/glass/glass_runtime.dart';
 import '../../core/theme.dart';
 
-/// Shared styled dropdown selector (glass-friendly solid well inside cards).
+/// Shared native iOS 26/27 pull-down selector backed by the package's
+/// [GlassPullDownButton] + [GlassMenu] (teardrop morph, continuous swipe
+/// selection, checkmark state and screen-reader selection semantics).
+///
+/// Inside a solid card / list tile the trigger automatically inherits the
+/// shader-free solid button style; battery mode forces solid fallback.
 class AppDropdown<T> extends StatelessWidget {
   const AppDropdown({
     super.key,
@@ -18,6 +23,14 @@ class AppDropdown<T> extends StatelessWidget {
     this.iconSize = 18,
     this.dropdownColor,
     this.isDense = true,
+    this.menuWidth = 240,
+    this.buttonHeight,
+    this.buttonWidth,
+    this.icon,
+    this.iconOf,
+    this.semanticLabel,
+    this.useRootOverlay = true,
+    this.expanded = false,
   });
 
   final T value;
@@ -29,44 +42,85 @@ class AppDropdown<T> extends StatelessWidget {
   final double iconSize;
   final Color? dropdownColor;
   final bool isDense;
+  final double menuWidth;
+  final double? buttonHeight;
+  final double? buttonWidth;
+  final Widget? icon;
+  final IconData? Function(T value)? iconOf;
+  final String? semanticLabel;
+  final bool useRootOverlay;
+  final bool expanded;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final tokens = context.tokens;
+    final runtime = context.glassRuntime;
 
-    return DropdownButtonHideUnderline(
-      child: DropdownButton<T>(
-        value: value,
-        isDense: isDense,
-        icon: Icon(
-          Icons.arrow_drop_down,
-          color: iconColor ?? colorScheme.onSurfaceVariant,
-          size: iconSize,
-        ),
-        dropdownColor: dropdownColor ?? colorScheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(tokens.radiusLarge),
-        style:
-            style ??
-            CosmicTypography.inter.copyWith(
-              fontSize: 13,
-              color: colorScheme.onSurface,
-              fontWeight: FontWeight.w600,
-            ),
-        onChanged: onChanged == null
-            ? null
-            : (T? newValue) {
-                if (newValue != null) onChanged!(newValue);
-              },
-        items: [
-          for (final item in items)
-            DropdownMenuItem<T>(
-              value: item,
-              child: Text(labelOf(item), overflow: TextOverflow.ellipsis),
-            ),
-        ],
-      ),
+    Widget buildTrigger(double? width) => GlassPullDownButton(
+      label: labelOf(value),
+      buttonWidth: width,
+      icon:
+          icon ??
+          Icon(
+            Icons.unfold_more_rounded,
+            size: iconSize,
+            color: iconColor ?? colorScheme.onSurfaceVariant,
+          ),
+      semanticLabel: semanticLabel ?? 'Select option',
+      buttonHeight: buttonHeight ?? (isDense ? 36 : 42),
+      menuWidth: menuWidth,
+      menuBorderRadius: 28,
+      menuPadding: const EdgeInsets.symmetric(horizontal: 12),
+      useRootOverlay: useRootOverlay,
+      quality: runtime.effectiveQuality,
+      items: [
+        for (final item in items)
+          GlassMenuItem(
+            title: labelOf(item),
+            icon: iconOf != null
+                ? Icon(
+                    iconOf!(item),
+                    size: 18,
+                    color: colorScheme.onSurfaceVariant,
+                  )
+                : null,
+            titleStyle:
+                style ??
+                CosmicTypography.inter.copyWith(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: colorScheme.onSurface,
+                ),
+            trailing: item == value
+                ? Icon(
+                    Icons.check_rounded,
+                    size: 18,
+                    color: colorScheme.primary,
+                  )
+                : null,
+            semanticsSelected: item == value,
+            onTap: () {
+              if (item != value) onChanged?.call(item);
+            },
+          ),
+      ],
     );
+
+    Widget trigger = expanded && buttonWidth == null
+        ? LayoutBuilder(
+            builder: (context, constraints) => buildTrigger(
+              constraints.hasBoundedWidth ? constraints.maxWidth : null,
+            ),
+          )
+        : buildTrigger(buttonWidth);
+
+    if (runtime.solidFallback) {
+      trigger = InheritedGlassSurfaceStyle(
+        surfaceStyle: GlassSurfaceStyle.solid,
+        child: trigger,
+      );
+    }
+    return trigger;
   }
 }
 

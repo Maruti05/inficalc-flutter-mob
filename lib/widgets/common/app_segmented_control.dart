@@ -33,6 +33,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
     required this.selected,
     required this.onChanged,
     this.layout = AppSegmentedLayout.compact,
+    this.scrollable = false,
     this.expanded = false,
     this.height,
     this.borderRadius,
@@ -47,6 +48,10 @@ class AppSegmentedControl<T> extends StatelessWidget {
   final T selected;
   final ValueChanged<T> onChanged;
   final AppSegmentedLayout layout;
+
+  /// Horizontal natural-width scrollable variant (6+ items / iOS 26 tab-like
+  /// segmented strip). Uses [GlassSegmentedControl.scrollable] in glass mode.
+  final bool scrollable;
   final bool expanded;
   final double? height;
   final double? borderRadius;
@@ -67,21 +72,54 @@ class AppSegmentedControl<T> extends StatelessWidget {
         .indexWhere((s) => s.value == selected)
         .clamp(0, segments.length - 1);
     final accent = selectedColor ?? colorScheme.primary;
-    final controlHeight = height ?? (isTile ? 50.0 : (dense ? 30.0 : 34.0));
-    final effectiveRadius = borderRadius ?? (isTile ? 14.0 : 10.0);
+    final controlHeight =
+        height ?? (scrollable ? 40.0 : (isTile ? 50.0 : (dense ? 30.0 : 34.0)));
+    final effectiveRadius =
+        borderRadius ?? (isTile ? 14.0 : (scrollable ? 1000.0 : 10.0));
+    final performance = runtime.performance;
+    final reduceMotion = context.isReduceMotionEnabled;
+    final interaction = reduceMotion
+        ? GlassInteractionBehavior.none
+        : (performance.enableDynamicLighting
+              ? GlassInteractionBehavior.full
+              : GlassInteractionBehavior.scaleOnly);
+    final masking = performance.enableHighQualityMasking && !reduceMotion
+        ? MaskingQuality.high
+        : MaskingQuality.off;
+    final lens = performance.enablePremiumLensWarp && !reduceMotion
+        ? IndicatorLensOptics.segmentedControl
+        : IndicatorLensOptics.disabled;
 
     final selectedTextStyle = CosmicTypography.inter.copyWith(
-      fontSize: isTile ? 9 : (dense ? 10 : 11),
+      fontSize: isTile ? 9 : (scrollable ? 12 : (dense ? 10 : 11)),
       fontWeight: FontWeight.bold,
       color: accent,
     );
     final unselectedTextStyle = CosmicTypography.inter.copyWith(
-      fontSize: isTile ? 8.5 : (dense ? 10 : 11),
+      fontSize: isTile ? 8.5 : (scrollable ? 12 : (dense ? 10 : 11)),
       fontWeight: FontWeight.w500,
       color: colorScheme.onSurfaceVariant,
     );
 
     if (runtime.solidFallback) {
+      if (scrollable) {
+        return _SolidScrollableSegmentedControl<T>(
+          segments: segments,
+          selected: selected,
+          onChanged: onChanged,
+          height: controlHeight,
+          borderRadius: effectiveRadius,
+          selectedFill:
+              selectedBackgroundColor ?? accent.withValues(alpha: 0.18),
+          unselectedFill: colorScheme.surfaceContainerHighest,
+          borderColor: selectedBorderColor ?? colorScheme.outlineVariant,
+          selectedTextStyle: selectedTextStyle,
+          unselectedTextStyle: unselectedTextStyle,
+          iconColor: colorScheme.onSurfaceVariant,
+          selectedIconColor: accent,
+          reduceMotion: reduceMotion,
+        );
+      }
       return _SolidSegmentedControl<T>(
         segments: segments,
         selected: selected,
@@ -97,6 +135,44 @@ class AppSegmentedControl<T> extends StatelessWidget {
         unselectedTextStyle: unselectedTextStyle,
         iconColor: colorScheme.onSurfaceVariant,
         selectedIconColor: accent,
+      );
+    }
+
+    if (scrollable) {
+      return GlassSegmentedControl.scrollable(
+        segments: [
+          for (final segment in segments)
+            GlassSegment(
+              icon: segment.icon != null ? Icon(segment.icon, size: 18) : null,
+              label: segment.label,
+              semanticLabel: segment.label,
+              id: segment.value,
+            ),
+        ],
+        selectedIndex: selectedIndex,
+        onSegmentSelected: (index) {
+          if (index >= 0 && index < segments.length) {
+            onChanged(segments[index].value);
+          }
+        },
+        height: controlHeight,
+        borderRadius: effectiveRadius,
+        padding: const EdgeInsets.all(2),
+        labelPadding: const EdgeInsets.symmetric(horizontal: 14),
+        iconSize: 18,
+        selectedTextStyle: selectedTextStyle,
+        unselectedTextStyle: unselectedTextStyle,
+        selectedIconColor: accent,
+        unselectedIconColor: colorScheme.onSurfaceVariant,
+        indicatorColor:
+            selectedBackgroundColor ?? accent.withValues(alpha: 0.18),
+        backgroundColor: colorScheme.surfaceContainerHigh.withValues(
+          alpha: 0.55,
+        ),
+        maskingQuality: masking,
+        indicatorLens: lens,
+        useOwnLayer: false,
+        quality: runtime.effectiveQuality,
       );
     }
 
@@ -125,12 +201,12 @@ class AppSegmentedControl<T> extends StatelessWidget {
       unselectedTextStyle: unselectedTextStyle,
       indicatorColor: selectedBackgroundColor ?? accent.withValues(alpha: 0.18),
       backgroundColor: colorScheme.surfaceContainerHigh.withValues(alpha: 0.55),
-      indicatorJelly: runtime.reduceMotion
+      indicatorJelly: reduceMotion
           ? IndicatorJellyPhysics.disabled
           : IndicatorJellyPhysics.native,
-      interactionBehavior: runtime.reduceMotion
-          ? GlassInteractionBehavior.none
-          : GlassInteractionBehavior.full,
+      indicatorLens: lens,
+      interactionBehavior: interaction,
+      maskingQuality: masking,
       useOwnLayer: false,
       quality: runtime.effectiveQuality,
     );
@@ -139,6 +215,112 @@ class AppSegmentedControl<T> extends StatelessWidget {
       control = SizedBox(width: double.infinity, child: control);
     }
     return control;
+  }
+}
+
+/// Opaque horizontal scrollable segmented control for Level 4 fallback.
+class _SolidScrollableSegmentedControl<T> extends StatelessWidget {
+  const _SolidScrollableSegmentedControl({
+    required this.segments,
+    required this.selected,
+    required this.onChanged,
+    required this.height,
+    required this.borderRadius,
+    required this.selectedFill,
+    required this.unselectedFill,
+    required this.borderColor,
+    required this.selectedTextStyle,
+    required this.unselectedTextStyle,
+    required this.iconColor,
+    required this.selectedIconColor,
+    required this.reduceMotion,
+  });
+
+  final List<AppSegment<T>> segments;
+  final T selected;
+  final ValueChanged<T> onChanged;
+  final double height;
+  final double borderRadius;
+  final Color selectedFill;
+  final Color unselectedFill;
+  final Color borderColor;
+  final TextStyle selectedTextStyle;
+  final TextStyle unselectedTextStyle;
+  final Color iconColor;
+  final Color selectedIconColor;
+  final bool reduceMotion;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(borderRadius);
+    final duration = reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 180);
+    return Container(
+      height: height,
+      decoration: BoxDecoration(
+        color: unselectedFill,
+        borderRadius: radius,
+        border: Border.all(color: borderColor.withValues(alpha: 0.6)),
+      ),
+      padding: const EdgeInsets.all(2),
+      clipBehavior: Clip.antiAlias,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final segment in segments)
+              Semantics(
+                button: true,
+                selected: segment.value == selected,
+                label: segment.label,
+                excludeSemantics: true,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    if (segment.value != selected) onChanged(segment.value);
+                  },
+                  child: AnimatedContainer(
+                    duration: duration,
+                    curve: Curves.easeOutCubic,
+                    height: height - 4,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    decoration: BoxDecoration(
+                      color: segment.value == selected
+                          ? selectedFill
+                          : Colors.transparent,
+                      borderRadius: radius,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (segment.icon != null) ...[
+                          Icon(
+                            segment.icon,
+                            size: 17,
+                            color: segment.value == selected
+                                ? selectedIconColor
+                                : iconColor,
+                          ),
+                          const SizedBox(width: 6),
+                        ],
+                        Text(
+                          segment.label,
+                          maxLines: 1,
+                          style: segment.value == selected
+                              ? selectedTextStyle
+                              : unselectedTextStyle,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

@@ -86,14 +86,40 @@ void main() {
     );
 
     expect(find.text('UNIT CONVERTER'), findsOneWidget);
+    expect(find.byType(GlassSegmentedControl), findsNothing);
+    expect(find.byType(GlassPullDownButton), findsNWidgets(3));
     await tester.tap(find.text('7'));
     await tester.pump();
     expect(converter.inputVal, '7');
 
+    // Category selector is a native full-width pull-down menu.
+    await tester.tap(find.text('LENGTH'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('MASS').last);
+    await tester.pumpAndSettle();
+    expect(converter.currentCategory, 'MASS');
+    expect(converter.fromUnit, 'Kilograms');
+
+    // Switch back to Length for the unit selector check.
+    await tester.tap(find.text('MASS'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('LENGTH').last);
+    await tester.pumpAndSettle();
+    expect(converter.currentCategory, 'LENGTH');
+
+    // Native iOS pull-down unit selector opens the glass menu and selects.
+    expect(find.text('Kilometers'), findsOneWidget);
+    await tester.tap(find.text('Kilometers'));
+    await tester.pumpAndSettle();
+    expect(find.text('Miles'), findsWidgets);
+    await tester.tap(find.text('Miles').last);
+    await tester.pumpAndSettle();
+    expect(converter.toUnit, 'Miles');
+
     // Swap button is a reusable AppIconButton.
     await tester.tap(find.byTooltip('Swap units'));
     await tester.pump();
-    expect(converter.fromUnit, 'Kilometers');
+    expect(converter.fromUnit, 'Miles');
   });
 
   testWidgets('Mathematics screen renders shared inputs and chips', (
@@ -197,13 +223,21 @@ void main() {
 
     expect(find.text('Calc'), findsWidgets);
     expect(find.text('Math'), findsWidgets);
+    expect(find.byType(GlassTabBar), findsOneWidget);
 
-    await tester.tapAt(tester.getCenter(find.text('Math').last));
-    await tester.pumpAndSettle();
+    Future<void> tapTab(int index) async {
+      final bar = tester.getRect(find.byType(GlassTabBar));
+      final tabWidth = (bar.width - 32) / 5;
+      await tester.tapAt(
+        Offset(bar.left + 16 + tabWidth * (index + 0.5), bar.center.dy),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await tapTab(1);
     expect(find.text('MATHEMATICS'), findsOneWidget);
 
-    await tester.tapAt(tester.getCenter(find.text('Units').last));
-    await tester.pumpAndSettle();
+    await tapTab(4);
     expect(find.text('UNIT CONVERTER'), findsOneWidget);
   });
 

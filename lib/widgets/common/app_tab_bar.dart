@@ -116,9 +116,19 @@ class _AppTabBarState extends State<AppTabBar> {
       indicatorJelly: runtime.reduceMotion
           ? IndicatorJellyPhysics.disabled
           : IndicatorJellyPhysics.native,
+      indicatorLens:
+          runtime.performance.enablePremiumLensWarp && !runtime.reduceMotion
+          ? IndicatorLensOptics.segmentedControl
+          : IndicatorLensOptics.disabled,
+      maskingQuality:
+          runtime.performance.enableHighQualityMasking && !runtime.reduceMotion
+          ? MaskingQuality.high
+          : MaskingQuality.off,
       interactionBehavior: runtime.reduceMotion
           ? GlassInteractionBehavior.none
-          : GlassInteractionBehavior.full,
+          : (runtime.performance.enableDynamicLighting
+                ? GlassInteractionBehavior.full
+                : GlassInteractionBehavior.scaleOnly),
       useOwnLayer: false,
       quality: runtime.effectiveQuality,
     );

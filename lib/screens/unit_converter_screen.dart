@@ -6,7 +6,6 @@ import '../core/theme.dart';
 import '../providers/converter_provider.dart';
 import '../providers/theme_provider.dart';
 import '../widgets/common/app_button.dart';
-import '../widgets/common/app_choice.dart';
 import '../widgets/common/app_dropdown.dart';
 import '../widgets/common/app_scaffold.dart';
 import '../widgets/common/app_surface.dart';
@@ -33,6 +32,7 @@ class UnitConverterScreen extends StatelessWidget {
     // Only rebuild when precision actually changes (not on unrelated settings).
     final precision = context.select((ThemeProvider p) => p.decimalPrecision);
     final tokens = context.tokens;
+    final colorScheme = Theme.of(context).colorScheme;
 
     return AppScaffold(
       title: 'UNIT CONVERTER',
@@ -40,70 +40,101 @@ class UnitConverterScreen extends StatelessWidget {
         builder: (context, constraints) {
           return Column(
             children: [
-              // Category Selector (Chips)
-              SizedBox(
-                height: 80,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
-                    vertical: AppSpacing.md,
+              // Single native iOS full-width category pull-down. Shows the
+              // active category and accommodates all 10 types in a GlassMenu
+              // without horizontal scrolling, chips, or vertical overflow.
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.sm,
+                  AppSpacing.lg,
+                  AppSpacing.xs,
+                ),
+                child: AppDropdown<String>(
+                  expanded: true,
+                  value: converter.currentCategory,
+                  items: converter.categories.keys.toList(growable: false),
+                  labelOf: (value) => value,
+                  iconOf: (value) => _categoryIcons[value] ?? Icons.category,
+                  icon: Icon(
+                    _categoryIcons[converter.currentCategory] ?? Icons.category,
+                    size: 18,
+                    color: colorScheme.primary,
                   ),
-                  itemCount: converter.categories.length,
-                  separatorBuilder: (_, _) =>
-                      const SizedBox(width: AppSpacing.md),
-                  itemBuilder: (context, index) {
-                    final cat = converter.categories.keys.elementAt(index);
-                    final isSelected = cat == converter.currentCategory;
-                    return AppChip(
-                      label: cat,
-                      icon: _categoryIcons[cat] ?? Icons.category,
-                      monospace: false,
-                      dense: true,
-                      selected: isSelected,
-                      onSelected: (_) => converter.updateCategory(cat),
-                    );
-                  },
+                  buttonHeight: 40,
+                  menuWidth: 230,
+                  style: CosmicTypography.inter.copyWith(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.6,
+                    color: colorScheme.onSurface,
+                  ),
+                  semanticLabel: 'Conversion category',
+                  onChanged: converter.updateCategory,
                 ),
               ),
 
               Expanded(
                 child: Column(
                   children: [
-                    _buildConverterDisplay(
-                      context,
-                      converter,
-                      converter.inputVal,
-                      converter.fromUnit,
-                      isInput: true,
-                      precision: precision,
-                    ),
+                    Expanded(
+                      child: LayoutBuilder(
+                        builder: (context, box) {
+                          return SingleChildScrollView(
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                minHeight: (box.maxHeight - 8).clamp(
+                                  0.0,
+                                  double.infinity,
+                                ),
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  _buildConverterDisplay(
+                                    context,
+                                    converter,
+                                    converter.inputVal,
+                                    converter.fromUnit,
+                                    isInput: true,
+                                    precision: precision,
+                                  ),
 
-                    // SWAP ICON
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 2),
-                      child: AppIconButton(
-                        icon: Icons.swap_vert,
-                        variant: AppIconButtonVariant.tonal,
-                        tooltip: 'Swap units',
-                        minSize: 36,
-                        iconSize: 22,
-                        onPressed: () => converter.swapUnits(precision),
+                                  // SWAP ICON
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 2,
+                                    ),
+                                    child: AppIconButton(
+                                      icon: Icons.swap_vert,
+                                      variant: AppIconButtonVariant.tonal,
+                                      tooltip: 'Swap units',
+                                      minSize: 36,
+                                      iconSize: 22,
+                                      onPressed: () =>
+                                          converter.swapUnits(precision),
+                                    ),
+                                  ),
+
+                                  _buildConverterDisplay(
+                                    context,
+                                    converter,
+                                    converter.outputVal,
+                                    converter.toUnit,
+                                    isInput: false,
+                                    precision: precision,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
                       ),
                     ),
 
-                    _buildConverterDisplay(
-                      context,
-                      converter,
-                      converter.outputVal,
-                      converter.toUnit,
-                      isInput: false,
-                      precision: precision,
-                    ),
-
-                    const Spacer(),
-
-                    // Keypad positioned at the bottom
+                    // Keypad anchored at the bottom; display area scrolls on
+                    // compact screens instead of overflowing.
                     _buildConverterKeypad(
                       context,
                       converter,
@@ -112,7 +143,7 @@ class UnitConverterScreen extends StatelessWidget {
                       tokens,
                     ),
 
-                    const SizedBox(height: AppSpacing.xxl),
+                    const SizedBox(height: AppSpacing.sm),
                   ],
                 ),
               ),
@@ -138,45 +169,50 @@ class UnitConverterScreen extends StatelessWidget {
     final onSurfaceVariant = colorScheme.onSurfaceVariant;
 
     return AppSurface(
-      variant: AppSurfaceVariant.plain,
+      variant: AppSurfaceVariant.card,
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      borderRadius: BorderRadius.circular(18),
-      color: colorScheme.surfaceContainerLowest.withValues(alpha: 0.5),
-      border: Border.all(
-        color: isInput
-            ? primary.withValues(alpha: 0.3)
-            : onSurfaceVariant.withValues(alpha: 0.1),
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      borderRadius: BorderRadius.circular(22),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // Label + Unit Dropdown
+          // Label + native iOS pull-down unit selector
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                isInput ? 'FROM' : 'TO',
-                style: CosmicTypography.inter.copyWith(
-                  fontSize: 9,
-                  letterSpacing: 1.5,
-                  fontWeight: FontWeight.w800,
-                  color: isInput
-                      ? primary
-                      : onSurfaceVariant.withValues(alpha: 0.7),
+              Padding(
+                padding: const EdgeInsets.only(left: 4, bottom: 4),
+                child: Text(
+                  isInput ? 'FROM' : 'TO',
+                  style: CosmicTypography.inter.copyWith(
+                    fontSize: 9,
+                    letterSpacing: 1.5,
+                    fontWeight: FontWeight.w800,
+                    color: isInput
+                        ? primary
+                        : onSurfaceVariant.withValues(alpha: 0.7),
+                  ),
                 ),
               ),
               AppDropdown<String>(
                 value: currentUnit,
                 items: converter.categories[converter.currentCategory]!,
                 labelOf: (value) => value,
-                iconColor: isInput ? primary : onSurfaceVariant,
+                iconColor: onSurfaceVariant.withValues(alpha: 0.85),
+                icon: Icon(
+                  Icons.unfold_more_rounded,
+                  size: 18,
+                  color: isInput ? primary : onSurfaceVariant,
+                ),
                 style: CosmicTypography.inter.copyWith(
                   fontSize: 13,
                   color: onSurface,
                   fontWeight: FontWeight.w600,
                 ),
+                buttonHeight: 34,
+                menuWidth: 230,
+                semanticLabel: isInput ? 'From unit' : 'To unit',
                 onChanged: (newValue) {
                   if (isInput) {
                     converter.updateUnits(
@@ -195,9 +231,9 @@ class UnitConverterScreen extends StatelessWidget {
               ),
             ],
           ),
-          const Spacer(),
-          // Value
-          Flexible(
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            // Value
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerRight,
@@ -297,7 +333,7 @@ class UnitConverterScreen extends StatelessWidget {
             ? AppButton(
                 icon: Icons.backspace_outlined,
                 variant: AppButtonVariant.dangerTonal,
-                size: AppButtonSize.large,
+                size: AppButtonSize.medium,
                 padding: EdgeInsets.zero,
                 borderRadius: BorderRadius.circular(16),
                 semanticLabel: 'Delete',
@@ -306,7 +342,7 @@ class UnitConverterScreen extends StatelessWidget {
             : AppButton(
                 label: label,
                 variant: AppButtonVariant.neutral,
-                size: AppButtonSize.large,
+                size: AppButtonSize.medium,
                 padding: EdgeInsets.zero,
                 borderRadius: BorderRadius.circular(16),
                 foregroundColor: isAccent ? Colors.redAccent : onSurface,

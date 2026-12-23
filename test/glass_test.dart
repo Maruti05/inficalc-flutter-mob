@@ -1,9 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts_lite.dart';
 import 'package:inficalc/core/glass/glass_config.dart';
+import 'package:inficalc/core/glass/glass_design_config.dart';
 import 'package:inficalc/core/glass/glass_diagnostics.dart';
+import 'package:inficalc/core/glass/glass_performance_config.dart';
 import 'package:inficalc/core/glass/glass_quality_manager.dart';
 import 'package:inficalc/core/glass/glass_runtime.dart';
+import 'package:inficalc/core/performance/device_capability.dart';
 import 'package:inficalc/core/theme.dart';
 import 'package:inficalc/providers/calculator_provider.dart';
 import 'package:inficalc/providers/theme_provider.dart';
@@ -125,6 +128,193 @@ void main() {
       expect(packageConfig.frostStep, isTrue);
       expect(packageConfig.onDiagnostic, isNotNull);
     });
+  });
+
+  group('GlassDesignConfig', () {
+    test(
+      'builds iOS 27 theme with controlled material, lighting and motion',
+      () {
+        final theme = GlassDesignConfig.ios27.toThemeData();
+        expect(theme.style, GlassStyle.ios27);
+        expect(theme.light.settings?.thickness, 32);
+        expect(theme.light.settings?.refractiveIndex, 1.24);
+        expect(theme.light.settings?.frostWeight, 2.0);
+        expect(theme.dark.settings?.frostWeight, 1.0);
+        expect(theme.dark.settings?.bodyShade, 0.28);
+        expect(theme.interaction.stretch, 0.42);
+        expect(theme.interaction.interactionScale, 1.14);
+
+        final tuned = GlassDesignConfig.ios27.copyWith(
+          stretch: 0.1,
+          interactionScale: 1.05,
+          glowBlurRadius: 10,
+          backgroundGlowOpacity: 0.5,
+          tabBarHeight: 58,
+        );
+        final tunedTheme = tuned.toThemeData();
+        expect(tunedTheme.interaction.stretch, 0.1);
+        expect(tunedTheme.interaction.interactionScale, 1.05);
+        expect(tunedTheme.light.glowColors?.glowBlurRadius, 10);
+        expect(tuned.backgroundGlowOpacity, 0.5);
+        expect(tuned.tabBarHeight, 58);
+
+        final reduced = tuned.toThemeData(reduceMotion: true);
+        expect(reduced.interaction.stretch, 0.0);
+        expect(reduced.interaction.interactionScale, 1.0);
+        expect(reduced.interaction.anchorStretch, isFalse);
+      },
+    );
+  });
+
+  group('DeviceCapability / GlassPerformanceConfig', () {
+    const high = DeviceCapability(
+      isWeb: false,
+      platform: TargetPlatform.android,
+      supportsShaderFilters: true,
+      cpuCores: 8,
+      totalMemoryMb: 8192,
+      memoryClassMb: 512,
+    );
+    const lowRam = DeviceCapability(
+      isWeb: false,
+      platform: TargetPlatform.android,
+      supportsShaderFilters: true,
+      cpuCores: 4,
+      totalMemoryMb: 2048,
+      memoryClassMb: 128,
+      isLowRamDevice: true,
+    );
+    const noShaders = DeviceCapability(
+      isWeb: false,
+      platform: TargetPlatform.android,
+      supportsShaderFilters: false,
+      cpuCores: 8,
+      totalMemoryMb: 8192,
+      memoryClassMb: 512,
+    );
+    const powerSave = DeviceCapability(
+      isWeb: false,
+      platform: TargetPlatform.android,
+      supportsShaderFilters: true,
+      cpuCores: 8,
+      totalMemoryMb: 8192,
+      memoryClassMb: 512,
+      isPowerSaveMode: true,
+    );
+
+    test('classifies devices from shader, CPU and memory signals', () {
+      expect(high.performanceTier, GlassPerformanceTier.high);
+      expect(high.supportsPremiumRefraction, isTrue);
+      expect(lowRam.performanceTier, GlassPerformanceTier.constrained);
+      expect(lowRam.isMemoryConstrained, isTrue);
+      expect(noShaders.performanceTier, GlassPerformanceTier.constrained);
+      expect(noShaders.supportsPremiumRefraction, isFalse);
+      expect(
+        const DeviceCapability(
+          isWeb: true,
+          platform: TargetPlatform.android,
+          supportsShaderFilters: true,
+        ).performanceTier,
+        GlassPerformanceTier.constrained,
+      );
+    });
+
+    test('automatic on a high-end device starts at the adaptive ceiling', () {
+      final config = GlassPerformanceConfig.resolve(
+        GlassQualityPreference.automatic,
+        capability: high,
+      );
+      expect(config.adaptive, isTrue);
+      expect(config.maxQuality, GlassQuality.premium);
+      expect(config.initialQuality, isNull);
+      expect(config.frostStep, isTrue);
+      expect(config.allowStepUp, isTrue);
+      expect(config.enablePremiumLensWarp, isTrue);
+      expect(config.enableHighQualityMasking, isTrue);
+      expect(config.enableDynamicLighting, isTrue);
+      expect(config.tabBarBackgroundQuality, GlassQuality.standard);
+      expect(config.warmupPremiumThresholdMs, 20.0);
+      expect(config.effectiveTargetFrameMs(120), 8);
+
+      final package = config.toPackageConfig();
+      expect(package.maxQuality, GlassQuality.premium);
+      expect(package.adaptToDisplayRefreshRate, isTrue);
+      expect(package.minimalOpacity, 0.55);
+    });
+
+    test('constrained devices fall back without breaking the app', () {
+      final low = GlassPerformanceConfig.resolve(
+        GlassQualityPreference.automatic,
+        capability: lowRam,
+      );
+      expect(low.ceiling, GlassQuality.standard);
+      expect(low.maxQuality, GlassQuality.standard);
+      expect(low.initialQuality, GlassQuality.standard);
+      expect(low.allowStepUp, isFalse);
+      expect(low.enablePremiumLensWarp, isFalse);
+      expect(low.enableHighQualityMasking, isFalse);
+      expect(low.enableDynamicLighting, isFalse);
+
+      final shaderless = GlassPerformanceConfig.resolve(
+        GlassQualityPreference.automatic,
+        capability: noShaders,
+      );
+      expect(shaderless.ceiling, GlassQuality.minimal);
+      expect(shaderless.maxQuality, GlassQuality.minimal);
+      expect(shaderless.initialQuality, GlassQuality.minimal);
+      expect(shaderless.enableGlassShaders, isFalse);
+      expect(shaderless.tabBarBackgroundQuality, GlassQuality.minimal);
+
+      final saver = GlassPerformanceConfig.resolve(
+        GlassQualityPreference.automatic,
+        capability: powerSave,
+      );
+      expect(saver.ceiling, GlassQuality.minimal);
+      expect(saver.maxQuality, GlassQuality.minimal);
+      expect(saver.enableGlassShaders, isFalse);
+      expect(saver.enableDynamicLighting, isFalse);
+    });
+
+    test(
+      'fixed preferences, battery mode and reduced motion are respected',
+      () {
+        final premium = GlassPerformanceConfig.resolve(
+          GlassQualityPreference.premium,
+          capability: high,
+        );
+        expect(premium.adaptive, isFalse);
+        expect(premium.maxQuality, GlassQuality.premium);
+        expect(premium.initialQuality, GlassQuality.premium);
+
+        final cappedPremium = GlassPerformanceConfig.resolve(
+          GlassQualityPreference.premium,
+          capability: lowRam,
+        );
+        expect(cappedPremium.maxQuality, GlassQuality.standard);
+        expect(cappedPremium.initialQuality, GlassQuality.standard);
+
+        final battery = GlassPerformanceConfig.resolve(
+          GlassQualityPreference.batterySaver,
+          capability: high,
+        );
+        expect(battery.adaptive, isFalse);
+        expect(battery.maxQuality, GlassQuality.minimal);
+        expect(battery.enableGlassShaders, isFalse);
+        expect(battery.enablePremiumLensWarp, isFalse);
+        expect(battery.enableDynamicLighting, isFalse);
+        expect(battery.tabBarBackgroundQuality, GlassQuality.minimal);
+
+        final reduced = GlassPerformanceConfig.resolve(
+          GlassQualityPreference.automatic,
+          capability: high,
+          reduceMotion: true,
+        );
+        expect(reduced.enablePremiumLensWarp, isFalse);
+        expect(reduced.enableHighQualityMasking, isFalse);
+        expect(reduced.enableDynamicLighting, isFalse);
+        expect(reduced.maxQuality, GlassQuality.premium);
+      },
+    );
   });
 
   group('GlassQualityManager', () {
@@ -381,17 +571,17 @@ void main() {
     );
   });
 
-  group('Transparent bottom navigation', () {
-    testWidgets('renders no glass platter container or selection pill', (
-      tester,
-    ) async {
-      await _usePhoneSize(tester);
-      var selected = 0;
-      await tester.pumpWidget(
-        _wrap(
-          reduceMotion: true,
-          child: StatefulBuilder(
-            builder: (context, setState) => AppBottomNavigationBar(
+  group('Floating bottom navigation', () {
+    testWidgets(
+      'glass mode uses native GlassTabBar and solid fallback is transparent',
+      (tester) async {
+        await _usePhoneSize(tester);
+        var selected = 0;
+
+        Widget buildNav() => StatefulBuilder(
+          builder: (context, setState) => Align(
+            alignment: Alignment.bottomCenter,
+            child: AppBottomNavigationBar(
               items: const [
                 AppNavItem(
                   icon: Icons.calculate_outlined,
@@ -408,20 +598,41 @@ void main() {
               onSelected: (value) => setState(() => selected = value),
             ),
           ),
-        ),
-      );
-      await tester.pump();
+        );
 
-      expect(find.byType(GlassTabBar), findsNothing);
-      expect(find.byType(NavigationBar), findsNothing);
-      expect(find.byType(AppBottomNavigationBar), findsOneWidget);
-      expect(find.text('Calc'), findsOneWidget);
-      expect(find.text('Math'), findsOneWidget);
+        await tester.pumpWidget(_wrap(reduceMotion: true, child: buildNav()));
+        await tester.pump();
+        expect(find.byType(GlassTabBar), findsOneWidget);
+        expect(find.byType(NavigationBar), findsNothing);
 
-      await tester.tap(find.text('Math'));
-      await tester.pump();
-      expect(selected, 1);
-    });
+        final bar = tester.getRect(find.byType(GlassTabBar));
+        final tabWidth = (bar.width - 32) / 2;
+        await tester.tapAt(
+          Offset(bar.left + 16 + tabWidth * 1.5, bar.center.dy),
+        );
+        await tester.pump();
+        expect(selected, 1);
+
+        selected = 0;
+        await tester.pumpWidget(
+          _wrap(
+            preference: GlassQualityPreference.batterySaver,
+            reduceMotion: true,
+            child: buildNav(),
+          ),
+        );
+        await tester.pump();
+        expect(find.byType(GlassTabBar), findsNothing);
+        expect(find.byType(NavigationBar), findsNothing);
+        expect(find.byType(AppBottomNavigationBar), findsOneWidget);
+        expect(find.text('Calc'), findsOneWidget);
+        expect(find.text('Math'), findsOneWidget);
+
+        await tester.tap(find.text('Math'));
+        await tester.pump();
+        expect(selected, 1);
+      },
+    );
   });
 
   group('Glass button and display behaviour', () {

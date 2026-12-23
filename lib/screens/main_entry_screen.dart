@@ -1,3 +1,4 @@
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -102,7 +103,7 @@ class _MainEntryScreenState extends State<MainEntryScreen> {
     } else {
       _pageController.animateToPage(
         index,
-        duration: const Duration(milliseconds: 240),
+        duration: context.glassRuntime.design.motion.tabSwitch,
         curve: Curves.easeOutCubic,
       );
     }
@@ -117,35 +118,34 @@ class _MainEntryScreenState extends State<MainEntryScreen> {
       ChemistryScreen(),
       UnitConverterScreen(),
     ];
+    final theme = Theme.of(context);
+    final design = context.glassRuntime.design;
 
-    // One ambient background and one lightweight transparent nav for the
-    // whole shell. Pages opt out of their own backdrop via the scope, which
-    // avoids nested GlassScaffolds/backgrounds on every tab.
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        const AppBackground(),
-        Column(
-          children: [
-            Expanded(
-              child: AppScaffoldBackgroundScope(
-                transparent: true,
-                child: PageView(
-                  controller: _pageController,
-                  onPageChanged: _onPageChanged,
-                  physics: const NeverScrollableScrollPhysics(),
-                  children: pages,
-                ),
-              ),
-            ),
-            AppBottomNavigationBar(
-              items: _navItems,
-              selectedIndex: _selectedIndex,
-              onSelected: _onItemTapped,
-            ),
-          ],
+    // One ambient background, one GlassScaffold hoisted backdrop group and one
+    // lightweight floating GlassTabBar. Pages opt out of their own backdrop
+    // via the scope, avoiding nested backgrounds on every tab.
+    return GlassScaffold(
+      background: const AppBackground(),
+      backgroundColor: theme.colorScheme.surface,
+      extendBody: false,
+      edgeFade: false,
+      contentAwareBrightness: false,
+      body: AppScaffoldBackgroundScope(
+        transparent: true,
+        child: PageView(
+          controller: _pageController,
+          onPageChanged: _onPageChanged,
+          physics: const NeverScrollableScrollPhysics(),
+          children: pages,
         ),
-      ],
+      ),
+      bottomBar: AppBottomNavigationBar(
+        items: _navItems,
+        selectedIndex: _selectedIndex,
+        height: design.tabBarHeight,
+        verticalPadding: design.tabBarVerticalPadding,
+        onSelected: _onItemTapped,
+      ),
     );
   }
 }

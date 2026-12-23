@@ -124,8 +124,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(MainEntryScreen), findsOneWidget);
 
-      // Navigation is always the lightweight transparent bar, never GlassTabBar.
-      expect(find.byType(GlassTabBar), findsNothing);
+      // Glass mode uses the package's native floating GlassTabBar.
+      expect(find.byType(GlassTabBar), findsOneWidget);
       expect(find.byType(AppBottomNavigationBar), findsOneWidget);
 
       // Complete a calculation through the glass keypad.

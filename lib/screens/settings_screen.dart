@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../core/design/app_design_tokens.dart';
 import '../core/glass/glass_config.dart';
 import '../core/glass/glass_quality_manager.dart';
+import '../core/glass/glass_runtime.dart';
 import '../core/theme.dart';
 import '../providers/theme_provider.dart';
 import '../widgets/common/app_button.dart';
@@ -86,24 +87,24 @@ class _SettingsPanelState extends State<SettingsPanel> {
           title: 'Color Palette',
           subtitle: palette.name.toUpperCase(),
           trailing: SizedBox(
-            width: 120,
-            height: 32,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              children: [
+            width: 142,
+            height: 36,
+            child: GlassPalettePicker<PalettePreset>(
+              style: GlassPaletteStyle.palette,
+              rowHeight: 36,
+              swatchSize: 22,
+              enableHaptics: true,
+              quality: context.glassRuntime.effectiveQuality,
+              options: [
                 for (final p in PalettePreset.values)
-                  Center(
-                    child: Padding(
-                      padding: const EdgeInsets.only(right: AppSpacing.sm),
-                      child: AppColorSwatch(
-                        color: _getPaletteColor(p),
-                        selected: p == palette,
-                        tooltip: p.name.toUpperCase(),
-                        onTap: () => provider.setPalette(p),
-                      ),
-                    ),
+                  GlassPaletteOption.color(
+                    value: p,
+                    color: _getPaletteColor(p),
+                    semanticLabel: p.name.toUpperCase(),
                   ),
               ],
+              value: palette,
+              onChanged: provider.setPalette,
             ),
           ),
         ),
@@ -231,6 +232,15 @@ class _SettingsPanelState extends State<SettingsPanel> {
                 ? 'Level 2 · Standard (balanced shader)'
                 : 'Level 3 · Minimal (frosted fallback)',
           ),
+
+        AppListTile(
+          leadingIcon: Icons.memory,
+          title: 'Performance Profile',
+          subtitle:
+              '${context.glassRuntime.performance.tier.name.toUpperCase()} · '
+              '${context.glassRuntime.performance.reason} · '
+              'ceiling ${context.glassRuntime.performance.ceiling.name}',
+        ),
 
         const SizedBox(height: AppSpacing.xxxl),
         AppSectionHeader('Application', color: colors.primary),

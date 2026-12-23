@@ -5,12 +5,13 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import 'core/glass/glass_config.dart';
+import 'core/glass/glass_design_config.dart';
 import 'core/glass/glass_diagnostics.dart';
 import 'core/glass/glass_motion.dart';
+import 'core/glass/glass_performance_config.dart';
 import 'core/glass/glass_quality_manager.dart';
 import 'core/glass/glass_runtime.dart';
-import 'core/glass/glass_theme.dart';
+import 'core/performance/device_capability.dart';
 import 'core/performance/rendering_monitor.dart';
 import 'core/theme.dart';
 import 'providers/calculator_provider.dart';
@@ -37,8 +38,16 @@ Future<void> main() async {
   final diagnostics = GlassDiagnostics();
   qualityManager.setDiagnostics(diagnostics);
 
-  // Load persisted preferences before the first frame.
-  await Future.wait([themeProvider.init(), qualityManager.init()]);
+  // Load persisted preferences and the device hardware profile before first
+  // frame. The performance policy uses shader support, CPU cores, memory and
+  // power-save state, then the package's frame-timing engine adapts live.
+  final results = await Future.wait([
+    themeProvider.init(),
+    qualityManager.init(),
+    DeviceCapability.probe(),
+  ]);
+  final capability = results[2] as DeviceCapability;
+  GlassPerformanceMonitor.configureForRefreshRate(capability.refreshRateHz);
 
   // Pre-warm glass shaders where supported (auto defers on Android GLES to
   // avoid first-frame stalls) and enable debug performance monitoring only in
@@ -95,9 +104,18 @@ class InfiCalcApp extends StatelessWidget {
       systemNavigationBarDividerColor: Colors.transparent,
     );
 
-    final qualityConfig = GlassQualityConfig.forPreference(qualityPreference);
+    final brightnessResolver =
+        WidgetsBinding.instance.platformDispatcher.accessibilityFeatures;
+    final platformReduceMotion =
+        brightnessResolver.reduceMotion || brightnessResolver.disableAnimations;
+    final design = GlassDesignConfig.ios27;
+    final performance = GlassPerformanceConfig.resolve(
+      qualityPreference,
+      capability: DeviceCapability.current,
+      reduceMotion: platformReduceMotion,
+    );
     final diagnostics = context.read<GlassDiagnostics>();
-    final adaptiveConfig = qualityConfig.toPackageConfig(
+    final adaptiveConfig = performance.toPackageConfig(
       onDiagnostic: diagnostics.recordDiagnostic,
     );
 
@@ -107,7 +125,7 @@ class InfiCalcApp extends StatelessWidget {
     return LiquidGlassWidgets.wrap(
       adaptiveQuality: true,
       adaptiveConfig: adaptiveConfig,
-      theme: buildGlassThemeData(qualityPreference),
+      theme: design.toThemeData(reduceMotion: platformReduceMotion),
       respectSystemAccessibility: true,
       brightnessResolver: (ctx) => Theme.maybeBrightnessOf(ctx),
       child: AnnotatedRegion<SystemUiOverlayStyle>(
@@ -121,6 +139,8 @@ class InfiCalcApp extends StatelessWidget {
             final theme = Theme.of(context);
             return GlassRuntimeScope(
               preference: qualityPreference,
+              design: design,
+              performance: performance,
               child: GlassLightingScope(
                 child: cupertino.CupertinoTheme(
                   data: cupertino.CupertinoThemeData(

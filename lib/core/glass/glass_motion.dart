@@ -56,7 +56,10 @@ class _GlassLightingScopeState extends State<GlassLightingScope> {
   @override
   Widget build(BuildContext context) {
     final runtime = context.glassRuntime;
-    final enabled = !runtime.reduceMotion && !runtime.solidFallback;
+    final enabled =
+        !runtime.reduceMotion &&
+        !runtime.solidFallback &&
+        runtime.performance.enableDynamicLighting;
     if (!enabled) return widget.child;
 
     return LayoutBuilder(

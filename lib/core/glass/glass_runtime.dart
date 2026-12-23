@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import 'glass_config.dart';
+import 'glass_design_config.dart';
+import 'glass_performance_config.dart';
 
 /// Runtime rendering state shared with every component.
 ///
@@ -15,12 +17,16 @@ class GlassRuntimeData {
     this.solidFallback = false,
     this.reduceMotion = false,
     this.effectiveQuality,
+    this.design = GlassDesignConfig.ios27,
+    this.performance = GlassPerformanceConfig.defaults,
   });
 
   final GlassQualityPreference preference;
   final bool solidFallback;
   final bool reduceMotion;
   final GlassQuality? effectiveQuality;
+  final GlassDesignConfig design;
+  final GlassPerformanceConfig performance;
 
   static const GlassRuntimeData defaults = GlassRuntimeData();
 
@@ -31,11 +37,19 @@ class GlassRuntimeData {
           preference == other.preference &&
           solidFallback == other.solidFallback &&
           reduceMotion == other.reduceMotion &&
-          effectiveQuality == other.effectiveQuality;
+          effectiveQuality == other.effectiveQuality &&
+          design == other.design &&
+          performance == other.performance;
 
   @override
-  int get hashCode =>
-      Object.hash(preference, solidFallback, reduceMotion, effectiveQuality);
+  int get hashCode => Object.hash(
+    preference,
+    solidFallback,
+    reduceMotion,
+    effectiveQuality,
+    design,
+    performance,
+  );
 }
 
 /// Inherited access point for [GlassRuntimeData].
@@ -63,10 +77,14 @@ class GlassRuntimeScope extends StatelessWidget {
   const GlassRuntimeScope({
     super.key,
     required this.preference,
+    this.design = GlassDesignConfig.ios27,
+    this.performance = GlassPerformanceConfig.defaults,
     required this.child,
   });
 
   final GlassQualityPreference preference;
+  final GlassDesignConfig design;
+  final GlassPerformanceConfig performance;
   final Widget child;
 
   @override
@@ -84,6 +102,8 @@ class GlassRuntimeScope extends StatelessWidget {
         solidFallback: solidFallback,
         reduceMotion: reduceMotion,
         effectiveQuality: adaptive?.effectiveQuality ?? preference.fixedQuality,
+        design: design,
+        performance: performance,
       ),
       child: child,
     );
