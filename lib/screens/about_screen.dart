@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../core/theme.dart';
 
 class AboutScreen extends StatelessWidget {
@@ -7,15 +7,13 @@ class AboutScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final surfaceLowest = isDark ? CosmicTheme.darkSurfaceLowest : CosmicTheme.lightSurfaceLowest;
-    final onSurfaceVariant = isDark ? CosmicTheme.darkOnSurfaceVariant : CosmicTheme.lightOnSurfaceVariant;
-    final primary = isDark ? CosmicTheme.darkPrimary : CosmicTheme.lightPrimary;
+    final colorScheme = Theme.of(context).colorScheme;
+    final surfaceLowest = colorScheme.surfaceContainerLowest;
+    final onSurfaceVariant = colorScheme.onSurfaceVariant;
+    final primary = colorScheme.primary;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('ABOUT CALCPRO ULTRA'),
-      ),
+      appBar: AppBar(title: const Text('ABOUT CALCPRO ULTRA')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
@@ -24,29 +22,40 @@ class AboutScreen extends StatelessWidget {
             const SizedBox(height: 24),
             Text(
               'CalcPro Ultra',
-              style: GoogleFonts.spaceGrotesk(fontSize: 32, fontWeight: FontWeight.bold),
+              style: CosmicTypography.spaceGrotesk.copyWith(
+                fontSize: 32,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 8),
             Text(
               'v1.0.0 Production',
-              style: GoogleFonts.inter(color: onSurfaceVariant),
+              style: CosmicTypography.inter.copyWith(color: onSurfaceVariant),
             ),
             const SizedBox(height: 48),
             _buildAboutCard(
               'THE CELESTIAL INSTRUMENT',
               'A philosophy that treats every calculation as an exploration of cosmic order. Reimagining the interface as a high-end scientific instrument.',
-              surfaceLowest, primary, onSurfaceVariant
+              surfaceLowest,
+              primary,
+              onSurfaceVariant,
             ),
             const SizedBox(height: 24),
             _buildAboutCard(
               'TONAL DEPTH',
               'Break standard material molds through intentional tonal depth and asymmetric focus. Layered surfaces prioritize the display as the "source of truth".',
-              surfaceLowest, primary, onSurfaceVariant
+              surfaceLowest,
+              primary,
+              onSurfaceVariant,
             ),
             const SizedBox(height: 48),
             Text(
               'Developed by Antigravity AI',
-              style: GoogleFonts.inter(fontSize: 12, letterSpacing: 1, color: onSurfaceVariant),
+              style: CosmicTypography.inter.copyWith(
+                fontSize: 12,
+                letterSpacing: 1,
+                color: onSurfaceVariant,
+              ),
             ),
           ],
         ),
@@ -54,7 +63,13 @@ class AboutScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildAboutCard(String title, String content, Color surfaceLowest, Color primary, Color onSurfaceVariant) {
+  Widget _buildAboutCard(
+    String title,
+    String content,
+    Color surfaceLowest,
+    Color primary,
+    Color onSurfaceVariant,
+  ) {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -66,7 +81,7 @@ class AboutScreen extends StatelessWidget {
         children: [
           Text(
             title,
-            style: GoogleFonts.spaceGrotesk(
+            style: CosmicTypography.spaceGrotesk.copyWith(
               fontSize: 14,
               fontWeight: FontWeight.bold,
               letterSpacing: 2,
@@ -76,7 +91,7 @@ class AboutScreen extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             content,
-            style: GoogleFonts.inter(
+            style: CosmicTypography.inter.copyWith(
               fontSize: 14,
               height: 1.6,
               color: onSurfaceVariant,

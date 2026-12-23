@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../core/theme.dart';
 import '../data/formulas.dart';
 
 class FormulaInfoCard extends StatefulWidget {
@@ -16,7 +17,8 @@ class FormulaInfoCard extends StatefulWidget {
   State<FormulaInfoCard> createState() => _FormulaInfoCardState();
 }
 
-class _FormulaInfoCardState extends State<FormulaInfoCard> with SingleTickerProviderStateMixin {
+class _FormulaInfoCardState extends State<FormulaInfoCard>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
   @override
@@ -53,14 +55,21 @@ class _FormulaInfoCardState extends State<FormulaInfoCard> with SingleTickerProv
           Container(
             decoration: BoxDecoration(
               color: widget.primaryColor.withValues(alpha: 0.05),
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(20),
+              ),
             ),
             child: TabBar(
               controller: _tabController,
               labelColor: widget.primaryColor,
               unselectedLabelColor: onSurfaceVariant,
-              labelStyle: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.bold),
-              unselectedLabelStyle: GoogleFonts.inter(fontSize: 11),
+              labelStyle: CosmicTypography.inter.copyWith(
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+              ),
+              unselectedLabelStyle: CosmicTypography.inter.copyWith(
+                fontSize: 11,
+              ),
               indicatorSize: TabBarIndicatorSize.tab,
               indicator: BoxDecoration(
                 color: widget.primaryColor.withValues(alpha: 0.15),
@@ -83,10 +92,10 @@ class _FormulaInfoCardState extends State<FormulaInfoCard> with SingleTickerProv
               children: [
                 // About Tab
                 _buildAboutTab(isDark, onSurfaceVariant),
-                
+
                 // Variables Tab
                 _buildVariablesTab(isDark, onSurfaceVariant),
-                
+
                 // History Tab
                 _buildHistoryTab(isDark, onSurfaceVariant),
               ],
@@ -109,7 +118,7 @@ class _FormulaInfoCardState extends State<FormulaInfoCard> with SingleTickerProv
               const SizedBox(width: 8),
               Text(
                 'Description',
-                style: GoogleFonts.inter(
+                style: CosmicTypography.inter.copyWith(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                   color: widget.primaryColor,
@@ -120,7 +129,7 @@ class _FormulaInfoCardState extends State<FormulaInfoCard> with SingleTickerProv
           const SizedBox(height: 8),
           Text(
             widget.info.description,
-            style: GoogleFonts.inter(
+            style: CosmicTypography.inter.copyWith(
               fontSize: 13,
               color: isDark ? Colors.white70 : Colors.black87,
               height: 1.5,
@@ -129,11 +138,15 @@ class _FormulaInfoCardState extends State<FormulaInfoCard> with SingleTickerProv
           const SizedBox(height: 16),
           Row(
             children: [
-              Icon(Icons.lightbulb_outline, size: 16, color: widget.primaryColor),
+              Icon(
+                Icons.lightbulb_outline,
+                size: 16,
+                color: widget.primaryColor,
+              ),
               const SizedBox(width: 8),
               Text(
                 'Real World Uses',
-                style: GoogleFonts.inter(
+                style: CosmicTypography.inter.copyWith(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                   color: widget.primaryColor,
@@ -150,7 +163,7 @@ class _FormulaInfoCardState extends State<FormulaInfoCard> with SingleTickerProv
             ),
             child: Text(
               widget.info.realWorldUses,
-              style: GoogleFonts.inter(
+              style: CosmicTypography.inter.copyWith(
                 fontSize: 12,
                 color: isDark ? Colors.white60 : Colors.black87,
                 height: 1.4,
@@ -172,7 +185,7 @@ class _FormulaInfoCardState extends State<FormulaInfoCard> with SingleTickerProv
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
-            color: isDark 
+            color: isDark
                 ? Colors.white.withValues(alpha: 0.05)
                 : Colors.black.withValues(alpha: 0.03),
             borderRadius: BorderRadius.circular(12),
@@ -192,7 +205,7 @@ class _FormulaInfoCardState extends State<FormulaInfoCard> with SingleTickerProv
                 child: Center(
                   child: Text(
                     variable.symbol,
-                    style: GoogleFonts.spaceGrotesk(
+                    style: CosmicTypography.spaceGrotesk.copyWith(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: widget.primaryColor,
@@ -207,7 +220,7 @@ class _FormulaInfoCardState extends State<FormulaInfoCard> with SingleTickerProv
                   children: [
                     Text(
                       variable.name,
-                      style: GoogleFonts.inter(
+                      style: CosmicTypography.inter.copyWith(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                         color: isDark ? Colors.white : Colors.black87,
@@ -215,8 +228,10 @@ class _FormulaInfoCardState extends State<FormulaInfoCard> with SingleTickerProv
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      variable.unit.isNotEmpty ? 'Unit: ${variable.unit}' : 'Dimensionless',
-                      style: GoogleFonts.robotoMono(
+                      variable.unit.isNotEmpty
+                          ? 'Unit: ${variable.unit}'
+                          : 'Dimensionless',
+                      style: CosmicTypography.robotoMono.copyWith(
                         fontSize: 11,
                         color: onSurfaceVariant,
                       ),
@@ -243,7 +258,7 @@ class _FormulaInfoCardState extends State<FormulaInfoCard> with SingleTickerProv
               const SizedBox(width: 8),
               Text(
                 'Origin & Discovery',
-                style: GoogleFonts.inter(
+                style: CosmicTypography.inter.copyWith(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                   color: widget.primaryColor,
@@ -287,7 +302,7 @@ class _FormulaInfoCardState extends State<FormulaInfoCard> with SingleTickerProv
                 Expanded(
                   child: Text(
                     widget.info.history,
-                    style: GoogleFonts.inter(
+                    style: CosmicTypography.inter.copyWith(
                       fontSize: 12,
                       color: isDark ? Colors.white70 : Colors.black87,
                       height: 1.5,

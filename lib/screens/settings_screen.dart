@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import '../providers/theme_provider.dart';
+import 'package:provider/provider.dart';
+
 import '../core/theme.dart';
+import '../providers/theme_provider.dart';
 import 'privacy_policy_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -14,7 +14,7 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  String _appVersion = "1.0.0";
+  String _appVersion = '1.0.0';
 
   @override
   void initState() {
@@ -27,7 +27,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (!mounted) return;
 
     setState(() {
-      _appVersion = "${info.version}+${info.buildNumber}";
+      _appVersion = '${info.version}+${info.buildNumber}';
     });
   }
 
@@ -52,7 +52,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         children: [
           _sectionHeader('Appearance', colors.primary),
 
-          /// Palette (unchanged)
+          /// Palette
           _settingsTile(
             context,
             icon: Icons.palette_outlined,
@@ -63,31 +63,31 @@ class _SettingsScreenState extends State<SettingsScreen> {
               height: 32,
               child: ListView(
                 scrollDirection: Axis.horizontal,
-                children: PalettePreset.values.map((p) {
-                  final selected = p == palette;
-                  return GestureDetector(
-                    onTap: () => provider.setPalette(p),
-                    child: Container(
-                      width: 22,
-                      margin: const EdgeInsets.only(right: 8),
-                      decoration: BoxDecoration(
-                        color: _getPaletteColor(p),
-                        shape: BoxShape.circle,
-                        border: selected
-                            ? Border.all(
-                                color: isDark ? Colors.white : Colors.black,
-                                width: 2,
-                              )
-                            : null,
+                children: [
+                  for (final p in PalettePreset.values)
+                    GestureDetector(
+                      onTap: () => provider.setPalette(p),
+                      child: Container(
+                        width: 22,
+                        margin: const EdgeInsets.only(right: 8),
+                        decoration: BoxDecoration(
+                          color: _getPaletteColor(p),
+                          shape: BoxShape.circle,
+                          border: p == palette
+                              ? Border.all(
+                                  color: isDark ? Colors.white : Colors.black,
+                                  width: 2,
+                                )
+                              : null,
+                        ),
                       ),
                     ),
-                  );
-                }).toList(),
+                ],
               ),
             ),
           ),
 
-          /// ✅ ADAPTIVE MODE (FIXED)
+          /// Adaptive mode
           _settingsTile(
             context,
             icon: Icons.brightness_6_outlined,
@@ -96,15 +96,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
             trailing: FittedBox(
               fit: BoxFit.scaleDown,
               child: Row(
-                children: InterfaceMode.values.map((m) {
-                  final selected = m == mode;
-                  return _modeTab(
-                    label: m.name.toUpperCase(),
-                    selected: selected,
-                    onTap: () => provider.setInterfaceMode(m),
-                    context: context,
-                  );
-                }).toList(),
+                children: [
+                  for (final m in InterfaceMode.values)
+                    _modeTab(
+                      label: m.name.toUpperCase(),
+                      selected: m == mode,
+                      onTap: () => provider.setInterfaceMode(m),
+                      context: context,
+                    ),
+                ],
               ),
             ),
           ),
@@ -129,7 +129,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   child: Text(
                     '$precision',
-                    style: GoogleFonts.robotoMono(fontWeight: FontWeight.bold),
+                    style: CosmicTypography.robotoMono.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 _actionButton(
@@ -191,7 +193,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               icon: const Icon(Icons.chevron_right),
               onPressed: () => Navigator.push(
                 context,
-                MaterialPageRoute(
+                MaterialPageRoute<void>(
                   builder: (context) => const PrivacyPolicyScreen(),
                 ),
               ),
@@ -211,7 +213,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               child: Text(
                 _appVersion,
-                style: GoogleFonts.inter(
+                style: CosmicTypography.inter.copyWith(
                   fontSize: 10,
                   fontWeight: FontWeight.bold,
                   color: colors.primary,
@@ -234,7 +236,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       padding: const EdgeInsets.only(bottom: 16, left: 4),
       child: Text(
         title.toUpperCase(),
-        style: GoogleFonts.inter(
+        style: CosmicTypography.inter.copyWith(
           fontSize: 11,
           fontWeight: FontWeight.bold,
           letterSpacing: 2,
@@ -270,9 +272,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
               children: [
                 Text(
                   title,
-                  style: GoogleFonts.inter(fontWeight: FontWeight.w600),
+                  style: CosmicTypography.inter.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-                Text(subtitle, style: GoogleFonts.inter(fontSize: 12)),
+                Text(
+                  subtitle,
+                  style: CosmicTypography.inter.copyWith(fontSize: 12),
+                ),
               ],
             ),
           ),
@@ -303,7 +310,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         child: Text(
           label,
-          style: GoogleFonts.inter(
+          style: CosmicTypography.inter.copyWith(
             fontSize: 10,
             fontWeight: selected ? FontWeight.bold : FontWeight.normal,
           ),
@@ -333,7 +340,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         child: Text(
           label,
-          style: GoogleFonts.inter(
+          style: CosmicTypography.inter.copyWith(
             fontSize: 11,
             fontWeight: selected ? FontWeight.bold : FontWeight.normal,
           ),
@@ -372,18 +379,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const SizedBox(height: 12),
           Text(
             'InfiCalc',
-            style: GoogleFonts.spaceGrotesk(
+            style: CosmicTypography.spaceGrotesk.copyWith(
               fontSize: 18,
               fontWeight: FontWeight.bold,
             ),
           ),
-          Text('v$version', style: GoogleFonts.inter(fontSize: 10)),
+          Text(
+            'v$version',
+            style: CosmicTypography.inter.copyWith(fontSize: 10),
+          ),
           const SizedBox(height: 8),
           Text(
             '© ${DateTime.now().year} VEDICA LABS',
-            style: GoogleFonts.inter(
+            style: CosmicTypography.inter.copyWith(
               fontSize: 9,
-              color: colors.onSurfaceVariant.withOpacity(0.5),
+              color: colors.onSurfaceVariant.withValues(alpha: 0.5),
             ),
           ),
         ],
@@ -392,13 +402,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Color _getPaletteColor(PalettePreset palette) {
-    switch (palette) {
-      case PalettePreset.nebula:
-        return const Color(0xFF8E2DE2);
-      case PalettePreset.slate:
-        return CosmicTheme.slateDarkPrimary;
-      case PalettePreset.iconic:
-        return CosmicTheme.iconicDarkPrimary;
-    }
+    return switch (palette) {
+      PalettePreset.nebula => const Color(0xFF8E2DE2),
+      PalettePreset.slate => CosmicTheme.slateDarkPrimary,
+      PalettePreset.iconic => CosmicTheme.iconicDarkPrimary,
+    };
   }
 }

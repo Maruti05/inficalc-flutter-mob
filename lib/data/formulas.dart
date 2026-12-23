@@ -7,20 +7,26 @@ class FormulaResult {
   final bool isStringResult;
   final String? stringValue;
 
-  FormulaResult.success(this.value, {this.isStringResult = false, this.stringValue})
-      : error = null;
+  FormulaResult.success(
+    this.value, {
+    this.isStringResult = false,
+    this.stringValue,
+  }) : error = null;
   FormulaResult.error(this.error)
-      : value = null,
-        isStringResult = false,
-        stringValue = null;
+    : value = null,
+      isStringResult = false,
+      stringValue = null;
 
-  bool get isValid => error == null && value != null && !value!.isNaN && !value!.isInfinite;
+  bool get isValid =>
+      error == null && value != null && !value!.isNaN && !value!.isInfinite;
   bool get hasError => error != null;
 }
 
 /// Validates input values for formula calculations
 class InputValidator {
-  static FormulaResult validate(double value, String fieldName, {
+  static FormulaResult validate(
+    double value,
+    String fieldName, {
     double? min,
     double? max,
     bool allowNegative = true,
@@ -78,7 +84,8 @@ class MathOps {
 
   static double safePow(double base, double exp) {
     if (base < 0 && exp != exp.floor()) {
-      return double.nan; // Complex result for negative base with non-integer exponent
+      return double
+          .nan; // Complex result for negative base with non-integer exponent
     }
     double result = pow(base, exp).toDouble();
     return _clamp(result);
@@ -164,7 +171,9 @@ class Formula {
   FormulaResult evaluateSafe(List<double> vars) {
     // Input count validation
     if (vars.length != inputs.length) {
-      return FormulaResult.error('Expected ${inputs.length} inputs, got ${vars.length}');
+      return FormulaResult.error(
+        'Expected ${inputs.length} inputs, got ${vars.length}',
+      );
     }
 
     // Check for NaN or Infinity in inputs
@@ -205,7 +214,7 @@ final List<Formula> allFormulas = [
     category: "PHYSICS",
     inputs: ["u (m/s)", "a (m/s²)", "s (m)"],
     evaluate: (v) {
-      double result = v[0]*v[0] + 2*v[1]*v[2];
+      double result = v[0] * v[0] + 2 * v[1] * v[2];
       if (result < 0) return FormulaResult.error('Negative under square root');
       return FormulaResult.success(MathOps.safeSqrt(result));
     },
@@ -233,7 +242,11 @@ final List<Formula> allFormulas = [
       variables: [
         FormulaVariable(symbol: "W", name: "Weight", unit: "N"),
         FormulaVariable(symbol: "m", name: "Mass", unit: "kg"),
-        FormulaVariable(symbol: "g", name: "Gravitational Acceleration", unit: "m/s²"),
+        FormulaVariable(
+          symbol: "g",
+          name: "Gravitational Acceleration",
+          unit: "m/s²",
+        ),
       ],
     ),
   ),
@@ -421,7 +434,9 @@ final List<Formula> allFormulas = [
     inputs: ["n (mol)", "T (K)", "V (m³)"],
     evaluate: (v) {
       if (v[2] == 0) return FormulaResult.error('Volume cannot be zero');
-      return FormulaResult.success(MathOps.safeDivide(v[0] * 8.314 * v[1], v[2]));
+      return FormulaResult.success(
+        MathOps.safeDivide(v[0] * 8.314 * v[1], v[2]),
+      );
     },
     info: const FormulaInfo(
       description: "The ideal gas law relates pressure, volume, temperature, and amount of gas. It assumes ideal behavior (no intermolecular forces).",
@@ -430,7 +445,11 @@ final List<Formula> allFormulas = [
       variables: [
         FormulaVariable(symbol: "P", name: "Pressure", unit: "Pa"),
         FormulaVariable(symbol: "n", name: "Moles", unit: "mol"),
-        FormulaVariable(symbol: "R", name: "Gas Constant", unit: "8.314 J/(mol·K)"),
+        FormulaVariable(
+          symbol: "R",
+          name: "Gas Constant",
+          unit: "8.314 J/(mol·K)",
+        ),
         FormulaVariable(symbol: "T", name: "Temperature", unit: "K"),
         FormulaVariable(symbol: "V", name: "Volume", unit: "m³"),
       ],
@@ -479,9 +498,13 @@ final List<Formula> allFormulas = [
     category: "CHEMISTRY",
     inputs: ["[H⁺] (mol/L)"],
     evaluate: (v) {
-      if (v[0] <= 0) return FormulaResult.error('Concentration must be positive');
+      if (v[0] <= 0) {
+        return FormulaResult.error('Concentration must be positive');
+      }
       double logVal = MathOps.safeLog(v[0]);
-      if (logVal.isNaN) return FormulaResult.error('Invalid concentration value');
+      if (logVal.isNaN) {
+        return FormulaResult.error('Invalid concentration value');
+      }
       return FormulaResult.success(-logVal / ln10);
     },
     info: const FormulaInfo(
@@ -490,7 +513,11 @@ final List<Formula> allFormulas = [
       history: "Introduced by Søren Sørensen in 1909 while working at Carlsberg Laboratory. The 'p' prefix stands for 'potenz' (German for power) or 'negative log'.",
       variables: [
         FormulaVariable(symbol: "pH", name: "pH Scale", unit: "dimensionless"),
-        FormulaVariable(symbol: "[H⁺]", name: "Hydrogen ion concentration", unit: "mol/L"),
+        FormulaVariable(
+          symbol: "[H⁺]",
+          name: "Hydrogen ion concentration",
+          unit: "mol/L",
+        ),
       ],
     ),
   ),
@@ -516,8 +543,12 @@ final List<Formula> allFormulas = [
     category: "CHEMISTRY",
     inputs: ["V₁", "T₁ (K)", "T₂ (K)"],
     evaluate: (v) {
-      if (v[1] == 0) return FormulaResult.error('Initial temperature cannot be zero');
-      if (v[1] < 0) return FormulaResult.error('Temperature must be positive (Kelvin)');
+      if (v[1] == 0) {
+        return FormulaResult.error('Initial temperature cannot be zero');
+      }
+      if (v[1] < 0) {
+        return FormulaResult.error('Temperature must be positive (Kelvin)');
+      }
       return FormulaResult.success(MathOps.safeDivide(v[0] * v[2], v[1]));
     },
     info: const FormulaInfo(
@@ -568,8 +599,16 @@ final List<Formula> allFormulas = [
       realWorldUses: "Used in GPS navigation, computer graphics, robotics path planning, and measuring distances on maps.",
       history: "Derived from Pythagoras's theorem (c. 570-495 BCE). Euclid formalized distance in his 'Elements' around 300 BCE.",
       variables: [
-        FormulaVariable(symbol: "x₁, y₁", name: "First point coordinates", unit: ""),
-        FormulaVariable(symbol: "x₂, y₂", name: "Second point coordinates", unit: ""),
+        FormulaVariable(
+          symbol: "x₁, y₁",
+          name: "First point coordinates",
+          unit: "",
+        ),
+        FormulaVariable(
+          symbol: "x₂, y₂",
+          name: "Second point coordinates",
+          unit: "",
+        ),
       ],
     ),
   ),
@@ -579,7 +618,9 @@ final List<Formula> allFormulas = [
     inputs: ["x1", "y1", "x2", "y2"],
     evaluate: (v) {
       double dx = v[2] - v[0];
-      if (dx == 0) return FormulaResult.error('Vertical line (undefined slope)');
+      if (dx == 0) {
+        return FormulaResult.error('Vertical line (undefined slope)');
+      }
       return FormulaResult.success(MathOps.safeDivide(v[3] - v[1], dx));
     },
     info: const FormulaInfo(
@@ -600,7 +641,11 @@ final List<Formula> allFormulas = [
     evaluate: (v) {
       double mx = (v[0] + v[2]) / 2;
       double my = (v[1] + v[3]) / 2;
-      return FormulaResult.success(0, isStringResult: true, stringValue: '(${_format(mx)}, ${_format(my)})');
+      return FormulaResult.success(
+        0,
+        isStringResult: true,
+        stringValue: '(${_format(mx)}, ${_format(my)})',
+      );
     },
     info: const FormulaInfo(
       description: "The midpoint formula finds the exact center point between two coordinates in a plane.",
@@ -620,10 +665,16 @@ final List<Formula> allFormulas = [
     category: "MATH",
     inputs: ["a", "b", "c"],
     evaluate: (v) {
-      if (v[0] == 0) return FormulaResult.error('Coefficient "a" cannot be zero');
-      double discriminant = v[1]*v[1] - 4*v[0]*v[2];
-      if (discriminant < 0) return FormulaResult.error('No real roots (discriminant < 0)');
-      return FormulaResult.success(MathOps.safeDivide(-v[1] + MathOps.safeSqrt(discriminant), 2*v[0]));
+      if (v[0] == 0) {
+        return FormulaResult.error('Coefficient "a" cannot be zero');
+      }
+      double discriminant = v[1] * v[1] - 4 * v[0] * v[2];
+      if (discriminant < 0) {
+        return FormulaResult.error('No real roots (discriminant < 0)');
+      }
+      return FormulaResult.success(
+        MathOps.safeDivide(-v[1] + MathOps.safeSqrt(discriminant), 2 * v[0]),
+      );
     },
     info: const FormulaInfo(
       description: "The quadratic formula solves any quadratic equation ax² + bx + c = 0. This is the positive root (using +√).",
@@ -641,10 +692,16 @@ final List<Formula> allFormulas = [
     category: "MATH",
     inputs: ["a", "b", "c"],
     evaluate: (v) {
-      if (v[0] == 0) return FormulaResult.error('Coefficient "a" cannot be zero');
-      double discriminant = v[1]*v[1] - 4*v[0]*v[2];
-      if (discriminant < 0) return FormulaResult.error('No real roots (discriminant < 0)');
-      return FormulaResult.success(MathOps.safeDivide(-v[1] - MathOps.safeSqrt(discriminant), 2*v[0]));
+      if (v[0] == 0) {
+        return FormulaResult.error('Coefficient "a" cannot be zero');
+      }
+      double discriminant = v[1] * v[1] - 4 * v[0] * v[2];
+      if (discriminant < 0) {
+        return FormulaResult.error('No real roots (discriminant < 0)');
+      }
+      return FormulaResult.success(
+        MathOps.safeDivide(-v[1] - MathOps.safeSqrt(discriminant), 2 * v[0]),
+      );
     },
     info: const FormulaInfo(
       description: "The quadratic formula's negative root. Quadratic equations have up to two solutions - this is the second one.",
@@ -683,10 +740,16 @@ final List<Formula> allFormulas = [
     evaluate: (v) {
       int n = v[0].floor();
       int r = v[1].floor();
-      if (n < 0 || r < 0) return FormulaResult.error('Values must be non-negative');
+      if (n < 0 || r < 0) {
+        return FormulaResult.error('Values must be non-negative');
+      }
       if (r > n) return FormulaResult.error('r cannot be greater than n');
-      double result = MathOps.safeFactorial(n) / (MathOps.safeFactorial(r) * MathOps.safeFactorial(n - r));
-      if (result.isNaN || result.isInfinite) return FormulaResult.error('Result too large');
+      double result =
+          MathOps.safeFactorial(n) /
+          (MathOps.safeFactorial(r) * MathOps.safeFactorial(n - r));
+      if (result.isNaN || result.isInfinite) {
+        return FormulaResult.error('Result too large');
+      }
       return FormulaResult.success(result);
     },
     info: const FormulaInfo(
@@ -707,10 +770,14 @@ final List<Formula> allFormulas = [
     evaluate: (v) {
       int n = v[0].floor();
       int r = v[1].floor();
-      if (n < 0 || r < 0) return FormulaResult.error('Values must be non-negative');
+      if (n < 0 || r < 0) {
+        return FormulaResult.error('Values must be non-negative');
+      }
       if (r > n) return FormulaResult.error('r cannot be greater than n');
       double result = MathOps.safeFactorial(n) / MathOps.safeFactorial(n - r);
-      if (result.isNaN || result.isInfinite) return FormulaResult.error('Result too large');
+      if (result.isNaN || result.isInfinite) {
+        return FormulaResult.error('Result too large');
+      }
       return FormulaResult.success(result);
     },
     info: const FormulaInfo(
@@ -728,7 +795,8 @@ final List<Formula> allFormulas = [
     title: "Hypotenuse: c = √(a² + b²)",
     category: "MATH",
     inputs: ["a", "b"],
-    evaluate: (v) => FormulaResult.success(MathOps.safeSqrt(v[0]*v[0] + v[1]*v[1])),
+    evaluate: (v) =>
+        FormulaResult.success(MathOps.safeSqrt(v[0] * v[0] + v[1] * v[1])),
     info: const FormulaInfo(
       description: "The Pythagorean theorem states that in a right triangle, the square of the hypotenuse equals the sum of squares of the other two sides.",
       realWorldUses: "Used in construction (3-4-5 triangle), navigation, computer graphics, and any situation involving right angles.",
@@ -757,7 +825,11 @@ final List<Formula> allFormulas = [
       variables: [
         FormulaVariable(symbol: "|a|", name: "Magnitude of vector a", unit: ""),
         FormulaVariable(symbol: "|b|", name: "Magnitude of vector b", unit: ""),
-        FormulaVariable(symbol: "θ", name: "Angle between vectors", unit: "degrees"),
+        FormulaVariable(
+          symbol: "θ",
+          name: "Angle between vectors",
+          unit: "degrees",
+        ),
       ],
     ),
   ),
@@ -765,7 +837,8 @@ final List<Formula> allFormulas = [
     title: "Dot Product: a · b",
     category: "MATH",
     inputs: ["a1", "a2", "a3", "b1", "b2", "b3"],
-    evaluate: (v) => FormulaResult.success(v[0]*v[3] + v[1]*v[4] + v[2]*v[5]),
+    evaluate: (v) =>
+        FormulaResult.success(v[0] * v[3] + v[1] * v[4] + v[2] * v[5]),
     info: const FormulaInfo(
       description: "The dot product (scalar product) multiplies corresponding components and sums. It equals |a||b|cos(θ).",
       realWorldUses: "Used in determining if vectors are perpendicular (dot=0), computer graphics (lighting), and physics (work calculation).",
@@ -781,13 +854,17 @@ final List<Formula> allFormulas = [
     title: "2x2 Determinant: |A| = ad - bc",
     category: "MATH",
     inputs: ["a", "b", "c", "d"],
-    evaluate: (v) => FormulaResult.success(v[0]*v[3] - v[1]*v[2]),
+    evaluate: (v) => FormulaResult.success(v[0] * v[3] - v[1] * v[2]),
     info: const FormulaInfo(
       description: "The determinant of a 2x2 matrix is ad - bc. It represents the area scaling factor of the linear transformation.",
       realWorldUses: "Used in solving systems of equations, computer graphics (transformations), and checking matrix invertibility.",
       history: "The term 'determinant' was introduced by Gauss in 1801. Matrix theory was developed by Cayley, Hamilton, and Sylvester in the 1850s.",
       variables: [
-        FormulaVariable(symbol: "a, b, c, d", name: "Matrix elements", unit: ""),
+        FormulaVariable(
+          symbol: "a, b, c, d",
+          name: "Matrix elements",
+          unit: "",
+        ),
         FormulaVariable(symbol: "|A|", name: "Determinant", unit: ""),
       ],
     ),
@@ -801,5 +878,8 @@ String _format(double value) {
   if (value == value.roundToDouble() && value.abs() < 1e15) {
     return value.toInt().toString();
   }
-  return value.toStringAsFixed(4).replaceAll(RegExp(r'0+$'), '').replaceAll(RegExp(r'\.$'), '');
+  return value
+      .toStringAsFixed(4)
+      .replaceAll(RegExp(r'0+$'), '')
+      .replaceAll(RegExp(r'\.$'), '');
 }

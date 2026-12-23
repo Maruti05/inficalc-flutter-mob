@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../core/theme.dart';
 
 class ModeScreenWrapper extends StatelessWidget {
@@ -8,23 +8,21 @@ class ModeScreenWrapper extends StatelessWidget {
   final List<Map<String, String>> categories;
 
   const ModeScreenWrapper({
-    super.key, 
-    required this.title, 
+    super.key,
+    required this.title,
     required this.icon,
     required this.categories,
   });
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final surfaceLowest = isDark ? CosmicTheme.darkSurfaceLowest : CosmicTheme.lightSurfaceLowest;
-    final onSurfaceVariant = isDark ? CosmicTheme.darkOnSurfaceVariant : CosmicTheme.lightOnSurfaceVariant;
-    final primary = isDark ? CosmicTheme.darkPrimary : CosmicTheme.lightPrimary;
+    final colorScheme = Theme.of(context).colorScheme;
+    final surfaceLowest = colorScheme.surfaceContainerLowest;
+    final onSurfaceVariant = colorScheme.onSurfaceVariant;
+    final primary = colorScheme.primary;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(title),
-      ),
+      appBar: AppBar(title: Text(title)),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
@@ -59,7 +57,7 @@ class ModeScreenWrapper extends StatelessWidget {
                           children: [
                             Text(
                               cat['title']!,
-                              style: GoogleFonts.spaceGrotesk(
+                              style: CosmicTypography.spaceGrotesk.copyWith(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
                                 letterSpacing: 1,
@@ -68,7 +66,7 @@ class ModeScreenWrapper extends StatelessWidget {
                             const SizedBox(height: 4),
                             Text(
                               cat['description']!,
-                              style: GoogleFonts.inter(
+                              style: CosmicTypography.inter.copyWith(
                                 fontSize: 13,
                                 color: onSurfaceVariant,
                               ),
@@ -76,7 +74,11 @@ class ModeScreenWrapper extends StatelessWidget {
                           ],
                         ),
                       ),
-                      Icon(Icons.arrow_forward_ios, size: 16, color: primary.withOpacity(0.5)),
+                      Icon(
+                        Icons.arrow_forward_ios,
+                        size: 16,
+                        color: primary.withValues(alpha: 0.5),
+                      ),
                     ],
                   ),
                 );

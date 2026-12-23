@@ -1,5 +1,4 @@
-import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:in_app_update/in_app_update.dart';
 
 /// Service that manages Android in-app updates using Google Play Core.
@@ -8,7 +7,8 @@ class UpdateService {
   AppUpdateInfo? _updateInfo;
 
   /// Whether the current platform supports in-app updates.
-  bool get isSupported => Platform.isAndroid;
+  bool get isSupported =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
   /// Checks Google Play for an available update.
   /// Returns the [AppUpdateInfo] if an update is available, null otherwise.
@@ -60,8 +60,7 @@ class UpdateService {
   }
 
   /// Whether the available update supports flexible mode.
-  bool get flexibleUpdateAllowed =>
-      _updateInfo?.flexibleUpdateAllowed ?? false;
+  bool get flexibleUpdateAllowed => _updateInfo?.flexibleUpdateAllowed ?? false;
 
   /// Whether the available update supports immediate mode.
   bool get immediateUpdateAllowed =>
@@ -69,10 +68,8 @@ class UpdateService {
 
   /// How many days since Google Play learned of the update (staleness).
   /// Useful for escalating from flexible → immediate after N days.
-  int? get updateStaleness =>
-      _updateInfo?.clientVersionStalenessDays;
+  int? get updateStaleness => _updateInfo?.clientVersionStalenessDays;
 
   /// The update priority set in the Play Console (0–5).
-  int get updatePriority =>
-      _updateInfo?.updatePriority ?? 0;
+  int get updatePriority => _updateInfo?.updatePriority ?? 0;
 }

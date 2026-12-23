@@ -1,7 +1,8 @@
 import 'dart:io';
-import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+
 import '../core/theme.dart';
 import '../providers/science_provider.dart';
 import '../services/update_service.dart';
@@ -21,7 +22,7 @@ class MainEntryScreen extends StatefulWidget {
 
 class _MainEntryScreenState extends State<MainEntryScreen> {
   int _selectedIndex = 0;
-  late PageController _pageController;
+  late final PageController _pageController;
   final UpdateService _updateService = UpdateService();
 
   @override
@@ -49,33 +50,50 @@ class _MainEntryScreenState extends State<MainEntryScreen> {
   }
 
   void _onPageChanged(int index) {
-    setState(() {
-      _selectedIndex = index;
-    });
+    if (_selectedIndex == index) return;
+    setState(() => _selectedIndex = index);
   }
 
   void _onItemTapped(int index) {
+    if (index == _selectedIndex) return;
+
     // Reset science provider when switching to Math, Physics, or Chemistry tabs
-    if (index == 1) {
-      context.read<ScienceProvider>().resetForCategory("MATH");
-    } else if (index == 2) {
-      context.read<ScienceProvider>().resetForCategory("PHYSICS");
-    } else if (index == 3) {
-      context.read<ScienceProvider>().resetForCategory("CHEMISTRY");
+    final science = context.read<ScienceProvider>();
+    switch (index) {
+      case 1:
+        science.resetForCategory('MATH');
+      case 2:
+        science.resetForCategory('PHYSICS');
+      case 3:
+        science.resetForCategory('CHEMISTRY');
     }
-    
-    _pageController.animateToPage(
-      index,
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.easeInOut,
-    );
+
+    if (MediaQuery.reduceMotionOf(context)) {
+      _pageController.jumpToPage(index);
+    } else {
+      _pageController.animateToPage(
+        index,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final surfaceLowest = isDark ? CosmicTheme.darkSurfaceLowest : CosmicTheme.lightSurfaceLowest;
-    final primary = isDark ? CosmicTheme.darkPrimary : CosmicTheme.lightPrimary;
+    final colorScheme = Theme.of(context).colorScheme;
+    final primary = colorScheme.primary;
+    final onSurfaceVariant = colorScheme.onSurfaceVariant;
+
+    final selectedLabelStyle = CosmicTypography.spaceGrotesk.copyWith(
+      fontWeight: FontWeight.bold,
+      fontSize: 12,
+      color: primary,
+    );
+    final unselectedLabelStyle = CosmicTypography.inter.copyWith(
+      fontSize: 10,
+      color: onSurfaceVariant.withValues(alpha: 0.5),
+    );
 
     return Scaffold(
       body: PageView(
@@ -90,14 +108,11 @@ class _MainEntryScreenState extends State<MainEntryScreen> {
           UnitConverterScreen(),
         ],
       ),
-      bottomNavigationBar: Container(
+      bottomNavigationBar: DecoratedBox(
         decoration: BoxDecoration(
-          color: surfaceLowest,
+          color: colorScheme.surfaceContainerLowest,
           border: Border(
-            top: BorderSide(
-              color: primary.withOpacity(0.1),
-              width: 0.5,
-            ),
+            top: BorderSide(color: primary.withValues(alpha: 0.1), width: 0.5),
           ),
         ),
         child: BottomNavigationBar(
@@ -107,15 +122,35 @@ class _MainEntryScreenState extends State<MainEntryScreen> {
           backgroundColor: Colors.transparent,
           elevation: 0,
           selectedItemColor: primary,
-          unselectedItemColor: (isDark ? CosmicTheme.darkOnSurfaceVariant : CosmicTheme.lightOnSurfaceVariant).withOpacity(0.5),
-          selectedLabelStyle: GoogleFonts.spaceGrotesk(fontWeight: FontWeight.bold, fontSize: 12),
-          unselectedLabelStyle: GoogleFonts.inter(fontSize: 10),
+          unselectedItemColor: onSurfaceVariant.withValues(alpha: 0.5),
+          selectedLabelStyle: selectedLabelStyle,
+          unselectedLabelStyle: unselectedLabelStyle,
           items: const [
-            BottomNavigationBarItem(icon: Icon(Icons.calculate_outlined), activeIcon: Icon(Icons.calculate), label: 'Calc'),
-            BottomNavigationBarItem(icon: Icon(Icons.functions), activeIcon: Icon(Icons.functions), label: 'Math'),
-            BottomNavigationBarItem(icon: Icon(Icons.electric_bolt_outlined), activeIcon: Icon(Icons.electric_bolt), label: 'Physics'),
-            BottomNavigationBarItem(icon: Icon(Icons.biotech_outlined), activeIcon: Icon(Icons.biotech), label: 'Chem'),
-            BottomNavigationBarItem(icon: Icon(Icons.swap_horiz_outlined), activeIcon: Icon(Icons.swap_horiz), label: 'Units'),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.calculate_outlined),
+              activeIcon: Icon(Icons.calculate),
+              label: 'Calc',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.functions),
+              activeIcon: Icon(Icons.functions),
+              label: 'Math',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.electric_bolt_outlined),
+              activeIcon: Icon(Icons.electric_bolt),
+              label: 'Physics',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.biotech_outlined),
+              activeIcon: Icon(Icons.biotech),
+              label: 'Chem',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.swap_horiz_outlined),
+              activeIcon: Icon(Icons.swap_horiz),
+              label: 'Units',
+            ),
           ],
         ),
       ),

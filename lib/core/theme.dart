@@ -1,7 +1,24 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:google_fonts/google_fonts_lite.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../providers/theme_provider.dart';
+
+/// Centralised typography for the app.
+///
+/// Styles are resolved once per font family (using the tree-shakeable
+/// [GoogleFontsLite] entry point from google_fonts 9) instead of calling
+/// `GoogleFonts.xxx(...)` on every widget build. Widgets should reuse these
+/// base styles with `copyWith` or pull styles from `Theme.of(context)`.
+abstract final class CosmicTypography {
+  static final TextStyle inter = GoogleFontsLite.getFont('Inter');
+  static final TextStyle spaceGrotesk = GoogleFontsLite.getFont(
+    'Space Grotesk',
+  );
+  static final TextStyle robotoMono = GoogleFontsLite.getFont('Roboto Mono');
+
+  static final TextTheme interTextTheme = GoogleFontsLite.getTextTheme('Inter');
+}
 
 class CosmicTheme {
   // --- ICONIC PALETTE (Original) ---
@@ -24,7 +41,9 @@ class CosmicTheme {
   static const Color nebulaDarkBackground = Color(0xFF0F0C29);
   static const Color nebulaDarkSurfaceLowest = Color(0xFF070515);
   static const Color nebulaDarkSurfaceHigh = Color(0xFF302B63);
-  static const Color nebulaDarkPrimary = Color(0xFF8E2DE2); // Vibrant Violet for visibility
+  static const Color nebulaDarkPrimary = Color(
+    0xFF8E2DE2,
+  ); // Vibrant Violet for visibility
   static const Color nebulaDarkSecondary = Color(0xFFEE0979);
 
   // --- LIGHT BASE (Shared) ---
@@ -34,14 +53,25 @@ class CosmicTheme {
   static const Color lightOnSurface = Color(0xFF191C20);
   static const Color lightOnSurfaceVariant = Color(0xFF43474E);
 
+  /// Memoised themes: rebuilding the app (e.g. switching screens or
+  /// providers) no longer rebuilds `ThemeData` and re-resolves fonts.
+  static final Map<(bool, PalettePreset), ThemeData> _themeCache = {};
+
   static ThemeData getTheme(bool isDark, PalettePreset preset) {
-    Color background;
-    Color surfaceLowest;
-    Color surfaceHigh;
-    Color primary;
-    Color secondary;
-    Color onSurface;
-    Color onSurfaceVariant;
+    return _themeCache.putIfAbsent((
+      isDark,
+      preset,
+    ), () => _buildTheme(isDark, preset));
+  }
+
+  static ThemeData _buildTheme(bool isDark, PalettePreset preset) {
+    final Color background;
+    final Color surfaceLowest;
+    final Color surfaceHigh;
+    final Color primary;
+    final Color secondary;
+    final Color onSurface;
+    final Color onSurfaceVariant;
 
     if (isDark) {
       onSurface = iconicOnSurface;
@@ -53,21 +83,18 @@ class CosmicTheme {
           surfaceHigh = slateDarkSurfaceHigh;
           primary = slateDarkPrimary;
           secondary = slateDarkSecondary;
-          break;
         case PalettePreset.nebula:
           background = nebulaDarkBackground;
           surfaceLowest = nebulaDarkSurfaceLowest;
           surfaceHigh = nebulaDarkSurfaceHigh;
           primary = nebulaDarkPrimary;
           secondary = nebulaDarkSecondary;
-          break;
         case PalettePreset.iconic:
           background = iconicDarkBackground;
           surfaceLowest = iconicDarkSurfaceLowest;
           surfaceHigh = iconicDarkSurfaceHigh;
           primary = iconicDarkPrimary;
           secondary = iconicDarkSecondary;
-          break;
       }
     } else {
       background = lightBackground;
@@ -79,12 +106,35 @@ class CosmicTheme {
       onSurfaceVariant = lightOnSurfaceVariant;
     }
 
+    final brightness = isDark ? Brightness.dark : Brightness.light;
+
+    final textTheme = CosmicTypography.interTextTheme.copyWith(
+      displayLarge: CosmicTypography.spaceGrotesk.copyWith(
+        fontSize: 56,
+        fontWeight: FontWeight.bold,
+        color: onSurface,
+      ),
+      headlineMedium: CosmicTypography.spaceGrotesk.copyWith(
+        fontSize: 24,
+        fontWeight: FontWeight.w600,
+        color: onSurface,
+      ),
+      bodyLarge: CosmicTypography.inter.copyWith(
+        fontSize: 18,
+        color: onSurface,
+      ),
+      bodyMedium: CosmicTypography.inter.copyWith(
+        fontSize: 16,
+        color: onSurfaceVariant,
+      ),
+    );
+
     return ThemeData(
       useMaterial3: true,
-      brightness: isDark ? Brightness.dark : Brightness.light,
+      brightness: brightness,
       scaffoldBackgroundColor: background,
       colorScheme: ColorScheme(
-        brightness: isDark ? Brightness.dark : Brightness.light,
+        brightness: brightness,
         primary: primary,
         onPrimary: Colors.white,
         secondary: secondary,
@@ -93,41 +143,23 @@ class CosmicTheme {
         onSurface: onSurface,
         surfaceContainerLowest: surfaceLowest,
         surfaceContainerHigh: surfaceHigh,
-        outlineVariant: onSurfaceVariant.withOpacity(0.15),
+        outlineVariant: onSurfaceVariant.withValues(alpha: 0.15),
         error: const Color(0xFF93000A),
         onError: Colors.white,
         onSurfaceVariant: onSurfaceVariant,
       ),
-      textTheme: GoogleFonts.interTextTheme().copyWith(
-        displayLarge: GoogleFonts.spaceGrotesk(
-          fontSize: 56,
-          fontWeight: FontWeight.bold,
-          color: onSurface,
-        ),
-        headlineMedium: GoogleFonts.spaceGrotesk(
-          fontSize: 24,
-          fontWeight: FontWeight.w600,
-          color: onSurface,
-        ),
-        bodyLarge: GoogleFonts.inter(
-          fontSize: 18,
-          color: onSurface,
-        ),
-        bodyMedium: GoogleFonts.inter(
-          fontSize: 16,
-          color: onSurfaceVariant,
-        ),
-      ),
+      textTheme: textTheme,
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         elevation: 0,
+        scrolledUnderElevation: 0,
         centerTitle: false,
         systemOverlayStyle: SystemUiOverlayStyle(
           statusBarColor: Colors.transparent,
           statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
           statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
         ),
-        titleTextStyle: GoogleFonts.spaceGrotesk(
+        titleTextStyle: CosmicTypography.spaceGrotesk.copyWith(
           fontSize: 20,
           fontWeight: FontWeight.bold,
           color: onSurface,
@@ -135,19 +167,4 @@ class CosmicTheme {
       ),
     );
   }
-
-  // Tokens for easy access (using currently selected isDark and preset context)
-  static Color darkSurfaceLowest = iconicDarkSurfaceLowest;
-  static Color darkSurfaceHigh = iconicDarkSurfaceHigh;
-  static Color darkPrimary = iconicDarkPrimary;
-  static Color darkOnSurface = iconicOnSurface;
-  static Color darkOnSurfaceVariant = iconicOnSurfaceVariant;
-
-  // Since static members can't react to state, we should use a helper method in the widget
-  // --- Static Aliases for backward compatibility ---
-  static const Color darkSecondary = iconicDarkSecondary;
-  static const Color darkTertiary = Color(0xFFFFB68C);
-  static const Color lightPrimary = iconicDarkPrimary; // Shared for light
-  static const Color lightSecondary = Color(0xFF006A60);
-  static const Color lightTertiary = Color(0xFF8F4E00);
 }

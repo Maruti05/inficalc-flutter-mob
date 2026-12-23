@@ -1,6 +1,8 @@
 import 'dart:ui';
-import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../core/theme.dart';
 import '../services/update_service.dart';
 
 /// A premium glassmorphism update dialog that matches the Cosmic Precision
@@ -16,7 +18,7 @@ class UpdateDialog extends StatefulWidget {
       context: context,
       barrierDismissible: true,
       barrierLabel: 'Update Dialog',
-      barrierColor: Colors.black.withOpacity(0.6),
+      barrierColor: Colors.black.withValues(alpha: 0.6),
       transitionDuration: const Duration(milliseconds: 400),
       pageBuilder: (context, anim1, anim2) => const SizedBox.shrink(),
       transitionBuilder: (context, anim1, anim2, child) {
@@ -43,6 +45,7 @@ class _UpdateDialogState extends State<UpdateDialog>
     with SingleTickerProviderStateMixin {
   late AnimationController _shimmerController;
   bool _isUpdating = false;
+  bool _motionChecked = false;
 
   @override
   void initState() {
@@ -50,7 +53,21 @@ class _UpdateDialogState extends State<UpdateDialog>
     _shimmerController = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 2),
-    )..repeat();
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_motionChecked) {
+      _motionChecked = true;
+      if (MediaQuery.reduceMotionOf(context) ||
+          MediaQuery.disableAnimationsOf(context)) {
+        _shimmerController.value = 0.5;
+      } else {
+        _shimmerController.repeat();
+      }
+    }
   }
 
   @override
@@ -72,7 +89,9 @@ class _UpdateDialogState extends State<UpdateDialog>
           SnackBar(
             content: Text(
               'Update downloaded! Restarting...',
-              style: GoogleFonts.inter(fontWeight: FontWeight.w600),
+              style: CosmicTypography.inter.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
             ),
             backgroundColor: Theme.of(context).colorScheme.primary,
             action: SnackBarAction(
@@ -105,17 +124,17 @@ class _UpdateDialogState extends State<UpdateDialog>
               padding: const EdgeInsets.all(32),
               decoration: BoxDecoration(
                 color: isDark
-                  ? Colors.white.withOpacity(0.08)
-                  : Colors.white.withOpacity(0.85),
+                    ? Colors.white.withValues(alpha: 0.08)
+                    : Colors.white.withValues(alpha: 0.85),
                 borderRadius: BorderRadius.circular(28),
-                  border: Border.all(
+                border: Border.all(
                   color: isDark
-                      ? Colors.white.withOpacity(0.12)
-                      : Colors.black.withOpacity(0.06),
+                      ? Colors.white.withValues(alpha: 0.12)
+                      : Colors.black.withValues(alpha: 0.06),
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: primary.withOpacity(0.15),
+                    color: primary.withValues(alpha: 0.15),
                     blurRadius: 40,
                     spreadRadius: 4,
                     offset: const Offset(0, 12),
@@ -128,44 +147,48 @@ class _UpdateDialogState extends State<UpdateDialog>
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     // --- Animated Icon ---
-                    AnimatedBuilder(
-                      animation: _shimmerController,
-                      builder: (context, child) {
-                        return Container(
-                          width: 72,
-                          height: 72,
+                    RepaintBoundary(
+                      child: AnimatedBuilder(
+                        animation: _shimmerController,
+                        child: Container(
+                          margin: const EdgeInsets.all(3),
                           decoration: BoxDecoration(
-                            gradient: SweepGradient(
-                              startAngle: 0,
-                              endAngle: 6.28,
-                              transform: GradientRotation(
-                                  _shimmerController.value * 6.28),
-                              colors: [
-                                primary,
-                                primary.withOpacity(0.3),
-                                Theme.of(context).colorScheme.secondary,
-                                primary.withOpacity(0.3),
-                                primary,
-                              ],
-                            ),
+                            color: isDark
+                                ? const Color(0xFF111319)
+                                : Colors.white,
                             shape: BoxShape.circle,
                           ),
-                          child: Container(
-                            margin: const EdgeInsets.all(3),
+                          child: Icon(
+                            Icons.system_update_rounded,
+                            size: 32,
+                            color: primary,
+                          ),
+                        ),
+                        builder: (context, child) {
+                          return Container(
+                            width: 72,
+                            height: 72,
                             decoration: BoxDecoration(
-                              color: isDark
-                                  ? const Color(0xFF111319)
-                                  : Colors.white,
+                              gradient: SweepGradient(
+                                startAngle: 0,
+                                endAngle: 6.28,
+                                transform: GradientRotation(
+                                  _shimmerController.value * 6.28,
+                                ),
+                                colors: [
+                                  primary,
+                                  primary.withValues(alpha: 0.3),
+                                  Theme.of(context).colorScheme.secondary,
+                                  primary.withValues(alpha: 0.3),
+                                  primary,
+                                ],
+                              ),
                               shape: BoxShape.circle,
                             ),
-                            child: Icon(
-                              Icons.system_update_rounded,
-                              size: 32,
-                              color: primary,
-                            ),
-                          ),
-                        );
-                      },
+                            child: child,
+                          );
+                        },
+                      ),
                     ),
 
                     const SizedBox(height: 24),
@@ -173,7 +196,7 @@ class _UpdateDialogState extends State<UpdateDialog>
                     // --- Title ---
                     Text(
                       'New Update Available',
-                      style: GoogleFonts.spaceGrotesk(
+                      style: CosmicTypography.spaceGrotesk.copyWith(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
                         color: isDark ? Colors.white : Colors.black,
@@ -186,7 +209,7 @@ class _UpdateDialogState extends State<UpdateDialog>
                     Text(
                       'A newer version of InfiCalc is available on Google Play with improvements and new features.',
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.inter(
+                      style: CosmicTypography.inter.copyWith(
                         fontSize: 14,
                         height: 1.5,
                         color: isDark ? Colors.white70 : Colors.black54,
@@ -201,14 +224,16 @@ class _UpdateDialogState extends State<UpdateDialog>
                       Container(
                         margin: const EdgeInsets.only(top: 4),
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 4),
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
-                          color: primary.withOpacity(0.1),
+                          color: primary.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
                           'Released ${widget.updateService.updateStaleness} day(s) ago',
-                          style: GoogleFonts.inter(
+                          style: CosmicTypography.inter.copyWith(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                             color: primary,
@@ -226,16 +251,13 @@ class _UpdateDialogState extends State<UpdateDialog>
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(16),
                           gradient: LinearGradient(
-                            colors: [
-                              primary,
-                              primary.withOpacity(0.8),
-                            ],
+                            colors: [primary, primary.withValues(alpha: 0.8)],
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ),
-                            boxShadow: [
+                          boxShadow: [
                             BoxShadow(
-                              color: primary.withOpacity(0.35),
+                              color: primary.withValues(alpha: 0.35),
                               blurRadius: 16,
                               offset: const Offset(0, 6),
                             ),
@@ -261,7 +283,7 @@ class _UpdateDialogState extends State<UpdateDialog>
                                 )
                               : Text(
                                   'UPDATE NOW',
-                                  style: GoogleFonts.spaceGrotesk(
+                                  style: CosmicTypography.spaceGrotesk.copyWith(
                                     fontSize: 15,
                                     fontWeight: FontWeight.bold,
                                     letterSpacing: 1.5,
@@ -279,7 +301,7 @@ class _UpdateDialogState extends State<UpdateDialog>
                       onPressed: () => Navigator.of(context).pop(),
                       child: Text(
                         'LATER',
-                        style: GoogleFonts.inter(
+                        style: CosmicTypography.inter.copyWith(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                           letterSpacing: 1,

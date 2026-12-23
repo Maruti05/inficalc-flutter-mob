@@ -1,9 +1,10 @@
 import 'dart:ui';
-import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import '../providers/calculator_provider.dart';
+
 import '../core/theme.dart';
+import '../providers/calculator_provider.dart';
 
 class HistoryScreen extends StatelessWidget {
   const HistoryScreen({super.key});
@@ -11,74 +12,117 @@ class HistoryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final calc = context.watch<CalculatorProvider>();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final surfaceLowest = isDark ? CosmicTheme.darkSurfaceLowest : CosmicTheme.lightSurfaceLowest;
-    final onSurfaceVariant = isDark ? CosmicTheme.darkOnSurfaceVariant : CosmicTheme.lightOnSurfaceVariant;
-    final primary = isDark ? CosmicTheme.darkPrimary : CosmicTheme.lightPrimary;
-    
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final onSurfaceVariant = colorScheme.onSurfaceVariant;
+    final primary = colorScheme.primary;
+
+    final historyExpressionStyle = CosmicTypography.robotoMono.copyWith(
+      color: onSurfaceVariant,
+    );
+    final historyResultStyle = CosmicTypography.spaceGrotesk.copyWith(
+      fontSize: 24,
+      fontWeight: FontWeight.bold,
+      color: primary,
+    );
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('HISTORY LOG'),
         actions: [
           IconButton(
             icon: const Icon(Icons.delete_outline, color: Colors.red),
-            onPressed: () {
-              showDialog(
-                context: context,
-                builder: (context) => _buildClearConfirmation(context, calc, primary, isDark),
-              );
-            },
-          )
+            tooltip: 'Clear history',
+            onPressed: calc.history.isEmpty
+                ? null
+                : () {
+                    showDialog<void>(
+                      context: context,
+                      builder: (context) =>
+                          _buildClearConfirmation(context, calc, theme),
+                    );
+                  },
+          ),
         ],
       ),
-      body: calc.history.isEmpty 
-        ? Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                    Icon(Icons.history, size: 80, color: onSurfaceVariant.withOpacity(0.2)),
-                const SizedBox(height: 16),
-                Text('No history yet', style: GoogleFonts.inter(color: onSurfaceVariant)),
-              ],
+      body: calc.history.isEmpty
+          ? Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.history,
+                    size: 80,
+                    color: onSurfaceVariant.withValues(alpha: 0.2),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'No history yet',
+                    style: CosmicTypography.inter.copyWith(
+                      color: onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            )
+          : ListView.separated(
+              padding: const EdgeInsets.all(24),
+              itemCount: calc.history.length,
+              separatorBuilder: (context, index) => const SizedBox(height: 12),
+              itemBuilder: (context, index) {
+                final entry = calc.history[index];
+                final separatorIndex = entry.lastIndexOf(' = ');
+                final expression = separatorIndex >= 0
+                    ? entry.substring(0, separatorIndex)
+                    : entry;
+                final result = separatorIndex >= 0
+                    ? entry.substring(separatorIndex + 3)
+                    : '';
+                return Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: colorScheme.surfaceContainerLowest,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(expression, style: historyExpressionStyle),
+                      if (result.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        Text(result, style: historyResultStyle),
+                      ],
+                    ],
+                  ),
+                );
+              },
             ),
-          )
-        : ListView.separated(
-            padding: const EdgeInsets.all(24),
-            itemCount: calc.history.length,
-            separatorBuilder: (context, index) => const SizedBox(height: 12),
-            itemBuilder: (context, index) {
-              final parts = calc.history[index].split(' = ');
-              return Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: surfaceLowest,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      parts[0],
-                      style: GoogleFonts.robotoMono(color: onSurfaceVariant),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      parts[1],
-                      style: GoogleFonts.spaceGrotesk(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: primary,
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
     );
   }
 
-  Widget _buildClearConfirmation(BuildContext context, CalculatorProvider calc, Color primary, bool isDark) {
+  Widget _buildClearConfirmation(
+    BuildContext context,
+    CalculatorProvider calc,
+    ThemeData theme,
+  ) {
+    final isDark = theme.brightness == Brightness.dark;
+    final colorScheme = theme.colorScheme;
+    final primary = colorScheme.primary;
+    final onSurfaceVariant = colorScheme.onSurfaceVariant;
+    final titleStyle = CosmicTypography.spaceGrotesk.copyWith(
+      fontSize: 24,
+      fontWeight: FontWeight.bold,
+      color: isDark ? Colors.white : Colors.black,
+    );
+    final bodyStyle = CosmicTypography.inter.copyWith(
+      fontSize: 14,
+      color: isDark ? Colors.white70 : Colors.black87,
+    );
+    final buttonTextStyle = CosmicTypography.inter.copyWith(
+      fontWeight: FontWeight.bold,
+      color: Colors.white,
+    );
+
     return Center(
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 24),
@@ -89,10 +133,10 @@ class HistoryScreen extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(32),
               decoration: BoxDecoration(
-                    color: (isDark ? CosmicTheme.darkOnSurfaceVariant : CosmicTheme.lightOnSurfaceVariant).withOpacity(0.1),
+                color: onSurfaceVariant.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(24),
                 border: Border.all(
-                      color: (isDark ? CosmicTheme.darkOnSurfaceVariant : CosmicTheme.lightOnSurfaceVariant).withOpacity(0.05),
+                  color: onSurfaceVariant.withValues(alpha: 0.05),
                 ),
               ),
               child: Material(
@@ -103,28 +147,22 @@ class HistoryScreen extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                            color: Colors.red.withOpacity(0.1),
+                        color: Colors.red.withValues(alpha: 0.1),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.delete_sweep, color: Colors.red, size: 32),
-                    ),
-                    const SizedBox(height: 24),
-                    Text(
-                      'Clear History?',
-                      style: GoogleFonts.spaceGrotesk(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: isDark ? Colors.white : Colors.black,
+                      child: const Icon(
+                        Icons.delete_sweep,
+                        color: Colors.red,
+                        size: 32,
                       ),
                     ),
+                    const SizedBox(height: 24),
+                    Text('Clear History?', style: titleStyle),
                     const SizedBox(height: 8),
                     Text(
                       'This action cannot be undone and all calculation logs will be lost.',
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.inter(
-                        fontSize: 14,
-                        color: (isDark ? Colors.white70 : Colors.black87),
-                      ),
+                      style: bodyStyle,
                     ),
                     const SizedBox(height: 32),
                     Row(
@@ -134,7 +172,7 @@ class HistoryScreen extends StatelessWidget {
                             onPressed: () => Navigator.pop(context),
                             child: Text(
                               'CANCEL',
-                              style: GoogleFonts.inter(
+                              style: CosmicTypography.inter.copyWith(
                                 fontWeight: FontWeight.bold,
                                 color: isDark ? Colors.white54 : Colors.black54,
                               ),
@@ -147,7 +185,10 @@ class HistoryScreen extends StatelessWidget {
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(12),
                               gradient: LinearGradient(
-                                    colors: [primary, primary.withOpacity(0.8)],
+                                colors: [
+                                  primary,
+                                  primary.withValues(alpha: 0.8),
+                                ],
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
                               ),
@@ -160,15 +201,11 @@ class HistoryScreen extends StatelessWidget {
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.transparent,
                                 shadowColor: Colors.transparent,
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                              ),
-                              child: Text(
-                                'CLEAR ALL',
-                                style: GoogleFonts.inter(
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
                               ),
+                              child: Text('CLEAR ALL', style: buttonTextStyle),
                             ),
                           ),
                         ),

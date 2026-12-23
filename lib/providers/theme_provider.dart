@@ -1,10 +1,14 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 enum InterfaceMode { light, dark, auto }
+
 enum PalettePreset { iconic, slate, nebula }
+
 enum NumberNotation { standard, scientific }
+
 enum HapticIntensity { low, medium, high }
 
 class ThemeProvider with ChangeNotifier {
@@ -24,9 +28,27 @@ class ThemeProvider with ChangeNotifier {
   bool _autoSaveHistory = true;
 
   // ================== INTERNAL ==================
-  SharedPreferences? _prefs;
+  /// Keys persisted by this provider. Supplying an explicit allow-list to
+  /// [SharedPreferencesWithCache] avoids loading unrelated preferences and
+  /// keeps reads synchronous after initialization.
+  static const Set<String> _preferenceKeys = {
+    'palette',
+    'interfaceMode',
+    'displayScale',
+    'decimalPrecision',
+    'isDegreeMode',
+    'numberNotation',
+    'hapticFeedback',
+    'hapticIntensity',
+    'clickSounds',
+    'autoSaveHistory',
+  };
+
+  SharedPreferencesWithCache? _prefs;
   bool _isInitialized = false;
   Timer? _debounce;
+  String? _pendingKey;
+  Object? _pendingValue;
 
   // ================== GETTERS ==================
   PalettePreset get palette => _palette;
@@ -44,77 +66,100 @@ class ThemeProvider with ChangeNotifier {
   bool get autoSaveHistory => _autoSaveHistory;
   bool get isInitialized => _isInitialized;
 
-  // ================== CONSTRUCTOR ==================
-  ThemeProvider() {
-    _init();
-  }
-
-  Future<void> _init() async {
-    _prefs = await SharedPreferences.getInstance();
-    await _loadSettings();
-  }
-
-  // ================== THEME LOGIC ==================
-  bool isDarkMode(BuildContext context) {
-    if (_mode == InterfaceMode.auto) {
-      return MediaQuery.of(context).platformBrightness == Brightness.dark;
+  // ================== INITIALIZATION ==================
+  /// Loads persisted settings. Await this before `runApp` so the first frame
+  /// already uses the user's saved theme (no startup theme flash).
+  Future<void> init() async {
+    try {
+      _prefs = await SharedPreferencesWithCache.create(
+        cacheOptions: const SharedPreferencesWithCacheOptions(
+          allowList: _preferenceKeys,
+        ),
+      );
+      _loadSettings();
+    } catch (error) {
+      debugPrint('ThemeProvider: failed to load preferences: $error');
     }
-    return _mode == InterfaceMode.dark;
+    _isInitialized = true;
+    notifyListeners();
   }
 
   // ================== LOAD ==================
-  Future<void> _loadSettings() async {
-    final prefs = _prefs!;
-    
-    _palette = PalettePreset.values.elementAt(
-      (prefs.getInt('palette') ?? 0)
-          .clamp(0, PalettePreset.values.length - 1),
-    );
+  void _loadSettings() {
+    final prefs = _prefs;
+    if (prefs == null) return;
 
-    _mode = InterfaceMode.values.elementAt(
-      (prefs.getInt('interfaceMode') ?? 1)
-          .clamp(0, InterfaceMode.values.length - 1),
-    );
+    _palette =
+        PalettePreset.values[(prefs.getInt('palette') ?? 0).clamp(
+          0,
+          PalettePreset.values.length - 1,
+        )];
+
+    _mode =
+        InterfaceMode.values[(prefs.getInt('interfaceMode') ?? 1).clamp(
+          0,
+          InterfaceMode.values.length - 1,
+        )];
 
     _displayScale = prefs.getDouble('displayScale') ?? 1.0;
     _decimalPrecision = prefs.getInt('decimalPrecision') ?? 2;
     _isDegreeMode = prefs.getBool('isDegreeMode') ?? true;
 
-    _numberNotation = NumberNotation.values.elementAt(
-      (prefs.getInt('numberNotation') ?? 0)
-          .clamp(0, NumberNotation.values.length - 1),
-    );
+    _numberNotation =
+        NumberNotation.values[(prefs.getInt('numberNotation') ?? 0).clamp(
+          0,
+          NumberNotation.values.length - 1,
+        )];
 
     _hapticFeedback = prefs.getBool('hapticFeedback') ?? true;
 
-    _hapticIntensity = HapticIntensity.values.elementAt(
-      (prefs.getInt('hapticIntensity') ?? 1)
-          .clamp(0, HapticIntensity.values.length - 1),
-    );
+    _hapticIntensity =
+        HapticIntensity.values[(prefs.getInt('hapticIntensity') ?? 1).clamp(
+          0,
+          HapticIntensity.values.length - 1,
+        )];
 
     _clickSounds = prefs.getBool('clickSounds') ?? false;
     _autoSaveHistory = prefs.getBool('autoSaveHistory') ?? true;
-
-    _isInitialized = true;
-    notifyListeners();
   }
 
   // ================== SAVE HELPERS ==================
-  Future<void> _save<T>(String key, T value) async {
-    if (_prefs == null) return;
+  void _save(String key, Object value) {
+    final prefs = _prefs;
+    if (prefs == null) return;
 
-    if (value is int) {
-      await _prefs!.setInt(key, value);
-    } else if (value is double) await _prefs!.setDouble(key, value);
-    else if (value is bool) await _prefs!.setBool(key, value);
-    else if (value is String) await _prefs!.setString(key, value);
+    final Future<void> write = switch (value) {
+      int v => prefs.setInt(key, v),
+      double v => prefs.setDouble(key, v),
+      bool v => prefs.setBool(key, v),
+      String v => prefs.setString(key, v),
+      _ => Future<void>.value(),
+    };
+    unawaited(write);
   }
 
-  void _debouncedSave(String key, dynamic value) {
+  void _debouncedSave(String key, Object value) {
     _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 300), () {
+    _pendingKey = key;
+    _pendingValue = value;
+    _debounce = Timer(const Duration(milliseconds: 300), _flushPendingSave);
+  }
+
+  void _flushPendingSave() {
+    final key = _pendingKey;
+    final value = _pendingValue;
+    _pendingKey = null;
+    _pendingValue = null;
+    if (key != null && value != null) {
       _save(key, value);
-    });
+    }
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _flushPendingSave();
+    super.dispose();
   }
 
   // ================== SETTERS ==================
@@ -152,11 +197,8 @@ class ThemeProvider with ChangeNotifier {
   }
 
   void toggleTrigBase() {
-    final newValue = !_isDegreeMode;
-    if (_isDegreeMode == newValue) return;
-
-    _isDegreeMode = newValue;
-    _save('isDegreeMode', newValue);
+    _isDegreeMode = !_isDegreeMode;
+    _save('isDegreeMode', _isDegreeMode);
     notifyListeners();
   }
 
@@ -169,11 +211,8 @@ class ThemeProvider with ChangeNotifier {
   }
 
   void toggleHapticFeedback() {
-    final newValue = !_hapticFeedback;
-    if (_hapticFeedback == newValue) return;
-
-    _hapticFeedback = newValue;
-    _save('hapticFeedback', newValue);
+    _hapticFeedback = !_hapticFeedback;
+    _save('hapticFeedback', _hapticFeedback);
     notifyListeners();
   }
 
@@ -186,20 +225,14 @@ class ThemeProvider with ChangeNotifier {
   }
 
   void toggleClickSounds() {
-    final newValue = !_clickSounds;
-    if (_clickSounds == newValue) return;
-
-    _clickSounds = newValue;
-    _save('clickSounds', newValue);
+    _clickSounds = !_clickSounds;
+    _save('clickSounds', _clickSounds);
     notifyListeners();
   }
 
   void toggleAutoSaveHistory() {
-    final newValue = !_autoSaveHistory;
-    if (_autoSaveHistory == newValue) return;
-
-    _autoSaveHistory = newValue;
-    _save('autoSaveHistory', newValue);
+    _autoSaveHistory = !_autoSaveHistory;
+    _save('autoSaveHistory', _autoSaveHistory);
     notifyListeners();
   }
 

@@ -1,10 +1,28 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+
 import '../data/formulas.dart';
 
 class ScienceProvider with ChangeNotifier {
+  static final RegExp _trailingZerosPattern = RegExp(r'0*$');
+
+  /// Formulas grouped once by category so screens don't re-filter the whole
+  /// list on every build/keystroke.
+  static final Map<String, List<Formula>> _formulasByCategory = _buildCache();
+
+  static Map<String, List<Formula>> _buildCache() {
+    final grouped = <String, List<Formula>>{};
+    for (final formula in allFormulas) {
+      (grouped[formula.category] ??= []).add(formula);
+    }
+    return {
+      for (final entry in grouped.entries)
+        entry.key: List<Formula>.unmodifiable(entry.value),
+    };
+  }
+
   // Current data state
-  List<String> _inputs = List.filled(6, "0");
-  String _result = "0";
+  List<String> _inputs = List.filled(6, '0');
+  String _result = '0';
 
   String get result => _result;
 
@@ -17,7 +35,7 @@ class ScienceProvider with ChangeNotifier {
   }
 
   List<Formula> getFormulasByCategory(String category) {
-    return allFormulas.where((f) => f.category == category).toList();
+    return _formulasByCategory[category] ?? const <Formula>[];
   }
 
   /// Reset state when switching to a different category tab
@@ -25,23 +43,23 @@ class ScienceProvider with ChangeNotifier {
     final categoryFormulas = getFormulasByCategory(category);
     if (categoryFormulas.isNotEmpty) {
       _currentFormula = categoryFormulas.first;
-      _inputs = List.filled(6, "0");
-      _result = "0";
+      _inputs = List.filled(6, '0');
+      _result = '0';
       notifyListeners();
     }
   }
 
   void updateFormula(Formula formula) {
     _currentFormula = formula;
-    _inputs = List.filled(6, "0");
-    _result = "0";
+    _inputs = List.filled(6, '0');
+    _result = '0';
     notifyListeners();
   }
 
   void updateInput(int field, String val, int precision) {
     // field is 1-indexed
     if (field >= 1 && field <= 6) {
-      _inputs[field - 1] = val.isEmpty ? "0" : val;
+      _inputs[field - 1] = val.isEmpty ? '0' : val;
     }
     _calculate(precision);
   }
@@ -49,11 +67,13 @@ class ScienceProvider with ChangeNotifier {
   void _calculate(int precision) {
     // Only pass the number of inputs the formula expects
     final inputCount = _currentFormula.inputs.length;
-    List<double> vars = _inputs.take(inputCount).map((e) => double.tryParse(e) ?? 0.0).toList();
-    
+    final variables = List<double>.generate(inputCount, (index) {
+      return double.tryParse(_inputs[index]) ?? 0.0;
+    }, growable: false);
+
     try {
       // Use safe evaluation with full error handling
-      FormulaResult res = _currentFormula.evaluateSafe(vars);
+      final res = _currentFormula.evaluateSafe(variables);
 
       // Handle errors first
       if (res.hasError) {
@@ -65,34 +85,36 @@ class ScienceProvider with ChangeNotifier {
       // Handle string results (like midpoint coordinates)
       if (res.isStringResult && res.stringValue != null) {
         _result = res.stringValue!;
-      } 
+      }
       // Handle numeric results
       else if (res.value != null) {
-        double value = res.value!;
-        
+        final value = res.value!;
+
         if (value.isNaN) {
-          _result = "Undefined";
+          _result = 'Undefined';
         } else if (value.isInfinite) {
-          _result = value > 0 ? "Infinity" : "-Infinity";
+          _result = value > 0 ? 'Infinity' : '-Infinity';
         } else if (value.abs() > 1e15) {
-          _result = value > 0 ? "∞" : "-∞";
-        } else if (value.abs() > 1000000 || (value.abs() < 0.0001 && value != 0)) {
+          _result = value > 0 ? '∞' : '-∞';
+        } else if (value.abs() > 1000000 ||
+            (value.abs() < 0.0001 && value != 0)) {
           _result = value.toStringAsExponential(precision > 4 ? 4 : precision);
         } else {
-          _result = value.toStringAsFixed(precision);
-          if (_result.contains('.')) {
-            _result = _result.replaceAll(RegExp(r'0*$'), '');
-            if (_result.endsWith('.')) {
-              _result = _result.substring(0, _result.length - 1);
+          var formatted = value.toStringAsFixed(precision);
+          if (formatted.contains('.')) {
+            formatted = formatted.replaceFirst(_trailingZerosPattern, '');
+            if (formatted.endsWith('.')) {
+              formatted = formatted.substring(0, formatted.length - 1);
             }
           }
+          _result = formatted;
         }
       } else {
-        _result = "Error";
+        _result = 'Error';
       }
     } catch (e, stack) {
-      print("Evaluation error: $e\n$stack");
-      _result = "Err: $e";
+      debugPrint('ScienceProvider evaluation error: $e\n$stack');
+      _result = 'Err: $e';
     }
 
     notifyListeners();

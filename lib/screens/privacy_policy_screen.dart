@@ -1,10 +1,16 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_markdown/flutter_markdown.dart';
+import 'package:markdown/markdown.dart' as md;
+import 'package:material_ui/material_ui.dart';
 
+import '../core/theme.dart';
+
+/// Renders the static privacy policy markdown with native Material widgets.
+///
+/// Uses the pure-Dart `markdown` parser and the app's `material_ui` widgets
+/// directly (no legacy Material compatibility layer).
 class PrivacyPolicyScreen extends StatelessWidget {
   const PrivacyPolicyScreen({super.key});
 
-  final String _markdownData = """
+  static const String _markdownData = """
 # Privacy Policy
 
 We believe privacy is a fundamental right. Here's exactly how we handle your data — no legalese, just clarity.
@@ -113,38 +119,223 @@ By using Vedica Labs Services, you agree that:
 Our Services are provided "as is." While we strive for 99.9% uptime, we make no guarantees of uninterrupted service. For complete Terms of Service, contact us at legal@vedicalabs.in.
 """;
 
+  static final List<md.Node> _nodes = md.Document(
+    extensionSet: md.ExtensionSet.gitHubFlavored,
+    encodeHtml: false,
+  ).parseLines(_markdownData.trim().split('\n'));
+
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final styles = _MarkdownStyles(
+      primary: colorScheme.primary,
+      h1: textTheme.headlineMedium!.copyWith(
+        fontWeight: FontWeight.bold,
+        color: colorScheme.onSurface,
+      ),
+      h2: textTheme.titleLarge!.copyWith(
+        fontWeight: FontWeight.bold,
+        color: colorScheme.primary,
+        height: 2.0,
+      ),
+      h3: textTheme.titleMedium!.copyWith(
+        fontWeight: FontWeight.bold,
+        color: colorScheme.onSurfaceVariant,
+      ),
+      paragraph: (textTheme.bodyMedium ?? const TextStyle()).copyWith(
+        height: 1.6,
+        color: colorScheme.onSurface.withValues(alpha: 0.8),
+      ),
+    );
 
     return Scaffold(
       appBar: AppBar(title: const Text('Privacy Policy'), centerTitle: false),
-      body: Markdown(
-        data: _markdownData,
-        selectable: true,
-        padding: const EdgeInsets.all(24),
-        styleSheet: MarkdownStyleSheet(
-          h1: textTheme.headlineMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: colorScheme.onSurface,
-          ),
-          h2: textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: colorScheme.primary,
-            height: 2.0,
-          ),
-          h3: textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: colorScheme.onSurfaceVariant,
-          ),
-          p: textTheme.bodyMedium?.copyWith(
-            height: 1.6,
-            color: colorScheme.onSurface.withOpacity(0.8),
-          ),
-          listBullet: textTheme.bodyMedium,
+      body: SelectionArea(
+        child: ListView.builder(
+          padding: const EdgeInsets.all(24),
+          itemCount: _nodes.length,
+          itemBuilder: (context, index) => _buildBlock(_nodes[index], styles),
         ),
       ),
     );
   }
+
+  static Widget _buildBlock(md.Node node, _MarkdownStyles styles) {
+    if (node is md.Text) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Text(node.text, style: styles.paragraph),
+      );
+    }
+    if (node is! md.Element) return const SizedBox.shrink();
+
+    final children = node.children ?? const <md.Node>[];
+    switch (node.tag) {
+      case 'h1':
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Text.rich(
+            TextSpan(
+              style: styles.h1,
+              children: _inlineSpans(children, styles.h1),
+            ),
+          ),
+        );
+      case 'h2':
+        return Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: Text.rich(
+            TextSpan(
+              style: styles.h2,
+              children: _inlineSpans(children, styles.h2),
+            ),
+          ),
+        );
+      case 'h3':
+        return Padding(
+          padding: const EdgeInsets.only(top: 8, bottom: 6),
+          child: Text.rich(
+            TextSpan(
+              style: styles.h3,
+              children: _inlineSpans(children, styles.h3),
+            ),
+          ),
+        );
+      case 'p':
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Text.rich(
+            TextSpan(
+              style: styles.paragraph,
+              children: _inlineSpans(children, styles.paragraph),
+            ),
+          ),
+        );
+      case 'ul':
+      case 'ol':
+        final isOrdered = node.tag == 'ol';
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var i = 0; i < children.length; i++)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        width: 24,
+                        child: Text(
+                          isOrdered ? '${i + 1}.' : '•',
+                          style: styles.paragraph.copyWith(
+                            color: styles.primary,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Text.rich(
+                          TextSpan(
+                            style: styles.paragraph,
+                            children: _listItemSpans(
+                              children[i],
+                              styles.paragraph,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        );
+      case 'blockquote':
+        return Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.only(left: 12),
+          decoration: BoxDecoration(
+            border: Border(left: BorderSide(color: styles.primary, width: 3)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final child in children) _buildBlock(child, styles),
+            ],
+          ),
+        );
+      case 'hr':
+        return const Divider();
+      default:
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Text.rich(
+            TextSpan(
+              style: styles.paragraph,
+              children: _inlineSpans(children, styles.paragraph),
+            ),
+          ),
+        );
+    }
+  }
+
+  static List<InlineSpan> _listItemSpans(md.Node item, TextStyle style) {
+    if (item is md.Element) {
+      return _inlineSpans(item.children ?? const <md.Node>[], style);
+    }
+    return _inlineSpans([item], style);
+  }
+
+  static List<InlineSpan> _inlineSpans(
+    Iterable<md.Node> nodes,
+    TextStyle style,
+  ) {
+    final spans = <InlineSpan>[];
+    for (final node in nodes) {
+      if (node is md.Text) {
+        spans.add(TextSpan(text: node.text, style: style));
+      } else if (node is md.Element) {
+        var childStyle = style;
+        switch (node.tag) {
+          case 'strong':
+            childStyle = style.copyWith(fontWeight: FontWeight.w700);
+          case 'em':
+            childStyle = style.copyWith(fontStyle: FontStyle.italic);
+          case 'code':
+            childStyle = CosmicTypography.robotoMono.copyWith(
+              fontSize: (style.fontSize ?? 14) * 0.9,
+              color: style.color,
+            );
+          case 'a':
+            childStyle = style.copyWith(decoration: TextDecoration.underline);
+          case 'br':
+            spans.add(const TextSpan(text: '\n'));
+            continue;
+        }
+        spans.addAll(
+          _inlineSpans(node.children ?? const <md.Node>[], childStyle),
+        );
+      }
+    }
+    return spans;
+  }
+}
+
+class _MarkdownStyles {
+  const _MarkdownStyles({
+    required this.primary,
+    required this.h1,
+    required this.h2,
+    required this.h3,
+    required this.paragraph,
+  });
+
+  final Color primary;
+  final TextStyle h1;
+  final TextStyle h2;
+  final TextStyle h3;
+  final TextStyle paragraph;
 }
