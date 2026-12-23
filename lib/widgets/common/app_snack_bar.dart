@@ -1,19 +1,24 @@
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/glass/glass_runtime.dart';
 import '../../core/theme.dart';
 
 enum AppSnackBarTone { surface, primary, danger }
 
-/// Centralised snackbar helper so every screen shares the same layout,
-/// margins, shape, typography and accessibility behaviour.
+/// Centralised Liquid Glass toast/feedback helper backed by [GlassToast].
 class AppSnackBar {
   const AppSnackBar._();
 
+  static VoidCallback? _lastDismiss;
+
   static void hide(BuildContext context) {
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    _lastDismiss?.call();
+    _lastDismiss = null;
+    ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
   }
 
-  static void show(
+  static VoidCallback show(
     BuildContext context,
     String message, {
     IconData? leadingIcon,
@@ -29,72 +34,95 @@ class AppSnackBar {
     Color? actionTextColor,
     double fontSize = 12,
   }) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
-
-    final Color background;
-    final Color foreground;
-    switch (tone) {
-      case AppSnackBarTone.surface:
-        background = isDark ? colorScheme.surfaceContainerHigh : Colors.white;
-        foreground = isDark ? Colors.white : Colors.black87;
-      case AppSnackBarTone.primary:
-        background = colorScheme.primary;
-        foreground = colorScheme.onPrimary;
-      case AppSnackBarTone.danger:
-        background = colorScheme.error;
-        foreground = colorScheme.onError;
-    }
-
-    final messenger = ScaffoldMessenger.of(context);
-    messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            if (leadingIcon != null) ...[
-              Icon(
-                leadingIcon,
-                color: tone == AppSnackBarTone.surface
-                    ? colorScheme.primary
-                    : foreground,
-                size: 18,
-              ),
-              const SizedBox(width: 10),
-            ],
-            Expanded(
-              child: Text(
-                message,
-                style: CosmicTypography.inter.copyWith(
-                  fontWeight: FontWeight.bold,
-                  fontSize: fontSize,
-                  color: foreground,
+    if (context.isSolidRendering) {
+      final messenger = ScaffoldMessenger.maybeOf(context);
+      if (messenger == null) return () {};
+      final colorScheme = Theme.of(context).colorScheme;
+      final effectiveDuration = duration == Duration.zero
+          ? const Duration(days: 1)
+          : duration;
+      late VoidCallback dismiss;
+      final controller = messenger.showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: colorScheme.inverseSurface,
+          duration: effectiveDuration,
+          margin: margin,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(radius),
+          ),
+          content: Row(
+            children: [
+              if (leadingIcon != null) ...[
+                Icon(
+                  leadingIcon,
+                  size: 18,
+                  color: colorScheme.onInverseSurface,
+                ),
+                const SizedBox(width: 10),
+              ],
+              Expanded(
+                child: Text(
+                  message,
+                  style: CosmicTypography.inter.copyWith(
+                    fontSize: fontSize,
+                    fontWeight: FontWeight.w600,
+                    color: colorScheme.onInverseSurface,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
+          action: actionLabel == null
+              ? null
+              : SnackBarAction(
+                  label: actionLabel,
+                  textColor: actionTextColor ?? colorScheme.primaryContainer,
+                  onPressed: () {
+                    dismiss();
+                    onAction?.call();
+                  },
+                ),
         ),
-        behavior: SnackBarBehavior.floating,
-        duration: duration,
-        backgroundColor: background,
-        elevation: 8,
-        margin: margin,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(radius),
-        ),
-        action: actionLabel == null
-            ? null
-            : SnackBarAction(
-                label: actionLabel,
-                textColor:
-                    actionTextColor ??
-                    (tone == AppSnackBarTone.surface
-                        ? Colors.redAccent
-                        : foreground),
-                onPressed: onAction ?? () {},
-              ),
-      ),
+      );
+      dismiss = () {
+        controller.close();
+        _lastDismiss = null;
+      };
+      _lastDismiss = dismiss;
+      return dismiss;
+    }
+
+    final type = switch (tone) {
+      AppSnackBarTone.surface => GlassToastType.neutral,
+      AppSnackBarTone.primary => GlassToastType.info,
+      AppSnackBarTone.danger => GlassToastType.error,
+    };
+
+    late VoidCallback dismiss;
+    GlassToastAction? action;
+    if (actionLabel != null) {
+      action = GlassToastAction(
+        label: actionLabel,
+        onPressed: () {
+          dismiss();
+          onAction?.call();
+        },
+      );
+    }
+
+    dismiss = GlassToast.show(
+      context,
+      message: message,
+      icon: leadingIcon != null ? Icon(leadingIcon, size: 18) : null,
+      type: type,
+      position: GlassToastPosition.bottom,
+      duration: duration == Duration.zero ? const Duration(days: 1) : duration,
+      action: action,
+      dismissible: true,
+      quality: context.glassRuntime.effectiveQuality,
     );
+    _lastDismiss = dismiss;
+    return dismiss;
   }
 }

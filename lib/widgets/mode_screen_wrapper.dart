@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/design/app_design_tokens.dart';
 import '../core/theme.dart';
 import 'common/app_list_tile.dart';
+import 'common/app_scaffold.dart';
 import 'common/app_surface.dart';
 
 class ModeScreenWrapper extends StatelessWidget {
@@ -24,8 +25,8 @@ class ModeScreenWrapper extends StatelessWidget {
     final onSurfaceVariant = colorScheme.onSurfaceVariant;
     final primary = colorScheme.primary;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
+    return AppScaffold(
+      title: title,
       body: SingleChildScrollView(
         padding: context.tokens.screenPadding,
         child: Column(

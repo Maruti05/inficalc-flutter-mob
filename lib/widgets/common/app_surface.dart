@@ -1,17 +1,19 @@
-import 'dart:ui';
-
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/design/app_design_tokens.dart';
+import '../../core/glass/glass_runtime.dart';
+import '../../core/glass/glass_tokens.dart';
 import '../../core/theme.dart';
 
 enum AppSurfaceVariant { card, panel, input, control, glass, plain }
 
 /// Token-driven surface used by every card, panel, chip and dialog.
 ///
-/// This is the single place that decides how surfaces look. When the app moves
-/// to Liquid Glass, set [AppDesignTokens.glassEnabled] / update this widget and
-/// every consumer follows automatically.
+/// Content cards and panels use the package's shader-free
+/// [GlassSurfaceStyle.solid] iOS inset-grouped cards; focal surfaces use real
+/// [GlassContainer] Liquid Glass. In battery-saver / reduce-transparency mode
+/// every surface resolves to solid automatically.
 class AppSurface extends StatelessWidget {
   const AppSurface({
     super.key,
@@ -58,12 +60,21 @@ class AppSurface extends StatelessWidget {
   final bool animated;
   final Clip clipBehavior;
 
+  bool get _useLegacyContainer =>
+      variant == AppSurfaceVariant.plain ||
+      variant == AppSurfaceVariant.control ||
+      gradient != null ||
+      boxShadow != null ||
+      animated ||
+      constraints != null ||
+      border != null;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final tokens = context.tokens;
-    final isDark = theme.brightness == Brightness.dark;
+    final runtime = context.glassRuntime;
 
     final radius =
         borderRadius ??
@@ -76,12 +87,82 @@ class AppSurface extends StatelessWidget {
           AppSurfaceVariant.plain => tokens.radiusMedium,
         });
 
-    final wantsGlass =
-        variant == AppSurfaceVariant.glass ||
-        (tokens.glassEnabled &&
-            (variant == AppSurfaceVariant.card ||
-                variant == AppSurfaceVariant.panel));
-    final useBlur = wantsGlass || blurSigma != null;
+    Widget result;
+
+    if (_useLegacyContainer) {
+      result = _buildLegacySurface(context, colorScheme, tokens, radius);
+    } else {
+      final shape = GlassShapes.rounded(radius.topLeft.x);
+      final isGlass =
+          variant == AppSurfaceVariant.glass && !runtime.solidFallback;
+      final defaultColor = variant == AppSurfaceVariant.card
+          ? colorScheme.surfaceContainerLowest
+          : colorScheme.surfaceContainerHigh.withValues(alpha: 0.86);
+      final resolvedColor = color ?? defaultColor;
+
+      Widget surface;
+      if (isGlass) {
+        surface = GlassContainer(
+          shape: shape,
+          useOwnLayer: true,
+          settings: blurSigma != null
+              ? LiquidGlassSettings(blur: blurSigma!)
+              : null,
+          width: width,
+          height: height,
+          padding: padding,
+          margin: margin,
+          alignment: alignment,
+          clipBehavior: clipBehavior,
+          child: child ?? const SizedBox.shrink(),
+        );
+      } else {
+        surface = GlassContainer.card(
+          surfaceStyle: GlassSurfaceStyle.solid,
+          shape: shape,
+          width: width,
+          height: height,
+          padding: padding,
+          margin: margin,
+          color: resolvedColor,
+          clipBehavior: clipBehavior,
+          child: child ?? const SizedBox.shrink(),
+        );
+      }
+
+      if (onTap != null || onLongPress != null) {
+        surface = Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: radius,
+            onTap: onTap,
+            onLongPress: onLongPress,
+            child: surface,
+          ),
+        );
+      }
+      result = surface;
+    }
+
+    if (semanticLabel != null || selected) {
+      result = Semantics(
+        label: semanticLabel,
+        button: onTap != null || onLongPress != null,
+        selected: selected,
+        child: result,
+      );
+    }
+    return result;
+  }
+
+  Widget _buildLegacySurface(
+    BuildContext context,
+    ColorScheme colorScheme,
+    AppDesignTokens tokens,
+    BorderRadius radius,
+  ) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
 
     final defaultColor = switch (variant) {
       AppSurfaceVariant.card => colorScheme.surfaceContainerLowest,
@@ -95,50 +176,17 @@ class AppSurface extends StatelessWidget {
             : Colors.black.withValues(alpha: 0.05),
       AppSurfaceVariant.glass =>
         isDark
-            ? Colors.white.withValues(alpha: tokens.glassTintOpacity)
+            ? Colors.white.withValues(alpha: 0.08)
             : Colors.white.withValues(alpha: 0.85),
       AppSurfaceVariant.plain => Colors.transparent,
     };
-
-    final defaultBorder = switch (variant) {
-      AppSurfaceVariant.input => Border.all(color: colorScheme.outlineVariant),
-      AppSurfaceVariant.glass => Border.all(
-        color: isDark
-            ? Colors.white.withValues(alpha: tokens.glassBorderOpacity)
-            : Colors.black.withValues(alpha: tokens.glassBorderOpacity * 0.5),
-      ),
-      _ => null,
-    };
-
-    final Color? resolvedColor;
-    if (gradient != null) {
-      resolvedColor = null;
-    } else if (color != null) {
-      resolvedColor = color;
-    } else if (wantsGlass) {
-      resolvedColor = isDark
-          ? Colors.white.withValues(alpha: tokens.glassTintOpacity)
-          : Colors.white.withValues(alpha: 0.85);
-    } else {
-      resolvedColor = defaultColor;
-    }
-    final resolvedBorder =
-        border ??
-        (wantsGlass && border == null && variant != AppSurfaceVariant.glass
-            ? Border.all(
-                color: isDark
-                    ? Colors.white.withValues(alpha: tokens.glassBorderOpacity)
-                    : Colors.black.withValues(
-                        alpha: tokens.glassBorderOpacity * 0.5,
-                      ),
-              )
-            : defaultBorder);
+    final resolvedColor = gradient != null ? null : (color ?? defaultColor);
 
     final decoration = BoxDecoration(
       color: resolvedColor,
       gradient: gradient,
       borderRadius: radius,
-      border: resolvedBorder,
+      border: border,
       boxShadow: boxShadow,
     );
 
@@ -184,35 +232,14 @@ class AppSurface extends StatelessWidget {
       );
     }
 
-    if (useBlur) {
-      final sigma = blurSigma ?? tokens.glassBlur;
-      surface = ClipRRect(
-        borderRadius: radius,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-          child: surface,
-        ),
-      );
-    }
-
     if (margin != null) {
       surface = Padding(padding: margin!, child: surface);
     }
-
-    if (semanticLabel != null || selected) {
-      surface = Semantics(
-        label: semanticLabel,
-        button: onTap != null || onLongPress != null,
-        selected: selected,
-        child: surface,
-      );
-    }
-
     return surface;
   }
 }
 
-/// Standard content card.
+/// Standard content card (solid inset-grouped iOS card, zero shader cost).
 class AppCard extends StatelessWidget {
   const AppCard({
     super.key,
@@ -257,10 +284,7 @@ class AppCard extends StatelessWidget {
   }
 }
 
-/// Modal dialog container with a blurred/translucent background.
-///
-/// The only place that renders dialog glass today, making the future Liquid
-/// Glass upgrade a single-widget change.
+/// Modal dialog container using the package's Liquid Glass surface.
 class AppDialogSurface extends StatelessWidget {
   const AppDialogSurface({
     super.key,

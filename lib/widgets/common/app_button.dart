@@ -1,8 +1,9 @@
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/design/app_design_tokens.dart';
+import '../../core/glass/glass_runtime.dart';
 import '../../core/theme.dart';
-import 'app_surface.dart';
 
 enum AppButtonVariant {
   primary,
@@ -17,11 +18,11 @@ enum AppButtonVariant {
 
 enum AppButtonSize { small, medium, large }
 
-/// Shared button used across the app.
+/// Shared Liquid Glass button used across the app.
 ///
-/// Variants cover filled, gradient, tonal, outlined, ghost and destructive
-/// actions, with loading/disabled states and optional icons. Visuals are
-/// delegated to [AppSurface] so a future Liquid Glass theme applies here too.
+/// Backed by the package's [GlassButton.custom] (jelly spring press, glow,
+/// specular highlight) with automatic solid fallback in battery-saver /
+/// reduced-transparency mode.
 class AppButton extends StatelessWidget {
   const AppButton({
     super.key,
@@ -87,86 +88,43 @@ class AppButton extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final tokens = context.tokens;
-    final isDark = theme.brightness == Brightness.dark;
     final isDisabled = onPressed == null && !isLoading;
 
-    final Color background;
-    final Color foreground;
-    final Gradient? gradient;
-    final Border? border;
-    final List<BoxShadow>? boxShadow;
-
+    final GlassButtonStyle glassStyle;
+    final Color? tintColor;
+    Color? fg = foregroundColor;
     switch (variant) {
       case AppButtonVariant.primary:
-        background = colorScheme.primary;
-        foreground = colorScheme.onPrimary;
-        gradient = null;
-        border = null;
-        boxShadow = null;
       case AppButtonVariant.prominent:
-        background = Colors.transparent;
-        foreground = Colors.white;
-        gradient = LinearGradient(
-          colors: [
-            colorScheme.primary,
-            colorScheme.primary.withValues(alpha: 0.8),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        );
-        border = null;
-        boxShadow = [
-          BoxShadow(
-            color: colorScheme.primary.withValues(alpha: 0.35),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ];
+        glassStyle = GlassButtonStyle.prominent;
+        tintColor = colorScheme.primary;
+        fg ??= Colors.white;
       case AppButtonVariant.tonal:
-        background = colorScheme.primary.withValues(alpha: 0.12);
-        foreground = colorScheme.primary;
-        gradient = null;
-        border = null;
-        boxShadow = null;
+        glassStyle = GlassButtonStyle.filled;
+        tintColor = colorScheme.primary;
+        fg ??= colorScheme.primary;
       case AppButtonVariant.outline:
-        background = Colors.transparent;
-        foreground = colorScheme.primary;
-        gradient = null;
-        border = Border.all(color: colorScheme.primary.withValues(alpha: 0.4));
-        boxShadow = null;
+        glassStyle = GlassButtonStyle.clear;
+        tintColor = null;
+        fg ??= colorScheme.primary;
       case AppButtonVariant.ghost:
-        background = Colors.transparent;
-        foreground = colorScheme.onSurfaceVariant;
-        gradient = null;
-        border = null;
-        boxShadow = null;
+        glassStyle = GlassButtonStyle.transparent;
+        tintColor = null;
+        fg ??= colorScheme.onSurfaceVariant;
       case AppButtonVariant.neutral:
-        background = isDark
-            ? Colors.white.withValues(alpha: 0.05)
-            : Colors.black.withValues(alpha: 0.05);
-        foreground = colorScheme.onSurface;
-        gradient = null;
-        border = Border.all(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.1)
-              : Colors.black.withValues(alpha: 0.1),
-        );
-        boxShadow = null;
+        glassStyle = GlassButtonStyle.filled;
+        tintColor = null;
+        fg ??= colorScheme.onSurface;
       case AppButtonVariant.danger:
-        background = const Color(0xFFC62828);
-        foreground = Colors.white;
-        gradient = null;
-        border = null;
-        boxShadow = null;
+        glassStyle = GlassButtonStyle.prominent;
+        tintColor = const Color(0xFFC62828);
+        fg ??= Colors.white;
       case AppButtonVariant.dangerTonal:
-        background = Colors.red.withValues(alpha: 0.1);
-        foreground = Colors.redAccent;
-        gradient = null;
-        border = Border.all(color: Colors.red.withValues(alpha: 0.3));
-        boxShadow = null;
+        glassStyle = GlassButtonStyle.filled;
+        tintColor = Colors.redAccent;
+        fg ??= Colors.redAccent;
     }
 
-    final fg = foregroundColor ?? foreground;
     final fontSize = switch (size) {
       AppButtonSize.small => 12.0,
       AppButtonSize.medium => 14.0,
@@ -223,22 +181,25 @@ class AppButton extends StatelessWidget {
       );
     }
 
-    Widget button = AppSurface(
-      variant: AppSurfaceVariant.plain,
-      onTap: isLoading ? null : onPressed,
-      onLongPress: isLoading ? null : onLongPress,
+    Widget button = GlassButton.custom(
+      onTap: () {
+        if (!isLoading) onPressed?.call();
+      },
+      enabled: !isDisabled && !isLoading,
+      style: glassStyle,
+      surfaceStyle: context.resolvedGlassSurfaceStyle,
+      tintColor: tintColor,
+      color: context.isSolidRendering ? tintColor : null,
+      shape: LiquidRoundedSuperellipse(borderRadius: radius.topLeft.x),
       width: expanded ? double.infinity : null,
       height: _height,
-      padding: padding ?? _defaultPadding,
-      borderRadius: radius,
-      color: background,
-      gradient: gradient,
-      border: border,
-      boxShadow: boxShadow,
-      alignment: Alignment.center,
-      semanticLabel: semanticLabel ?? (label == null ? tooltip : null),
-      child: content,
+      label: label ?? semanticLabel ?? tooltip ?? '',
+      child: Padding(padding: padding ?? _defaultPadding, child: content),
     );
+
+    if (onLongPress != null) {
+      button = GestureDetector(onLongPress: onLongPress, child: button);
+    }
 
     if (isDisabled) {
       button = Opacity(opacity: 0.45, child: button);
@@ -252,7 +213,7 @@ class AppButton extends StatelessWidget {
 
 enum AppIconButtonVariant { plain, tonal, filled, danger }
 
-/// Shared icon button with consistent hit area and styling.
+/// Shared Liquid Glass icon button with consistent touch target.
 class AppIconButton extends StatelessWidget {
   const AppIconButton({
     super.key,
@@ -281,36 +242,50 @@ class AppIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    final Color? backgroundColor;
-    final Color foreground;
+    final GlassButtonStyle style;
+    final Color? tintColor;
+    final Color? iconColor;
     switch (variant) {
       case AppIconButtonVariant.plain:
-        backgroundColor = null;
-        foreground = color ?? colorScheme.onSurface;
+        style = GlassButtonStyle.filled;
+        tintColor = null;
+        iconColor = color;
       case AppIconButtonVariant.tonal:
-        backgroundColor = colorScheme.primary.withValues(alpha: 0.1);
-        foreground = color ?? colorScheme.primary;
+        style = GlassButtonStyle.filled;
+        tintColor = colorScheme.primary;
+        iconColor = color ?? colorScheme.primary;
       case AppIconButtonVariant.filled:
-        backgroundColor = colorScheme.primary;
-        foreground = color ?? colorScheme.onPrimary;
+        style = GlassButtonStyle.prominent;
+        tintColor = colorScheme.primary;
+        iconColor = color ?? Colors.white;
       case AppIconButtonVariant.danger:
-        backgroundColor = Colors.red.withValues(alpha: 0.1);
-        foreground = color ?? Colors.redAccent;
+        style = GlassButtonStyle.filled;
+        tintColor = Colors.redAccent;
+        iconColor = color ?? Colors.redAccent;
     }
 
-    return IconButton(
-      icon: Icon(icon, size: iconSize),
-      onPressed: onPressed,
-      tooltip: tooltip ?? semanticLabel,
-      style: IconButton.styleFrom(
-        foregroundColor: foreground,
-        disabledForegroundColor: foreground.withValues(alpha: 0.38),
-        backgroundColor: backgroundColor,
-        shape: const CircleBorder(),
-        minimumSize: Size.square(minSize),
-        padding: padding ?? const EdgeInsets.all(6),
-        iconSize: iconSize,
+    Widget button = GlassIconButton(
+      icon: Icon(
+        icon,
+        size: iconSize,
+        color: onPressed == null
+            ? (iconColor ?? colorScheme.onSurface).withValues(alpha: 0.38)
+            : iconColor,
       ),
+      onPressed: onPressed,
+      size: minSize,
+      iconSize: iconSize,
+      style: style,
+      surfaceStyle: context.resolvedGlassSurfaceStyle,
+      tintColor: tintColor,
+      color: context.isSolidRendering ? tintColor : null,
+      iconColor: iconColor,
+      semanticLabel: semanticLabel ?? tooltip,
     );
+
+    if (tooltip != null) {
+      button = Tooltip(message: tooltip!, child: button);
+    }
+    return button;
   }
 }

@@ -1,8 +1,9 @@
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/design/app_design_tokens.dart';
+import '../../core/glass/glass_runtime.dart';
 import '../../core/theme.dart';
-import 'app_surface.dart';
 
 class AppSegment<T> {
   const AppSegment({required this.value, required this.label, this.icon});
@@ -16,11 +17,15 @@ enum AppSegmentedLayout {
   /// Compact text pills (settings tabs, unit toggles).
   compact,
 
-  /// Equal-width tiles with a stacked icon and label (category selectors).
+  /// Equal-width tiles with icon above label (category selectors).
   tile,
 }
 
-/// Shared segmented tab/toggle control.
+/// Shared segmented control backed by the package's native iOS
+/// [GlassSegmentedControl] with jelly indicator physics and lens optics.
+///
+/// In battery-saver / reduce-transparency mode (Level 4) it renders an opaque
+/// Material control with zero shaders so the interaction stays identical.
 class AppSegmentedControl<T> extends StatelessWidget {
   const AppSegmentedControl({
     super.key,
@@ -30,6 +35,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
     this.layout = AppSegmentedLayout.compact,
     this.expanded = false,
     this.height,
+    this.borderRadius,
     this.spacing = 4,
     this.dense = true,
     this.selectedColor,
@@ -43,168 +49,229 @@ class AppSegmentedControl<T> extends StatelessWidget {
   final AppSegmentedLayout layout;
   final bool expanded;
   final double? height;
+  final double? borderRadius;
   final double spacing;
   final bool dense;
   final Color? selectedColor;
   final Color? selectedBackgroundColor;
   final Color? selectedBorderColor;
 
-  bool get _isTile => layout == AppSegmentedLayout.tile;
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final runtime = context.glassRuntime;
+    final isTile = layout == AppSegmentedLayout.tile;
+    if (segments.isEmpty) return const SizedBox.shrink();
+    final selectedIndex = segments
+        .indexWhere((s) => s.value == selected)
+        .clamp(0, segments.length - 1);
     final accent = selectedColor ?? colorScheme.primary;
-    final unselectedBackground = _isTile
-        ? colorScheme.surfaceContainerLowest
-        : colorScheme.surfaceContainerHigh;
-    final effectiveHeight = height ?? (_isTile ? 50.0 : null);
+    final controlHeight = height ?? (isTile ? 50.0 : (dense ? 30.0 : 34.0));
+    final effectiveRadius = borderRadius ?? (isTile ? 14.0 : 10.0);
 
-    Widget buildItem(int index) {
-      final segment = segments[index];
-      final isSelected = segment.value == selected;
-      final button = _SegmentButton<T>(
-        segment: segment,
-        isSelected: isSelected,
-        isTile: _isTile,
-        dense: dense,
-        selectedColor: accent,
-        selectedBackgroundColor: selectedBackgroundColor,
-        selectedBorderColor: selectedBorderColor,
-        unselectedBackgroundColor: unselectedBackground,
-        onTap: () {
-          if (!isSelected) onChanged(segment.value);
-        },
-      );
-      return Padding(
-        padding: EdgeInsets.only(left: index == 0 ? 0 : spacing),
-        child: effectiveHeight != null
-            ? SizedBox(height: effectiveHeight, child: button)
-            : button,
-      );
-    }
-
-    if (expanded || _isTile) {
-      return Row(
-        children: [
-          for (var i = 0; i < segments.length; i++)
-            Expanded(child: buildItem(i)),
-        ],
-      );
-    }
-
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [for (var i = 0; i < segments.length; i++) buildItem(i)],
+    final selectedTextStyle = CosmicTypography.inter.copyWith(
+      fontSize: isTile ? 9 : (dense ? 10 : 11),
+      fontWeight: FontWeight.bold,
+      color: accent,
     );
+    final unselectedTextStyle = CosmicTypography.inter.copyWith(
+      fontSize: isTile ? 8.5 : (dense ? 10 : 11),
+      fontWeight: FontWeight.w500,
+      color: colorScheme.onSurfaceVariant,
+    );
+
+    if (runtime.solidFallback) {
+      return _SolidSegmentedControl<T>(
+        segments: segments,
+        selected: selected,
+        onChanged: onChanged,
+        layout: layout,
+        expanded: expanded || isTile,
+        height: controlHeight,
+        borderRadius: effectiveRadius,
+        selectedFill: selectedBackgroundColor ?? accent.withValues(alpha: 0.18),
+        unselectedFill: colorScheme.surfaceContainerHighest,
+        borderColor: selectedBorderColor ?? colorScheme.outlineVariant,
+        selectedTextStyle: selectedTextStyle,
+        unselectedTextStyle: unselectedTextStyle,
+        iconColor: colorScheme.onSurfaceVariant,
+        selectedIconColor: accent,
+      );
+    }
+
+    Widget control = GlassSegmentedControl(
+      segments: [
+        for (final segment in segments)
+          GlassSegment(
+            icon: segment.icon != null
+                ? Icon(segment.icon, size: isTile ? 19 : 15)
+                : null,
+            label: segment.label,
+            semanticLabel: segment.label,
+            id: segment.value,
+          ),
+      ],
+      selectedIndex: selectedIndex,
+      onSegmentSelected: (index) {
+        if (index >= 0 && index < segments.length) {
+          onChanged(segments[index].value);
+        }
+      },
+      height: controlHeight,
+      borderRadius: effectiveRadius,
+      padding: const EdgeInsets.all(2),
+      selectedTextStyle: selectedTextStyle,
+      unselectedTextStyle: unselectedTextStyle,
+      indicatorColor: selectedBackgroundColor ?? accent.withValues(alpha: 0.18),
+      backgroundColor: colorScheme.surfaceContainerHigh.withValues(alpha: 0.55),
+      indicatorJelly: runtime.reduceMotion
+          ? IndicatorJellyPhysics.disabled
+          : IndicatorJellyPhysics.native,
+      interactionBehavior: runtime.reduceMotion
+          ? GlassInteractionBehavior.none
+          : GlassInteractionBehavior.full,
+      useOwnLayer: false,
+      quality: runtime.effectiveQuality,
+    );
+
+    if (expanded || isTile) {
+      control = SizedBox(width: double.infinity, child: control);
+    }
+    return control;
   }
 }
 
-class _SegmentButton<T> extends StatelessWidget {
-  const _SegmentButton({
-    required this.segment,
-    required this.isSelected,
-    required this.isTile,
-    required this.dense,
-    required this.selectedColor,
-    required this.unselectedBackgroundColor,
-    required this.onTap,
-    this.selectedBackgroundColor,
-    this.selectedBorderColor,
+/// Opaque, shader-free segmented control used by the Level 4 fallback and by
+/// [AppTabBar] when solid rendering is active.
+class _SolidSegmentedControl<T> extends StatelessWidget {
+  const _SolidSegmentedControl({
+    required this.segments,
+    required this.selected,
+    required this.onChanged,
+    required this.layout,
+    required this.expanded,
+    required this.height,
+    required this.borderRadius,
+    required this.selectedFill,
+    required this.unselectedFill,
+    required this.borderColor,
+    required this.selectedTextStyle,
+    required this.unselectedTextStyle,
+    required this.iconColor,
+    required this.selectedIconColor,
   });
 
-  final AppSegment<T> segment;
-  final bool isSelected;
-  final bool isTile;
-  final bool dense;
-  final Color selectedColor;
-  final Color? selectedBackgroundColor;
-  final Color? selectedBorderColor;
-  final Color unselectedBackgroundColor;
-  final VoidCallback onTap;
+  final List<AppSegment<T>> segments;
+  final T selected;
+  final ValueChanged<T> onChanged;
+  final AppSegmentedLayout layout;
+  final bool expanded;
+  final double height;
+  final double borderRadius;
+  final Color selectedFill;
+  final Color unselectedFill;
+  final Color borderColor;
+  final TextStyle selectedTextStyle;
+  final TextStyle unselectedTextStyle;
+  final Color iconColor;
+  final Color selectedIconColor;
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final tokens = context.tokens;
-    final labelColor = isSelected
-        ? selectedColor
-        : colorScheme.onSurfaceVariant;
+    final isTile = layout == AppSegmentedLayout.tile;
+    final radius = BorderRadius.circular(borderRadius);
 
-    if (isTile) {
-      return AppSurface(
-        variant: AppSurfaceVariant.plain,
-        animated: true,
-        selected: isSelected,
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(tokens.radiusLarge),
-        color: isSelected
-            ? (selectedBackgroundColor ?? selectedColor.withValues(alpha: 0.12))
-            : unselectedBackgroundColor,
-        border: Border.all(
-          color: isSelected
-              ? (selectedBorderColor ?? selectedColor.withValues(alpha: 0.5))
-              : colorScheme.onSurfaceVariant.withValues(alpha: 0.12),
-          width: isSelected ? 2 : 1,
-        ),
-        alignment: Alignment.center,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (segment.icon != null)
-              Icon(segment.icon, size: isSelected ? 20 : 18, color: labelColor),
-            if (segment.icon != null) const SizedBox(height: 2),
-            Text(
-              segment.label,
-              style: CosmicTypography.inter.copyWith(
-                fontSize: isSelected ? 9 : 8.5,
-                fontWeight: isSelected ? FontWeight.w900 : FontWeight.w700,
-                letterSpacing: 0.8,
-                color: labelColor,
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    final labelStyle = CosmicTypography.inter.copyWith(
-      fontSize: dense ? 10 : 11,
-      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-      color: isSelected
-          ? selectedColor
-          : (dense ? colorScheme.onSurface : colorScheme.onSurfaceVariant),
-    );
-
-    return AppSurface(
-      variant: AppSurfaceVariant.plain,
-      animated: true,
-      selected: isSelected,
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(tokens.radiusSmall),
-      color: isSelected
-          ? (selectedBackgroundColor ?? selectedColor.withValues(alpha: 0.2))
-          : unselectedBackgroundColor,
-      padding: EdgeInsets.symmetric(
-        horizontal: dense ? 8 : 12,
-        vertical: dense ? 5 : 6,
-      ),
-      alignment: Alignment.center,
-      child: segment.icon == null
-          ? Text(segment.label, style: labelStyle)
-          : Row(
-              mainAxisSize: MainAxisSize.min,
+    final children = <Widget>[];
+    for (var i = 0; i < segments.length; i++) {
+      final segment = segments[i];
+      final isSelected = segment.value == selected;
+      final content = isTile && segment.icon != null
+          ? Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(
                   segment.icon,
-                  size: dense ? 14 : 16,
-                  color: labelStyle.color,
+                  size: 19,
+                  color: isSelected ? selectedIconColor : iconColor,
                 ),
-                const SizedBox(width: 4),
-                Text(segment.label, style: labelStyle),
+                const SizedBox(height: 2),
+                Text(
+                  segment.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: isSelected ? selectedTextStyle : unselectedTextStyle,
+                ),
               ],
+            )
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (segment.icon != null) ...[
+                  Icon(
+                    segment.icon,
+                    size: 15,
+                    color: isSelected ? selectedIconColor : iconColor,
+                  ),
+                  const SizedBox(width: 4),
+                ],
+                Flexible(
+                  child: Text(
+                    segment.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: isSelected ? selectedTextStyle : unselectedTextStyle,
+                  ),
+                ),
+              ],
+            );
+
+      final cell = Semantics(
+        button: true,
+        selected: isSelected,
+        label: segment.label,
+        excludeSemantics: true,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: radius,
+            onTap: () {
+              if (!isSelected) onChanged(segment.value);
+            },
+            child: AnimatedContainer(
+              duration: context.motionDuration(
+                const Duration(milliseconds: 180),
+              ),
+              curve: Curves.easeOutCubic,
+              height: height - 4,
+              padding: EdgeInsets.symmetric(horizontal: isTile ? 4 : 8),
+              decoration: BoxDecoration(
+                color: isSelected ? selectedFill : Colors.transparent,
+                borderRadius: radius,
+              ),
+              child: Center(child: content),
             ),
+          ),
+        ),
+      );
+      children.add(expanded ? Expanded(child: cell) : cell);
+      if (i != segments.length - 1) children.add(const SizedBox(width: 2));
+    }
+
+    return Container(
+      height: height,
+      decoration: BoxDecoration(
+        color: unselectedFill,
+        borderRadius: radius,
+        border: Border.all(color: borderColor.withValues(alpha: 0.6)),
+      ),
+      padding: const EdgeInsets.all(2),
+      clipBehavior: Clip.antiAlias,
+      child: Row(
+        mainAxisSize: expanded ? MainAxisSize.max : MainAxisSize.min,
+        children: children,
+      ),
     );
   }
 }

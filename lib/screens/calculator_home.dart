@@ -1,14 +1,17 @@
 import 'dart:async';
 
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 
+import '../core/glass/glass_runtime.dart';
 import '../providers/calculator_provider.dart';
 import '../providers/theme_provider.dart';
 import '../services/app_haptics.dart';
 import '../widgets/common/app_button.dart';
+import '../widgets/common/app_scaffold.dart';
 import '../widgets/common/app_snack_bar.dart';
 import '../widgets/display_section.dart';
 import '../widgets/keypad_section.dart';
@@ -182,44 +185,63 @@ class _CalculatorHomeState extends State<CalculatorHome> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        centerTitle: false,
-        titleSpacing: 20,
-        title: Text(_isScientific ? 'Scientific' : 'InfiCalc'),
-        actions: [
-          AppIconButton(
-            icon: _isScientific ? Icons.calculate : Icons.science,
-            onPressed: () {
-              context.read<CalculatorProvider>().clear();
-              setState(() => _isScientific = !_isScientific);
-            },
-            tooltip: 'Toggle Scientific Mode',
-          ),
-          AppIconButton(
-            icon: _isListening ? Icons.mic : Icons.mic_none,
-            color: _isListening ? Colors.redAccent : null,
-            onPressed: _listen,
-            tooltip: 'Voice Command',
-          ),
-          AppIconButton(
+    return AppScaffold(
+      title: _isScientific ? 'Scientific' : 'InfiCalc',
+      actions: [
+        AppIconButton(
+          icon: _isScientific ? Icons.calculate : Icons.science,
+          onPressed: () {
+            context.read<CalculatorProvider>().clear();
+            setState(() => _isScientific = !_isScientific);
+          },
+          tooltip: 'Toggle Scientific Mode',
+        ),
+        AppIconButton(
+          icon: _isListening ? Icons.mic : Icons.mic_none,
+          color: _isListening ? Colors.redAccent : null,
+          onPressed: _listen,
+          tooltip: 'Voice Command',
+        ),
+        GlassMorphTrigger(
+          builder: (context, anchor) => AppIconButton(
             icon: Icons.history,
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const HistoryScreen()),
+            onPressed: () => GlassModalSheet.show<void>(
+              context: context,
+              morphFrom: anchor,
+              detents: const {GlassSheetDetent.medium, GlassSheetDetent.large},
+              surfaceStyle: context.glassRuntime.solidFallback
+                  ? GlassSurfaceStyle.solid
+                  : GlassSurfaceStyle.glass,
+              builder: (_) => const Material(
+                type: MaterialType.transparency,
+                child: HistorySheet(),
+              ),
             ),
             tooltip: 'History',
           ),
-          AppIconButton(
+        ),
+        GlassMorphTrigger(
+          builder: (context, anchor) => AppIconButton(
             icon: Icons.settings,
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const SettingsScreen()),
+            onPressed: () => GlassModalSheet.show<void>(
+              context: context,
+              morphFrom: anchor,
+              detents: const {GlassSheetDetent.medium, GlassSheetDetent.large},
+              surfaceStyle: context.glassRuntime.solidFallback
+                  ? GlassSurfaceStyle.solid
+                  : GlassSurfaceStyle.glass,
+              builder: (_) => const Material(
+                type: MaterialType.transparency,
+                child: InheritedGlassSurfaceStyle(
+                  surfaceStyle: GlassSurfaceStyle.solid,
+                  child: SettingsPanel(inSheet: true),
+                ),
+              ),
             ),
             tooltip: 'Settings',
           ),
-        ],
-      ),
+        ),
+      ],
       body: Column(
         children: [
           const DisplaySection(),

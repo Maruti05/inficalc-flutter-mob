@@ -1,9 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../core/glass/glass_runtime.dart';
 import '../providers/science_provider.dart';
 import '../services/update_service.dart';
+import '../widgets/common/app_background.dart';
 import '../widgets/common/app_bottom_navigation_bar.dart';
+import '../widgets/common/app_scaffold.dart';
 import '../widgets/update_dialog.dart';
 import 'calculator_home.dart';
 import 'mathematics_screen.dart';
@@ -94,37 +97,55 @@ class _MainEntryScreenState extends State<MainEntryScreen> {
         science.resetForCategory('CHEMISTRY');
     }
 
-    if (MediaQuery.reduceMotionOf(context)) {
+    if (context.isReduceMotionEnabled) {
       _pageController.jumpToPage(index);
     } else {
       _pageController.animateToPage(
         index,
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeInOut,
+        duration: const Duration(milliseconds: 240),
+        curve: Curves.easeOutCubic,
       );
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: PageView(
-        controller: _pageController,
-        onPageChanged: _onPageChanged,
-        physics: const NeverScrollableScrollPhysics(), // Disable swipe to change pages for now to focus on bottom menu
-        children: const [
-          CalculatorHome(),
-          MathematicsScreen(),
-          PhysicsScreen(),
-          ChemistryScreen(),
-          UnitConverterScreen(),
-        ],
-      ),
-      bottomNavigationBar: AppBottomNavigationBar(
-        items: _navItems,
-        selectedIndex: _selectedIndex,
-        onSelected: _onItemTapped,
-      ),
+    final pages = const [
+      CalculatorHome(),
+      MathematicsScreen(),
+      PhysicsScreen(),
+      ChemistryScreen(),
+      UnitConverterScreen(),
+    ];
+
+    // One ambient background and one lightweight transparent nav for the
+    // whole shell. Pages opt out of their own backdrop via the scope, which
+    // avoids nested GlassScaffolds/backgrounds on every tab.
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const AppBackground(),
+        Column(
+          children: [
+            Expanded(
+              child: AppScaffoldBackgroundScope(
+                transparent: true,
+                child: PageView(
+                  controller: _pageController,
+                  onPageChanged: _onPageChanged,
+                  physics: const NeverScrollableScrollPhysics(),
+                  children: pages,
+                ),
+              ),
+            ),
+            AppBottomNavigationBar(
+              items: _navItems,
+              selectedIndex: _selectedIndex,
+              onSelected: _onItemTapped,
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

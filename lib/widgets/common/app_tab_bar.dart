@@ -1,10 +1,14 @@
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/design/app_design_tokens.dart';
+import '../../core/glass/glass_runtime.dart';
 import '../../core/theme.dart';
+import 'app_segmented_control.dart';
 
-/// Shared styled tab bar (used by formula info cards and future tabbed pages).
-class AppTabBar extends StatelessWidget {
+/// Shared tab bar backed by the package's [GlassSegmentedControl] (or a
+/// shader-free solid fallback) with a [TabController] API compatible with the
+/// existing FormulaInfoCard implementation.
+class AppTabBar extends StatefulWidget {
   const AppTabBar({
     super.key,
     required this.controller,
@@ -21,29 +25,102 @@ class AppTabBar extends StatelessWidget {
   final Color? labelColor;
 
   @override
+  State<AppTabBar> createState() => _AppTabBarState();
+}
+
+class _AppTabBarState extends State<AppTabBar> {
+  int _index = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _index = widget.controller.index;
+    widget.controller.addListener(_onControllerChanged);
+  }
+
+  @override
+  void didUpdateWidget(covariant AppTabBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_onControllerChanged);
+      widget.controller.addListener(_onControllerChanged);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_onControllerChanged);
+    super.dispose();
+  }
+
+  void _onControllerChanged() {
+    if (!mounted) return;
+    final next = widget.controller.index;
+    if (next != _index) {
+      setState(() => _index = next);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final tokens = context.tokens;
-    final primary = indicatorColor ?? colorScheme.primary;
-    final selectedColor = labelColor ?? primary;
+    final runtime = context.glassRuntime;
+    final primary = widget.indicatorColor ?? colorScheme.primary;
+    final selectedColor = widget.labelColor ?? primary;
 
-    return TabBar(
-      controller: controller,
-      onTap: onTap,
-      labelColor: selectedColor,
-      unselectedLabelColor: colorScheme.onSurfaceVariant,
-      labelStyle: CosmicTypography.inter.copyWith(
+    if (runtime.solidFallback) {
+      return AppSegmentedControl<int>(
+        segments: [
+          for (var i = 0; i < widget.tabs.length; i++)
+            AppSegment(value: i, label: widget.tabs[i]),
+        ],
+        selected: _index,
+        onChanged: (index) {
+          if (index == _index) return;
+          widget.onTap?.call(index);
+          widget.controller.animateTo(index);
+        },
+        expanded: true,
+        height: 36,
+        borderRadius: 1000,
+        dense: false,
+        selectedColor: selectedColor,
+        selectedBackgroundColor: primary.withValues(alpha: 0.16),
+      );
+    }
+
+    return GlassSegmentedControl(
+      segments: [
+        for (final tab in widget.tabs)
+          GlassSegment(label: tab, semanticLabel: tab, id: tab),
+      ],
+      selectedIndex: _index,
+      onSegmentSelected: (index) {
+        if (index < 0 || index >= widget.tabs.length) return;
+        widget.onTap?.call(index);
+        widget.controller.animateTo(index);
+      },
+      height: 36,
+      borderRadius: 1000,
+      indicatorColor: primary.withValues(alpha: 0.16),
+      backgroundColor: colorScheme.surfaceContainerHigh.withValues(alpha: 0.5),
+      selectedTextStyle: CosmicTypography.inter.copyWith(
         fontSize: 11,
         fontWeight: FontWeight.bold,
+        color: selectedColor,
       ),
-      unselectedLabelStyle: CosmicTypography.inter.copyWith(fontSize: 11),
-      indicatorSize: TabBarIndicatorSize.tab,
-      indicator: BoxDecoration(
-        color: primary.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(tokens.radiusMedium),
+      unselectedTextStyle: CosmicTypography.inter.copyWith(
+        fontSize: 11,
+        color: colorScheme.onSurfaceVariant,
       ),
-      dividerColor: Colors.transparent,
-      tabs: [for (final tab in tabs) Tab(text: tab)],
+      indicatorJelly: runtime.reduceMotion
+          ? IndicatorJellyPhysics.disabled
+          : IndicatorJellyPhysics.native,
+      interactionBehavior: runtime.reduceMotion
+          ? GlassInteractionBehavior.none
+          : GlassInteractionBehavior.full,
+      useOwnLayer: false,
+      quality: runtime.effectiveQuality,
     );
   }
 }

@@ -7,6 +7,7 @@ import '../data/formulas.dart';
 import '../providers/science_provider.dart';
 import '../providers/theme_provider.dart';
 import '../widgets/common/app_choice.dart';
+import '../widgets/common/app_scaffold.dart';
 import '../widgets/common/app_section_header.dart';
 import '../widgets/common/app_surface.dart';
 import '../widgets/common/app_text_field.dart';
@@ -33,8 +34,8 @@ class ScienceScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final precision = context.select((ThemeProvider p) => p.decimalPrecision);
 
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
+    return AppScaffold(
+      title: title,
       body: SingleChildScrollView(
         padding: context.tokens.screenPadding,
         child: Column(

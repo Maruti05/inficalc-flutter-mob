@@ -1,8 +1,11 @@
 import 'dart:async';
 
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/glass/glass_runtime.dart';
 import '../core/theme.dart';
+import '../widgets/common/app_background.dart';
 import '../widgets/common/app_surface.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -54,7 +57,8 @@ class _SplashScreenState extends State<SplashScreen>
       // Flutter 3.50+ exposes reduceMotion; honour it by skipping the
       // entrance animation entirely.
       if (MediaQuery.reduceMotionOf(context) ||
-          MediaQuery.disableAnimationsOf(context)) {
+          MediaQuery.disableAnimationsOf(context) ||
+          context.glassRuntime.solidFallback) {
         _controller.value = 1.0;
       }
     }
@@ -73,7 +77,11 @@ class _SplashScreenState extends State<SplashScreen>
     final primary = colorScheme.primary;
     final onSurfaceVariant = colorScheme.onSurfaceVariant;
 
-    return Scaffold(
+    return GlassScaffold(
+      background: const AppBackground(),
+      backgroundColor: colorScheme.surface,
+      contentAwareBrightness: false,
+      edgeFade: false,
       body: Stack(
         children: [
           // Background ambient glow

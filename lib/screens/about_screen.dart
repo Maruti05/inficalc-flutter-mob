@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/theme.dart';
+import '../widgets/common/app_scaffold.dart';
 import '../widgets/common/app_surface.dart';
 
 class AboutScreen extends StatelessWidget {
@@ -13,8 +14,8 @@ class AboutScreen extends StatelessWidget {
     final onSurfaceVariant = colorScheme.onSurfaceVariant;
     final primary = colorScheme.primary;
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('ABOUT CALCPRO ULTRA')),
+    return AppScaffold(
+      title: 'ABOUT CALCPRO ULTRA',
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(

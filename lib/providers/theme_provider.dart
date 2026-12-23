@@ -202,6 +202,13 @@ class ThemeProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  void setDegreeMode(bool isDegree) {
+    if (_isDegreeMode == isDegree) return;
+    _isDegreeMode = isDegree;
+    _save('isDegreeMode', isDegree);
+    notifyListeners();
+  }
+
   void setNumberNotation(NumberNotation notation) {
     if (_numberNotation == notation) return;
 

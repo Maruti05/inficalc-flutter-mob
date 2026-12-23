@@ -1,25 +1,42 @@
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 
 import '../core/design/app_design_tokens.dart';
+import '../core/glass/glass_config.dart';
+import '../core/glass/glass_quality_manager.dart';
 import '../core/theme.dart';
 import '../providers/theme_provider.dart';
 import '../widgets/common/app_button.dart';
 import '../widgets/common/app_choice.dart';
+import '../widgets/common/app_dropdown.dart';
 import '../widgets/common/app_list_tile.dart';
+import '../widgets/common/app_scaffold.dart';
 import '../widgets/common/app_section_header.dart';
 import '../widgets/common/app_segmented_control.dart';
 import 'privacy_policy_screen.dart';
 
-class SettingsScreen extends StatefulWidget {
+class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
   @override
-  State<SettingsScreen> createState() => _SettingsScreenState();
+  Widget build(BuildContext context) {
+    return const AppScaffold(title: 'SETTINGS', body: SettingsPanel());
+  }
 }
 
-class _SettingsScreenState extends State<SettingsScreen> {
+/// Settings content shared by the full route and the morphing modal sheet.
+class SettingsPanel extends StatefulWidget {
+  const SettingsPanel({super.key, this.inSheet = false});
+
+  final bool inSheet;
+
+  @override
+  State<SettingsPanel> createState() => _SettingsPanelState();
+}
+
+class _SettingsPanelState extends State<SettingsPanel> {
   String _appVersion = '1.0.0';
 
   @override
@@ -47,110 +64,117 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final precision = context.select((ThemeProvider p) => p.decimalPrecision);
     final isDegree = context.select((ThemeProvider p) => p.isDegreeMode);
     final haptic = context.select((ThemeProvider p) => p.hapticFeedback);
+    final qualityPreference = context.select(
+      (GlassQualityManager p) => p.preference,
+    );
+    final effectiveQuality = GlassAdaptiveScopeData.maybeOf(context)
+        ?.effectiveQuality;
 
     final provider = context.read<ThemeProvider>();
+    final qualityManager = context.read<GlassQualityManager>();
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('SETTINGS')),
-      body: ListView(
-        padding: context.tokens.screenPadding,
-        children: [
-          AppSectionHeader('Appearance', color: colors.primary),
+    return ListView(
+      padding: widget.inSheet
+          ? const EdgeInsets.fromLTRB(24, 28, 24, 48)
+          : context.tokens.screenPadding,
+      children: [
+        AppSectionHeader('Appearance', color: colors.primary),
 
-          /// Palette
-          AppListTile(
-            leadingIcon: Icons.palette_outlined,
-            title: 'Color Palette',
-            subtitle: palette.name.toUpperCase(),
-            trailing: SizedBox(
-              width: 120,
-              height: 32,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                children: [
-                  for (final p in PalettePreset.values)
-                    Center(
-                      child: Padding(
-                        padding: const EdgeInsets.only(right: AppSpacing.sm),
-                        child: AppColorSwatch(
-                          color: _getPaletteColor(p),
-                          selected: p == palette,
-                          tooltip: p.name.toUpperCase(),
-                          onTap: () => provider.setPalette(p),
-                        ),
+        /// Palette
+        AppListTile(
+          leadingIcon: Icons.palette_outlined,
+          title: 'Color Palette',
+          subtitle: palette.name.toUpperCase(),
+          trailing: SizedBox(
+            width: 120,
+            height: 32,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
+                for (final p in PalettePreset.values)
+                  Center(
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: AppSpacing.sm),
+                      child: AppColorSwatch(
+                        color: _getPaletteColor(p),
+                        selected: p == palette,
+                        tooltip: p.name.toUpperCase(),
+                        onTap: () => provider.setPalette(p),
                       ),
                     ),
-                ],
-              ),
-            ),
-          ),
-
-          /// Adaptive mode
-          AppListTile(
-            leadingIcon: Icons.brightness_6_outlined,
-            title: 'Interface Mode',
-            subtitle: mode.name.toUpperCase(),
-            trailing: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: AppSegmentedControl<InterfaceMode>(
-                segments: [
-                  for (final m in InterfaceMode.values)
-                    AppSegment(value: m, label: m.name.toUpperCase()),
-                ],
-                selected: mode,
-                onChanged: provider.setInterfaceMode,
-              ),
-            ),
-          ),
-
-          const SizedBox(height: AppSpacing.xxxl),
-          AppSectionHeader('Calculator Engine', color: colors.primary),
-
-          AppListTile(
-            leadingIcon: Icons.numbers,
-            title: 'Decimal Precision',
-            subtitle: 'Result decimal places',
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AppIconButton(
-                  icon: Icons.remove,
-                  variant: AppIconButtonVariant.tonal,
-                  tooltip: 'Decrease precision',
-                  iconSize: 16,
-                  minSize: 30,
-                  padding: const EdgeInsets.all(2),
-                  onPressed: () => provider.setDecimalPrecision(precision - 1),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
                   ),
-                  child: Text(
-                    '$precision',
-                    style: CosmicTypography.robotoMono.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                AppIconButton(
-                  icon: Icons.add,
-                  variant: AppIconButtonVariant.tonal,
-                  tooltip: 'Increase precision',
-                  iconSize: 16,
-                  minSize: 30,
-                  padding: const EdgeInsets.all(2),
-                  onPressed: () => provider.setDecimalPrecision(precision + 1),
-                ),
               ],
             ),
           ),
+        ),
 
-          AppListTile(
-            leadingIcon: Icons.architecture,
-            title: 'Trigonometric Base',
-            subtitle: 'Default unit for angles',
-            trailing: AppSegmentedControl<bool>(
+        /// Adaptive mode
+        AppListTile(
+          leadingIcon: Icons.brightness_6_outlined,
+          title: 'Interface Mode',
+          subtitle: mode.name.toUpperCase(),
+          trailing: SizedBox(
+            width: 148,
+            child: AppSegmentedControl<InterfaceMode>(
+              segments: [
+                for (final m in InterfaceMode.values)
+                  AppSegment(value: m, label: m.name.toUpperCase()),
+              ],
+              selected: mode,
+              onChanged: provider.setInterfaceMode,
+              expanded: true,
+            ),
+          ),
+        ),
+
+        const SizedBox(height: AppSpacing.xxxl),
+        AppSectionHeader('Calculator Engine', color: colors.primary),
+
+        AppListTile(
+          leadingIcon: Icons.numbers,
+          title: 'Decimal Precision',
+          subtitle: 'Result decimal places',
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppIconButton(
+                icon: Icons.remove,
+                variant: AppIconButtonVariant.tonal,
+                tooltip: 'Decrease precision',
+                iconSize: 16,
+                minSize: 30,
+                padding: const EdgeInsets.all(2),
+                onPressed: () => provider.setDecimalPrecision(precision - 1),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                child: Text(
+                  '$precision',
+                  style: CosmicTypography.robotoMono.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              AppIconButton(
+                icon: Icons.add,
+                variant: AppIconButtonVariant.tonal,
+                tooltip: 'Increase precision',
+                iconSize: 16,
+                minSize: 30,
+                padding: const EdgeInsets.all(2),
+                onPressed: () => provider.setDecimalPrecision(precision + 1),
+              ),
+            ],
+          ),
+        ),
+
+        AppListTile(
+          leadingIcon: Icons.architecture,
+          title: 'Trigonometric Base',
+          subtitle: 'Default unit for angles',
+          trailing: SizedBox(
+            width: 104,
+            child: AppSegmentedControl<bool>(
               segments: const [
                 AppSegment(value: true, label: 'DEG'),
                 AppSegment(value: false, label: 'RAD'),
@@ -158,59 +182,85 @@ class _SettingsScreenState extends State<SettingsScreen> {
               selected: isDegree,
               spacing: 6,
               dense: false,
+              expanded: true,
               selectedColor: colors.secondary,
               selectedBackgroundColor: colors.secondary.withValues(alpha: 0.2),
-              onChanged: (value) {
-                if (value != isDegree) {
-                  provider.toggleTrigBase();
-                }
-              },
+              onChanged: provider.setDegreeMode,
             ),
           ),
+        ),
 
-          const SizedBox(height: AppSpacing.xxxl),
-          AppSectionHeader('Tactile Engine', color: colors.primary),
+        const SizedBox(height: AppSpacing.xxxl),
+        AppSectionHeader('Tactile Engine', color: colors.primary),
 
+        AppListTile(
+          leadingIcon: Icons.vibration,
+          title: 'Haptic Feedback',
+          subtitle: 'Vibrate on button press',
+          trailing: AppSwitch(
+            value: haptic,
+            onChanged: (_) => provider.toggleHapticFeedback(),
+            activeColor: colors.primary,
+            semanticLabel: 'Haptic Feedback',
+          ),
+        ),
+
+        const SizedBox(height: AppSpacing.xxxl),
+        AppSectionHeader('Liquid Glass Rendering', color: colors.primary),
+
+        AppListTile(
+          leadingIcon: Icons.auto_awesome,
+          title: 'Rendering Quality',
+          subtitle: qualityPreference.description,
+          trailing: AppDropdown<GlassQualityPreference>(
+            value: qualityPreference,
+            items: GlassQualityPreference.values,
+            labelOf: (value) => value.label,
+            iconColor: colors.primary,
+            onChanged: qualityManager.setPreference,
+          ),
+        ),
+
+        if (effectiveQuality != null)
           AppListTile(
-            leadingIcon: Icons.vibration,
-            title: 'Haptic Feedback',
-            subtitle: 'Vibrate on button press',
-            trailing: Switch(
-              value: haptic,
-              onChanged: (_) => provider.toggleHapticFeedback(),
-            ),
+            leadingIcon: Icons.speed,
+            title: 'Active Tier',
+            subtitle: effectiveQuality == GlassQuality.premium
+                ? 'Level 1 · Premium (full refraction & highlights)'
+                : effectiveQuality == GlassQuality.standard
+                ? 'Level 2 · Standard (balanced shader)'
+                : 'Level 3 · Minimal (frosted fallback)',
           ),
 
-          const SizedBox(height: AppSpacing.xxxl),
-          AppSectionHeader('Application', color: colors.primary),
+        const SizedBox(height: AppSpacing.xxxl),
+        AppSectionHeader('Application', color: colors.primary),
 
-          AppListTile(
-            leadingIcon: Icons.privacy_tip_outlined,
-            title: 'Privacy Policy',
-            subtitle: 'View app privacy terms',
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute<void>(
-                builder: (context) => const PrivacyPolicyScreen(),
-              ),
+        AppListTile(
+          leadingIcon: Icons.privacy_tip_outlined,
+          title: 'Privacy Policy',
+          subtitle: 'View app privacy terms',
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute<void>(
+              builder: (context) => const PrivacyPolicyScreen(),
             ),
           ),
+        ),
 
-          AppListTile(
-            leadingIcon: Icons.info_outline,
-            title: 'Version',
-            subtitle: 'Current build info',
-            trailing: AppBadge(
-              label: _appVersion,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            ),
+        AppListTile(
+          leadingIcon: Icons.info_outline,
+          title: 'Version',
+          subtitle: 'Current build info',
+          trailing: AppBadge(
+            label: _appVersion,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           ),
+        ),
 
-          const SizedBox(height: 64),
-          _appFooter(context, _appVersion),
-        ],
-      ),
+        const SizedBox(height: 64),
+        _appFooter(context, _appVersion),
+      ],
     );
   }
 

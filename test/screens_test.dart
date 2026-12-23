@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts_lite.dart';
+import 'package:inficalc/core/glass/glass_quality_manager.dart';
 import 'package:inficalc/core/theme.dart';
 import 'package:inficalc/data/formulas.dart';
 import 'package:inficalc/providers/calculator_provider.dart';
@@ -15,6 +16,7 @@ import 'package:inficalc/screens/unit_converter_screen.dart';
 import 'package:inficalc/services/update_service.dart';
 import 'package:inficalc/widgets/formula_info_card.dart';
 import 'package:inficalc/widgets/update_dialog.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
@@ -46,9 +48,17 @@ Widget _app({
       ChangeNotifierProvider<ThemeProvider>.value(
         value: theme ?? ThemeProvider(),
       ),
+      ChangeNotifierProvider<GlassQualityManager>(
+        create: (_) => GlassQualityManager(),
+      ),
     ],
     child: MaterialApp(
       theme: CosmicTheme.getTheme(true, PalettePreset.iconic),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(disableAnimations: true, reduceMotion: true),
+        child: child ?? const SizedBox.shrink(),
+      ),
       home: home,
     ),
   );
@@ -96,8 +106,8 @@ void main() {
     );
 
     expect(find.text('MATHEMATICS'), findsOneWidget);
-    expect(find.byType(TextField), findsWidgets);
-    await tester.enterText(find.byType(TextField).first, '5');
+    expect(find.byType(GlassTextField), findsWidgets);
+    await tester.enterText(find.byType(GlassTextField).first, '5');
     await tester.pump();
     expect(science.result, isNotEmpty);
   });
@@ -143,11 +153,11 @@ void main() {
     expect(find.text('Decimal Precision'), findsOneWidget);
 
     await tester.tap(find.text('RAD'));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(theme.isDegreeMode, isFalse);
 
     await tester.tap(find.byTooltip('Increase precision'));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(theme.decimalPrecision, 3);
   });
 
@@ -185,14 +195,14 @@ void main() {
     await tester.pumpWidget(_app(home: const MainEntryScreen()));
     await tester.pump();
 
-    expect(find.text('Calc'), findsOneWidget);
-    expect(find.text('Math'), findsOneWidget);
+    expect(find.text('Calc'), findsWidgets);
+    expect(find.text('Math'), findsWidgets);
 
-    await tester.tap(find.text('Math'));
+    await tester.tapAt(tester.getCenter(find.text('Math').last));
     await tester.pumpAndSettle();
     expect(find.text('MATHEMATICS'), findsOneWidget);
 
-    await tester.tap(find.text('Units'));
+    await tester.tapAt(tester.getCenter(find.text('Units').last));
     await tester.pumpAndSettle();
     expect(find.text('UNIT CONVERTER'), findsOneWidget);
   });

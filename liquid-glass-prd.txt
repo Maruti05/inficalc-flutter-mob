@@ -1,0 +1,855 @@
+# INFiCALC — COMPLETE APPLE-INSPIRED LIQUID GLASS TRANSFORMATION
+
+## 1. PROJECT CONTEXT
+
+You are working on my existing Flutter calculator application, InfiCalc.
+
+Repository:
+https://github.com/Maruti05/inficalc-flutter-mob
+
+Working branch:
+LIQUID_GLASS_IMPL
+
+Selected rendering library:
+liquid_glass_widgets: 1.32.0
+
+Package:
+https://pub.dev/packages/liquid_glass_widgets/versions/1.32.0
+
+Your assignment is to transform the entire existing InfiCalc application into a premium, modern, Apple-inspired Liquid Glass experience.
+
+This is a complete application-wide UI/UX transformation, not a limited calculator-screen redesign.
+
+The primary visual reference is Apple's iOS Liquid Glass design language, including the visual characteristics associated with iOS 26/27.
+
+The application must deliver an equally impressive Liquid Glass experience on Android, even though Android does not provide Apple's native Liquid Glass rendering implementation.
+
+Do not compromise existing calculator functionality, mathematical accuracy, application architecture or usability while implementing the redesign.
+
+---
+
+# 2. MANDATORY FIRST STEP: REPOSITORY ANALYSIS
+
+Before modifying any source code, thoroughly inspect the existing repository.
+
+Do not assume the application architecture or invent existing features.
+
+Analyse:
+
+1. Complete Flutter project structure.
+2. Current Flutter and Dart SDK constraints.
+3. pubspec.yaml and pubspec.lock.
+4. Existing dependencies and compatibility.
+5. Application entry point and initialization.
+6. Current theme and design system.
+7. Calculator screen and keypad implementation.
+8. Calculator mathematical/expression evaluation engine.
+9. Existing reusable widgets and common components.
+10. Navigation and routing architecture.
+11. Calculation history and persistence.
+12. Settings, preferences and theme management.
+13. Existing animations and gesture handling.
+14. Android and iOS configuration.
+15. Existing tests and application state management.
+
+Identify every screen, dialog, bottom sheet, menu, navigation component and reusable widget that contributes to the application's UI.
+
+Create a repository-specific implementation plan before making modifications.
+
+IMPORTANT:
+- Preserve existing functionality.
+- Do not replace working functionality with mock implementations.
+- Do not remove existing features.
+- Do not rewrite the mathematical engine merely to accommodate the UI redesign.
+- Avoid unnecessary dependency additions.
+- Respect the existing architecture and coding conventions.
+- Do not make unrelated changes.
+
+---
+
+# 3. LIQUID GLASS LIBRARY INTEGRATION
+
+Use the following dependency:
+
+liquid_glass_widgets: 1.32.0
+
+Documentation:
+https://pub.dev/packages/liquid_glass_widgets/versions/1.32.0
+
+GitHub:
+https://github.com/sdegenaar/liquid_glass_widgets
+
+Before implementing:
+
+1. Inspect the exact version 1.32.0 documentation.
+2. Inspect the package API and example implementations.
+3. Verify every widget, constructor, property and configuration option.
+4. Check shader initialization requirements.
+5. Check adaptive quality and fallback capabilities.
+6. Check supported Flutter platforms and rendering backends.
+7. Inspect changelog and known issues.
+8. Verify compatibility with the project's Flutter SDK.
+
+Never invent package APIs or assume APIs from a newer package version are available in 1.32.0.
+
+Use the package's actual supported widgets and APIs.
+
+Implement package initialization correctly and ensure that shaders are prepared before they are required for the first visible frame, where supported.
+
+Use Impeller where supported.
+
+Do not force a rendering backend that creates compatibility problems for supported devices.
+
+---
+
+# 4. BUILD A CENTRALIZED LIQUID GLASS DESIGN SYSTEM
+
+Do not directly implement individual glass effects separately throughout the application.
+
+Create a reusable, centralized Liquid Glass design system.
+
+Suggested architecture (adapt to the existing project):
+
+lib/
+  core/
+    glass/
+      glass_config.dart
+      glass_theme.dart
+      glass_tokens.dart
+      glass_physics.dart
+      glass_motion.dart
+      glass_quality_manager.dart
+      glass_diagnostics.dart
+
+    animations/
+      spring_config.dart
+      motion_controller.dart
+      transition_config.dart
+
+    performance/
+      rendering_monitor.dart
+      device_capability.dart
+      adaptive_quality.dart
+
+  shared/
+    widgets/
+      glass_surface.dart
+      glass_container.dart
+      glass_button.dart
+      glass_icon_button.dart
+      glass_card.dart
+      glass_display.dart
+      glass_panel.dart
+      glass_dialog.dart
+      glass_bottom_sheet.dart
+      glass_navigation.dart
+      glass_segmented_control.dart
+      glass_text_field.dart
+      glass_menu.dart
+
+Do not blindly create duplicate components if equivalent reusable widgets already exist.
+
+Centralize:
+
+- Glass material configuration.
+- Transparency and tint.
+- Refraction and distortion.
+- Blur and frost.
+- Specular lighting.
+- Border and edge highlights.
+- Shadows and depth.
+- Corner radius and continuous shapes.
+- Interaction physics.
+- Animation durations and spring parameters.
+- Adaptive rendering quality.
+
+Every screen must consume this centralized design system.
+
+Changing the glass theme or quality configuration should not require editing every individual screen.
+
+---
+
+# 5. VISUAL DESIGN REQUIREMENTS
+
+The overall design should feel premium, futuristic, elegant and polished.
+
+The target is Apple's Liquid Glass visual language, not conventional glassmorphism.
+
+Implement the following visual characteristics wherever supported by the selected package:
+
+A. TRUE GLASS APPEARANCE
+
+- Translucent glass materials.
+- Real-time background refraction.
+- Distortion of content behind glass.
+- Frosted glass.
+- Chromatic aberration, where supported.
+- Specular highlights.
+- Light reflection.
+- Edge illumination.
+- Subtle inner and outer shadows.
+- Depth and layered transparency.
+- Smooth continuous corner geometry.
+- Natural-looking glass tint.
+
+Avoid excessive transparency that reduces readability.
+
+B. VISUAL HIERARCHY
+
+Establish clear visual hierarchy between:
+
+- Primary calculator display.
+- Number keys.
+- Mathematical operators.
+- Equals button.
+- Scientific functions.
+- Navigation.
+- Secondary actions.
+
+Do not apply identical glass intensity to every element.
+
+C. BACKGROUND
+
+Create an elegant background system.
+
+Use:
+- Subtle dynamic gradients.
+- Soft ambient lighting.
+- Depth through layered surfaces.
+- Controlled colour transitions.
+- Optional subtle animated ambient effects.
+
+Glass must have an appropriate backdrop to refract.
+
+Avoid visually noisy backgrounds that interfere with calculator readability.
+
+D. LIGHT AND DARK THEMES
+
+Support both light and dark appearance.
+
+Both themes must have carefully calibrated:
+
+- Glass tint.
+- Transparency.
+- Highlight intensity.
+- Shadow intensity.
+- Contrast.
+- Background lighting.
+
+Do not simply invert colours between themes.
+
+---
+
+# 6. COMPLETE CALCULATOR UI REDESIGN
+
+Redesign the calculator screen using the Liquid Glass design system.
+
+CALCULATOR DISPLAY:
+
+- Large, elegant calculation display.
+- Separate expression and result presentation.
+- Right-aligned numerical values.
+- Dynamic font scaling for long expressions.
+- Smooth number transitions.
+- Subtle glass depth.
+- Appropriate text contrast.
+- Elegant handling of large numerical values.
+
+NUMBER KEYPAD:
+
+- Individual floating glass buttons.
+- Continuous rounded/squircle shapes.
+- Consistent spacing.
+- Natural touch response.
+- Different material treatments for number and operator buttons.
+- Smooth press and release animations.
+- Appropriate haptic feedback.
+
+BUTTON HIERARCHY:
+
+Number keys:
+Subtle translucent glass.
+
+Operators:
+Distinct accent-tinted glass.
+
+Equals:
+Prominent, visually elevated glass.
+
+Delete and clear:
+Subtle warning/accent treatment.
+
+Scientific functions:
+Compact, readable glass controls.
+
+Preserve all existing calculator operations and their mathematical behaviour.
+
+---
+
+# 7. ADVANCED PHYSICS AND ANIMATIONS
+
+This is a critical requirement.
+
+The application must feel physically responsive rather than merely displaying static transparent surfaces.
+
+Implement the following effects using the package's verified capabilities and Flutter's native animation framework.
+
+A. JELLY PRESS EFFECT
+
+When the user touches a calculator button:
+
+- Slightly compress the button.
+- Introduce natural elastic deformation where supported.
+- Produce a subtle glass highlight response.
+- Smoothly restore the original geometry.
+- Use spring-based physics.
+- Support touch cancellation and rapid consecutive presses.
+
+The interaction must feel responsive and tactile.
+
+B. SPRING PHYSICS
+
+Use Flutter's AnimationController, SpringSimulation and SpringDescription where appropriate.
+
+Create centralized, configurable spring parameters.
+
+Tune mass, stiffness, damping and initial velocity for different interactions.
+
+Avoid arbitrary excessive bouncing.
+
+C. MORPHING GLASS
+
+Use the package's verified morphing infrastructure, including applicable components such as:
+
+- GlassMorphController
+- GlassMorphAnchor
+- GlassMorphTrigger
+- GlassPopover
+- GlassModalSheet
+
+Implement morphing transitions for:
+
+- Calculator mode switching.
+- Settings panels.
+- Calculation history.
+- Expanded scientific functions.
+- Floating menus.
+- Modal sheets.
+
+Preserve visual continuity between the originating and destination elements.
+
+D. DYNAMIC LIGHTING
+
+Use the package's verified GlassMotionScope functionality where supported.
+
+Implement:
+
+- Dynamic specular highlights.
+- Subtle directional light movement.
+- Touch-responsive lighting.
+- Optional device-orientation-based lighting.
+- Smooth light transitions.
+
+Avoid unnecessary continuous sensor processing.
+
+E. FLUID BUTTON TRANSITIONS
+
+Implement smooth transitions for:
+
+- Button press/release.
+- Number input.
+- Operator selection.
+- Equals action.
+- Clear and delete.
+- Scientific mode.
+- Navigation selection.
+
+F. TOUCH GLOW
+
+Where supported, use the package's touch-responsive glow and highlight effects.
+
+Keep the effect subtle and avoid excessive visual noise.
+
+G. HAPTICS
+
+Use Flutter's HapticFeedback API where appropriate.
+
+Differentiate light button taps from significant actions.
+
+Respect platform settings and avoid repetitive or excessive vibrations.
+
+IMPORTANT:
+
+Do not claim an effect is implemented merely because a similarly named package widget exists.
+
+Verify the actual behaviour and extend it with custom Flutter animations only where necessary.
+
+---
+
+# 8. APPLICATION-WIDE COMPONENT MIGRATION
+
+Inspect all existing screens and migrate common UI components to the centralized Liquid Glass design system.
+
+This requirement applies to the ENTIRE APPLICATION.
+
+Evaluate the following components:
+
+- App bars.
+- Navigation bars.
+- Floating action buttons.
+- Buttons.
+- Icon buttons.
+- Cards.
+- Containers.
+- Dialogs.
+- Confirmation dialogs.
+- Bottom sheets.
+- Popovers.
+- Menus.
+- Search fields.
+- Text fields.
+- Segmented controls.
+- Switches.
+- Sliders.
+- Toolbars.
+- Badges.
+- Progress indicators.
+- Empty states.
+- Loading indicators.
+- Toast messages.
+- Settings panels.
+- History panels.
+- Theme selectors.
+
+Use the library's corresponding widgets wherever appropriate.
+
+Examples of package components to evaluate against the verified API:
+
+GlassContainer
+GlassCard
+GlassButton
+GlassIconButton
+GlassButtonGroup
+GlassToggle
+GlassSwitch
+GlassSegmentedControl
+GlassSlider
+GlassAppBar
+GlassTabBar
+GlassToolbar
+GlassTextField
+GlassSearchBar
+GlassDialog
+GlassSheet
+GlassModalSheet
+GlassPopover
+GlassMenu
+GlassToast
+GlassBadge
+GlassProgressIndicator
+
+These are candidates, not permission to use unverified constructors.
+
+Do not force Liquid Glass onto content where it reduces usability.
+
+Content should remain clear and accessible.
+
+---
+
+# 9. ADAPTIVE RENDERING ENGINE — CRITICAL
+
+InfiCalc must work on a broad range of Android devices.
+
+Not every Android device has the same GPU capability, shader performance, rendering backend or memory availability.
+
+Do not assume that Android version alone determines graphics capability.
+
+Implement a centralized adaptive rendering system.
+
+Preferred rendering levels:
+
+LEVEL 1: PREMIUM
+
+For capable devices.
+
+- Full supported shader effects.
+- Realistic refraction.
+- Advanced distortion.
+- Specular lighting.
+- Chromatic aberration.
+- Advanced glass blending.
+- Full spring and morph animations.
+
+LEVEL 2: STANDARD
+
+For moderately capable devices.
+
+- Reduced shader complexity.
+- Controlled blur.
+- Moderate refraction.
+- Simplified lighting.
+- Standard spring animations.
+
+LEVEL 3: MINIMAL
+
+For lower-end devices.
+
+- Lightweight glass.
+- Reduced transparency effects.
+- Simplified highlights.
+- Limited blur.
+- Basic animations.
+
+LEVEL 4: SOLID FALLBACK
+
+For devices where advanced rendering is unavailable or unstable.
+
+- Conventional surfaces.
+- Solid/translucent colours.
+- Borders and subtle shadows.
+- Basic Flutter animations.
+- No dependency on expensive glass shaders.
+
+IMPLEMENTATION REQUIREMENTS:
+
+1. Use the library's official adaptive quality functionality.
+2. Use its actual GlassQuality and AdaptiveGlass APIs where available.
+3. Investigate GlassAdaptiveScope and its diagnostic facilities.
+4. Do not independently recreate functionality already provided by the library.
+5. Add application-level performance monitoring.
+6. Handle shader initialization or compilation failures.
+7. Provide a reliable fallback when shader rendering is unavailable.
+8. Allow quality changes without losing application state.
+9. Keep calculator functionality identical across all rendering levels.
+10. Avoid application crashes when switching rendering quality.
+
+DEVICE CAPABILITY ASSESSMENT:
+
+Consider:
+
+- Rendering backend.
+- Impeller availability.
+- GPU family and known compatibility issues.
+- Shader compilation success.
+- Available memory.
+- Frame timing.
+- Dropped frames.
+- Thermal performance where measurable.
+- Application lifecycle.
+
+Do not rely exclusively on GPU model names or arbitrary RAM thresholds.
+
+Use real rendering diagnostics and observed performance wherever possible.
+
+DYNAMIC QUALITY ADJUSTMENT:
+
+Implement performance-aware quality management.
+
+If rendering performance degrades:
+
+- Reduce glass quality.
+- Reduce expensive background effects.
+- Simplify lighting.
+- Reduce unnecessary animation.
+- Preserve interaction responsiveness.
+
+Do not continuously change quality based on individual frame fluctuations.
+
+Use appropriate sampling windows and hysteresis to prevent quality oscillation.
+
+QUALITY OVERRIDES:
+
+Where supported by the existing application architecture, provide:
+
+- Automatic quality.
+- Premium.
+- Standard.
+- Minimal.
+- Battery/performance mode.
+
+Automatic should be the default.
+
+Store user preferences persistently.
+
+Respect system reduced-motion and accessibility preferences.
+
+---
+
+# 10. PERFORMANCE ENGINEERING
+
+Performance is as important as visual quality.
+
+The application must remain responsive during normal calculator usage.
+
+Optimize:
+
+- Widget rebuilds.
+- Shader initialization.
+- Glass layer composition.
+- Backdrop filtering.
+- Animation controllers.
+- Gesture processing.
+- Image and asset loading.
+- Memory allocation.
+- Background processing.
+
+Use RepaintBoundary only where profiling demonstrates a benefit.
+
+Avoid excessive overlapping glass surfaces.
+
+Batch or group glass surfaces where the package supports it.
+
+Do not apply expensive backdrop filtering independently to every small calculator button without profiling.
+
+Do not run continuous animation controllers when the corresponding effects are not visible.
+
+Do not continuously sample device sensors without an active requirement.
+
+Use Flutter DevTools to profile:
+
+- UI thread frame time.
+- Raster thread frame time.
+- GPU rendering.
+- Memory usage.
+- Rebuild frequency.
+- Shader compilation.
+- Jank.
+- Cold startup.
+
+TARGETS:
+
+- Smooth 60 FPS on supported mainstream devices.
+- Target 90/120 FPS where the device supports it and the workload permits.
+- Avoid sustained dropped frames.
+- No major memory leaks.
+- No shader-related startup freezes.
+- Responsive calculator key input.
+- No unnecessary battery consumption.
+
+Measure actual performance rather than claiming that targets have been achieved without benchmarks.
+
+---
+
+# 11. UX AND PRODUCT IMPROVEMENTS
+
+Improve the overall user experience without compromising the calculator's purpose.
+
+Consider:
+
+- Smooth calculator mode transitions.
+- Persistent theme preferences.
+- Haptic feedback.
+- Subtle interactive animations.
+- Clear calculation history presentation.
+- Accessible text sizing.
+- Adaptive keypad layouts.
+- Responsive layouts for different screen sizes.
+- Appropriate safe-area handling.
+- Keyboard and accessibility support.
+- Reduced-motion support.
+- Improved empty states.
+- Elegant loading and error states.
+
+Do not add unnecessary decorative elements.
+
+The calculator must remain easy to operate with one hand.
+
+Prioritize numerical readability and fast interaction over decorative glass effects.
+
+Preserve existing features and add new ones only where they fit the current product architecture.
+
+---
+
+# 12. ACCESSIBILITY
+
+Ensure that the redesigned application remains accessible.
+
+Implement:
+
+- Sufficient text and numerical contrast.
+- Semantic labels for calculator keys.
+- Screen-reader support.
+- Touch targets appropriate for mobile devices.
+- Dynamic text scaling.
+- Reduced-motion support.
+- Increased contrast support.
+- Alternatives to transparency-heavy materials.
+- Appropriate keyboard navigation where relevant.
+
+The Solid fallback must remain a fully usable version of the application, not a degraded or incomplete experience.
+
+---
+
+# 13. TESTING REQUIREMENTS
+
+Create or update automated tests.
+
+UNIT TESTS:
+
+- Existing calculator functionality.
+- Mathematical expression evaluation.
+- State management.
+- Rendering quality selection.
+- User preference persistence.
+- Quality transition handling.
+
+WIDGET TESTS:
+
+- Glass button interaction.
+- Calculator display.
+- Keypad rendering.
+- Theme switching.
+- Modal and dialog presentation.
+- Adaptive rendering fallbacks.
+- Reduced-motion behaviour.
+
+INTEGRATION TESTS:
+
+- Complete calculator workflows.
+- Mode switching.
+- History navigation.
+- Settings changes.
+- Quality changes.
+- Application lifecycle.
+
+DEVICE TESTING:
+
+Test on representative device classes:
+
+1. High-end Android device.
+2. Mid-range Android device.
+3. Entry-level Android device.
+4. iPhone with supported rendering capabilities.
+
+If physical devices are unavailable, use emulators and document the limitations.
+
+Do not claim hardware performance has been validated through emulator-only testing.
+
+---
+
+# 14. IMPLEMENTATION WORKFLOW
+
+Work incrementally.
+
+PHASE 1 — REPOSITORY AUDIT
+
+Inspect the complete application and create a migration plan.
+
+PHASE 2 — DEPENDENCY AND INITIALIZATION
+
+Integrate liquid_glass_widgets 1.32.0 and verify compatibility.
+
+PHASE 3 — CENTRALIZED DESIGN SYSTEM
+
+Create reusable glass components, themes, tokens and configurations.
+
+PHASE 4 — ADAPTIVE RENDERING
+
+Implement automatic quality selection, fallback rendering and diagnostics.
+
+PHASE 5 — CALCULATOR REDESIGN
+
+Transform the calculator display, keypad and primary interactions.
+
+PHASE 6 — PHYSICS AND ANIMATIONS
+
+Implement jelly interaction, spring physics, morphing, dynamic lighting and fluid transitions.
+
+PHASE 7 — APPLICATION-WIDE MIGRATION
+
+Convert the remaining screens and reusable components.
+
+PHASE 8 — ACCESSIBILITY AND UX
+
+Validate readability, touch interaction and reduced-motion support.
+
+PHASE 9 — TESTING AND PERFORMANCE
+
+Run tests, static analysis and performance profiling.
+
+PHASE 10 — FINAL REVIEW
+
+Verify that all existing functionality is preserved and the application builds successfully.
+
+After each phase:
+
+- Run flutter analyze.
+- Run relevant tests.
+- Resolve compilation errors.
+- Review the modified files.
+- Document remaining issues.
+
+Do not leave incomplete TODO implementations or placeholder UI.
+
+Do not stop after creating a visual prototype. Complete the application-wide migration.
+
+---
+
+# 15. ENGINEERING RULES
+
+Follow these rules throughout the implementation:
+
+1. Do not compromise existing mathematical accuracy.
+2. Do not remove existing functionality.
+3. Do not duplicate common widgets.
+4. Do not hardcode device-specific assumptions.
+5. Do not assume all Android GPUs support the same shaders.
+6. Do not use unverified package APIs.
+7. Do not introduce unnecessary third-party dependencies.
+8. Do not implement expensive glass effects everywhere indiscriminately.
+9. Do not sacrifice readability for aesthetics.
+10. Do not claim performance improvements without measurements.
+11. Do not introduce unrelated architecture changes.
+12. Keep the implementation modular, maintainable and production-oriented.
+13. Preserve the existing working branch and avoid destructive Git operations.
+14. Do not commit or push changes unless explicitly instructed.
+
+---
+
+# 16. FINAL DELIVERABLES
+
+At completion, provide:
+
+1. Repository architecture assessment.
+2. Summary of the existing features preserved.
+3. Complete list of modified and newly created files.
+4. Liquid Glass design-system architecture.
+5. Package integration details.
+6. Adaptive rendering implementation details.
+7. Description of all implemented physics and animation effects.
+8. Android compatibility and fallback strategy.
+9. Performance measurements and device configurations.
+10. Test results.
+11. Flutter analysis results.
+12. Known limitations.
+13. Recommended future improvements.
+
+Include evidence for each completed implementation phase.
+
+Do not mark a feature complete unless its implementation and verification have actually been performed.
+
+---
+
+# FINAL PRODUCT VISION
+
+InfiCalc should feel like a premium next-generation calculator application.
+
+The user should experience:
+
+- Beautiful, realistic Liquid Glass surfaces.
+- Natural refraction and light interaction.
+- Tactile jelly-like calculator buttons.
+- Fluid spring-driven animations.
+- Morphing navigation and panels.
+- Premium visual hierarchy.
+- Consistent light and dark themes.
+- Excellent readability.
+- Responsive interactions.
+- Adaptive rendering on different Android devices.
+- Reliable performance on lower-end hardware.
+
+The application should bring the visual sophistication of Apple's Liquid Glass design language to Android through Flutter.
+
+The final result must be visually impressive, technically robust, accessible, battery-conscious and production-ready.
+
+Start by auditing the existing repository. Then implement the transformation systematically, preserving existing application functionality throughout.

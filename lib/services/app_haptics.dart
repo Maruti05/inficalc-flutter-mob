@@ -32,8 +32,8 @@ abstract final class AppHaptics {
   /// Uses the user's saved haptic preferences. If [strength] is omitted the
   /// configured intensity (low/medium/high) is used for press feedback.
   static void tap(BuildContext context, {AppHapticStrength? strength}) {
-    final prefs = Provider.of<ThemeProvider>(context, listen: false);
-    if (!prefs.hapticFeedback) return;
+    final prefs = Provider.of<ThemeProvider?>(context, listen: false);
+    if (prefs == null || !prefs.hapticFeedback) return;
     if (strength != null) {
       fire(strength);
       return;

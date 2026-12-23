@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/glass/glass_runtime.dart';
 import '../services/app_haptics.dart';
 import '../widgets/common/app_segmented_control.dart';
 import 'calculator_button.dart';
@@ -59,7 +60,7 @@ class _KeypadSectionState extends State<KeypadSection> {
 
   @override
   Widget build(BuildContext context) {
-    final reduceMotion = MediaQuery.reduceMotionOf(context);
+    final reduceMotion = context.isReduceMotionEnabled;
     final switchDuration = reduceMotion
         ? Duration.zero
         : const Duration(milliseconds: 500);

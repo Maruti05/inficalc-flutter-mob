@@ -8,6 +8,7 @@ import '../providers/theme_provider.dart';
 import '../widgets/common/app_button.dart';
 import '../widgets/common/app_choice.dart';
 import '../widgets/common/app_dropdown.dart';
+import '../widgets/common/app_scaffold.dart';
 import '../widgets/common/app_surface.dart';
 
 class UnitConverterScreen extends StatelessWidget {
@@ -33,8 +34,8 @@ class UnitConverterScreen extends StatelessWidget {
     final precision = context.select((ThemeProvider p) => p.decimalPrecision);
     final tokens = context.tokens;
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('UNIT CONVERTER')),
+    return AppScaffold(
+      title: 'UNIT CONVERTER',
       body: LayoutBuilder(
         builder: (context, constraints) {
           return Column(

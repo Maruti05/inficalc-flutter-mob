@@ -2,6 +2,7 @@ import 'package:markdown/markdown.dart' as md;
 import 'package:material_ui/material_ui.dart';
 
 import '../core/theme.dart';
+import '../widgets/common/app_scaffold.dart';
 
 /// Renders the static privacy policy markdown with native Material widgets.
 ///
@@ -149,8 +150,8 @@ Our Services are provided "as is." While we strive for 99.9% uptime, we make no 
       ),
     );
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Privacy Policy'), centerTitle: false),
+    return AppScaffold(
+      title: 'Privacy Policy',
       body: SelectionArea(
         child: ListView.builder(
           padding: const EdgeInsets.all(24),
