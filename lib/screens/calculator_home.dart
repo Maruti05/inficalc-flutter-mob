@@ -1,14 +1,15 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 
-import '../core/theme.dart';
 import '../providers/calculator_provider.dart';
 import '../providers/theme_provider.dart';
+import '../services/app_haptics.dart';
+import '../widgets/common/app_button.dart';
+import '../widgets/common/app_snack_bar.dart';
 import '../widgets/display_section.dart';
 import '../widgets/keypad_section.dart';
 import 'history_screen.dart';
@@ -91,8 +92,7 @@ class _CalculatorHomeState extends State<CalculatorHome> {
 
     if (_speechAvailable) {
       setState(() => _isListening = true);
-      final theme = context.read<ThemeProvider>();
-      if (theme.hapticFeedback) unawaited(HapticFeedback.heavyImpact());
+      AppHaptics.tap(context, strength: AppHapticStrength.heavy);
       _showSnackBar('LISTENING...', isPersistent: true);
 
       unawaited(
@@ -148,7 +148,7 @@ class _CalculatorHomeState extends State<CalculatorHome> {
     if (expression.isNotEmpty) {
       calc.setExpression(expression);
       calc.calculate(theme.decimalPrecision);
-      if (theme.hapticFeedback) unawaited(HapticFeedback.lightImpact());
+      AppHaptics.tap(context, strength: AppHapticStrength.light);
       _showSnackBar('HEARD: $expression');
     } else {
       _showSnackBar('Couldn\'t parse: "$input"');
@@ -161,56 +161,22 @@ class _CalculatorHomeState extends State<CalculatorHome> {
 
   void _showSnackBar(String text, {bool isPersistent = false}) {
     if (!mounted) return;
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
-    final primary = colorScheme.primary;
-
-    final messenger = ScaffoldMessenger.of(context);
-    messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            if (isPersistent) ...[
-              Icon(Icons.graphic_eq, color: primary, size: 18),
-              const SizedBox(width: 10),
-            ],
-            Expanded(
-              child: Text(
-                text,
-                style: CosmicTypography.inter.copyWith(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12,
-                  color: isDark ? Colors.white : Colors.black87,
-                ),
-              ),
-            ),
-          ],
-        ),
-        behavior: SnackBarBehavior.floating,
-        duration: isPersistent
-            ? const Duration(seconds: 15)
-            : const Duration(seconds: 2),
-        backgroundColor: isDark
-            ? colorScheme.surfaceContainerHigh
-            : Colors.white,
-        elevation: 8,
-        margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        action: isPersistent
-            ? SnackBarAction(
-                label: 'STOP',
-                textColor: Colors.redAccent,
-                onPressed: () {
-                  if (mounted) {
-                    setState(() => _isListening = false);
-                  }
-                  unawaited(_speech.stop());
-                },
-              )
-            : null,
-      ),
+    AppSnackBar.show(
+      context,
+      text,
+      leadingIcon: isPersistent ? Icons.graphic_eq : null,
+      duration: isPersistent
+          ? const Duration(seconds: 15)
+          : const Duration(seconds: 2),
+      actionLabel: isPersistent ? 'STOP' : null,
+      onAction: isPersistent
+          ? () {
+              if (mounted) {
+                setState(() => _isListening = false);
+              }
+              unawaited(_speech.stop());
+            }
+          : null,
     );
   }
 
@@ -222,32 +188,30 @@ class _CalculatorHomeState extends State<CalculatorHome> {
         titleSpacing: 20,
         title: Text(_isScientific ? 'Scientific' : 'InfiCalc'),
         actions: [
-          IconButton(
-            icon: Icon(_isScientific ? Icons.calculate : Icons.science),
+          AppIconButton(
+            icon: _isScientific ? Icons.calculate : Icons.science,
             onPressed: () {
               context.read<CalculatorProvider>().clear();
               setState(() => _isScientific = !_isScientific);
             },
             tooltip: 'Toggle Scientific Mode',
           ),
-          IconButton(
-            icon: Icon(
-              _isListening ? Icons.mic : Icons.mic_none,
-              color: _isListening ? Colors.redAccent : null,
-            ),
+          AppIconButton(
+            icon: _isListening ? Icons.mic : Icons.mic_none,
+            color: _isListening ? Colors.redAccent : null,
             onPressed: _listen,
             tooltip: 'Voice Command',
           ),
-          IconButton(
-            icon: const Icon(Icons.history),
+          AppIconButton(
+            icon: Icons.history,
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (context) => const HistoryScreen()),
             ),
             tooltip: 'History',
           ),
-          IconButton(
-            icon: const Icon(Icons.settings),
+          AppIconButton(
+            icon: Icons.settings,
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (context) => const SettingsScreen()),

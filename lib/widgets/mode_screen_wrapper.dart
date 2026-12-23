@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/design/app_design_tokens.dart';
 import '../core/theme.dart';
+import 'common/app_list_tile.dart';
+import 'common/app_surface.dart';
 
 class ModeScreenWrapper extends StatelessWidget {
   final String title;
@@ -24,66 +27,36 @@ class ModeScreenWrapper extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(title)),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: context.tokens.screenPadding,
         child: Column(
           children: [
-            Container(
-              padding: const EdgeInsets.all(32),
-              decoration: BoxDecoration(
-                color: surfaceLowest,
-                shape: BoxShape.circle,
-              ),
+            AppSurface(
+              variant: AppSurfaceVariant.plain,
+              padding: const EdgeInsets.all(AppSpacing.xxxl),
+              borderRadius: BorderRadius.circular(AppSpacing.huge),
+              color: surfaceLowest,
               child: Icon(icon, size: 64, color: primary),
             ),
-            const SizedBox(height: 32),
-            ListView.separated(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: categories.length,
-              separatorBuilder: (context, index) => const SizedBox(height: 16),
-              itemBuilder: (context, index) {
-                final cat = categories[index];
-                return Container(
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    color: surfaceLowest,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              cat['title']!,
-                              style: CosmicTypography.spaceGrotesk.copyWith(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                letterSpacing: 1,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              cat['description']!,
-                              style: CosmicTypography.inter.copyWith(
-                                fontSize: 13,
-                                color: onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Icon(
-                        Icons.arrow_forward_ios,
-                        size: 16,
-                        color: primary.withValues(alpha: 0.5),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
+            const SizedBox(height: AppSpacing.xxxl),
+            for (final cat in categories)
+              AppListTile(
+                title: cat['title']!,
+                subtitle: cat['description']!,
+                trailing: Icon(
+                  Icons.arrow_forward_ios,
+                  size: 16,
+                  color: primary.withValues(alpha: 0.5),
+                ),
+                padding: const EdgeInsets.all(AppSpacing.xxl),
+                margin: const EdgeInsets.only(bottom: AppSpacing.lg),
+                borderRadius: BorderRadius.circular(AppSpacing.xl),
+                backgroundColor: surfaceLowest,
+              ),
+            if (categories.isEmpty)
+              Text(
+                'No categories',
+                style: CosmicTypography.inter.copyWith(color: onSurfaceVariant),
+              ),
           ],
         ),
       ),

@@ -1,9 +1,7 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 
-import '../core/theme.dart';
-import '../providers/theme_provider.dart';
+import '../services/app_haptics.dart';
+import '../widgets/common/app_segmented_control.dart';
 import 'calculator_button.dart';
 
 class KeypadSection extends StatefulWidget {
@@ -61,7 +59,6 @@ class _KeypadSectionState extends State<KeypadSection> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     final reduceMotion = MediaQuery.reduceMotionOf(context);
     final switchDuration = reduceMotion
         ? Duration.zero
@@ -95,7 +92,7 @@ class _KeypadSectionState extends State<KeypadSection> {
                   ? Padding(
                       key: const ValueKey('selector'),
                       padding: const EdgeInsets.only(bottom: 8),
-                      child: _buildCategorySelector(colorScheme),
+                      child: _buildCategorySelector(),
                     )
                   : const SizedBox.shrink(key: ValueKey('none')),
             ),
@@ -131,39 +128,23 @@ class _KeypadSectionState extends State<KeypadSection> {
     );
   }
 
-  Widget _buildCategorySelector(ColorScheme colorScheme) {
-    final primary = colorScheme.primary;
-    final onSurfaceVariant = colorScheme.onSurfaceVariant;
-
-    return SizedBox(
+  Widget _buildCategorySelector() {
+    return AppSegmentedControl<String>(
+      layout: AppSegmentedLayout.tile,
+      expanded: true,
       height: 50,
-      child: Row(
-        children: [
-          for (final cat in _categories)
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: _CategoryChip(
-                  label: cat,
-                  icon: _categoryIcons[cat]!,
-                  isSelected: cat == _currentCategory,
-                  primary: primary,
-                  onSurfaceVariant: onSurfaceVariant,
-                  surfaceLowest: colorScheme.surfaceContainerLowest,
-                  onTap: () {
-                    final theme = context.read<ThemeProvider>();
-                    if (theme.hapticFeedback) {
-                      HapticFeedback.selectionClick();
-                    }
-                    if (_currentCategory != cat) {
-                      setState(() => _currentCategory = cat);
-                    }
-                  },
-                ),
-              ),
-            ),
-        ],
-      ),
+      spacing: 8,
+      segments: [
+        for (final cat in _categories)
+          AppSegment(value: cat, label: cat, icon: _categoryIcons[cat]!),
+      ],
+      selected: _currentCategory,
+      onChanged: (cat) {
+        AppHaptics.tap(context, strength: AppHapticStrength.selection);
+        if (_currentCategory != cat) {
+          setState(() => _currentCategory = cat);
+        }
+      },
     );
   }
 
@@ -281,77 +262,5 @@ class _KeypadSectionState extends State<KeypadSection> {
       }
     }
     return (flex * 100).toInt();
-  }
-}
-
-class _CategoryChip extends StatelessWidget {
-  const _CategoryChip({
-    required this.label,
-    required this.icon,
-    required this.isSelected,
-    required this.primary,
-    required this.onSurfaceVariant,
-    required this.surfaceLowest,
-    required this.onTap,
-  });
-
-  final String label;
-  final IconData icon;
-  final bool isSelected;
-  final Color primary;
-  final Color onSurfaceVariant;
-  final Color surfaceLowest;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return RepaintBoundary(
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOutCubic,
-        decoration: BoxDecoration(
-          color: isSelected ? primary.withValues(alpha: 0.12) : surfaceLowest,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: isSelected
-                ? primary.withValues(alpha: 0.5)
-                : onSurfaceVariant.withValues(alpha: 0.12),
-            width: isSelected ? 2 : 1,
-          ),
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            splashColor: primary.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(14),
-            onTap: onTap,
-            child: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    icon,
-                    size: isSelected ? 20 : 18,
-                    color: isSelected ? primary : onSurfaceVariant,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    label,
-                    style: CosmicTypography.inter.copyWith(
-                      fontSize: isSelected ? 9 : 8.5,
-                      fontWeight: isSelected
-                          ? FontWeight.w900
-                          : FontWeight.w700,
-                      letterSpacing: 0.8,
-                      color: isSelected ? primary : onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }

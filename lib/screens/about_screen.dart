@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/theme.dart';
+import '../widgets/common/app_surface.dart';
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
@@ -70,12 +71,10 @@ class AboutScreen extends StatelessWidget {
     Color primary,
     Color onSurfaceVariant,
   ) {
-    return Container(
+    return AppCard(
       padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: surfaceLowest,
-        borderRadius: BorderRadius.circular(16),
-      ),
+      borderRadius: BorderRadius.circular(16),
+      color: surfaceLowest,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

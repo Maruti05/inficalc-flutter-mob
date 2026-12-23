@@ -1,9 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../core/design/app_design_tokens.dart';
 import '../core/theme.dart';
 import '../providers/converter_provider.dart';
 import '../providers/theme_provider.dart';
+import '../widgets/common/app_button.dart';
+import '../widgets/common/app_choice.dart';
+import '../widgets/common/app_dropdown.dart';
+import '../widgets/common/app_surface.dart';
 
 class UnitConverterScreen extends StatelessWidget {
   const UnitConverterScreen({super.key});
@@ -26,11 +31,7 @@ class UnitConverterScreen extends StatelessWidget {
     final converter = context.watch<ConverterProvider>();
     // Only rebuild when precision actually changes (not on unrelated settings).
     final precision = context.select((ThemeProvider p) => p.decimalPrecision);
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final primary = colorScheme.primary;
-    final onSurfaceVariant = colorScheme.onSurfaceVariant;
-    final isDark = theme.brightness == Brightness.dark;
+    final tokens = context.tokens;
 
     return Scaffold(
       appBar: AppBar(title: const Text('UNIT CONVERTER')),
@@ -41,50 +42,27 @@ class UnitConverterScreen extends StatelessWidget {
               // Category Selector (Chips)
               SizedBox(
                 height: 80,
-                child: ListView(
+                child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
+                    horizontal: AppSpacing.lg,
+                    vertical: AppSpacing.md,
                   ),
-                  children: [
-                    for (final cat in converter.categories.keys)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 12),
-                        child: ChoiceChip(
-                          avatar: Icon(
-                            _categoryIcons[cat] ?? Icons.category,
-                            size: 16,
-                            color: cat == converter.currentCategory
-                                ? primary
-                                : onSurfaceVariant,
-                          ),
-                          label: Text(cat),
-                          selected: cat == converter.currentCategory,
-                          onSelected: (_) => converter.updateCategory(cat),
-                          showCheckmark: false,
-                          selectedColor: primary.withValues(alpha: 0.15),
-                          backgroundColor: isDark
-                              ? Colors.white.withValues(alpha: 0.05)
-                              : Colors.black.withValues(alpha: 0.05),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                            side: BorderSide(
-                              color: cat == converter.currentCategory
-                                  ? primary
-                                  : onSurfaceVariant.withValues(alpha: 0.15),
-                            ),
-                          ),
-                          labelStyle: CosmicTypography.inter.copyWith(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: cat == converter.currentCategory
-                                ? primary
-                                : onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                  ],
+                  itemCount: converter.categories.length,
+                  separatorBuilder: (_, _) =>
+                      const SizedBox(width: AppSpacing.md),
+                  itemBuilder: (context, index) {
+                    final cat = converter.categories.keys.elementAt(index);
+                    final isSelected = cat == converter.currentCategory;
+                    return AppChip(
+                      label: cat,
+                      icon: _categoryIcons[cat] ?? Icons.category,
+                      monospace: false,
+                      dense: true,
+                      selected: isSelected,
+                      onSelected: (_) => converter.updateCategory(cat),
+                    );
+                  },
                 ),
               ),
 
@@ -103,18 +81,13 @@ class UnitConverterScreen extends StatelessWidget {
                     // SWAP ICON
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 2),
-                      child: IconButton(
-                        onPressed: () => converter.swapUnits(precision),
-                        icon: Icon(Icons.swap_vert, size: 22, color: primary),
+                      child: AppIconButton(
+                        icon: Icons.swap_vert,
+                        variant: AppIconButtonVariant.tonal,
                         tooltip: 'Swap units',
-                        style: IconButton.styleFrom(
-                          backgroundColor: primary.withValues(alpha: 0.1),
-                        ),
-                        constraints: const BoxConstraints(
-                          minHeight: 36,
-                          minWidth: 36,
-                        ),
-                        padding: const EdgeInsets.all(6),
+                        minSize: 36,
+                        iconSize: 22,
+                        onPressed: () => converter.swapUnits(precision),
                       ),
                     ),
 
@@ -135,9 +108,10 @@ class UnitConverterScreen extends StatelessWidget {
                       converter,
                       precision,
                       constraints,
+                      tokens,
                     ),
 
-                    const SizedBox(height: 24),
+                    const SizedBox(height: AppSpacing.xxl),
                   ],
                 ),
               ),
@@ -162,18 +136,16 @@ class UnitConverterScreen extends StatelessWidget {
     final onSurface = colorScheme.onSurface;
     final onSurfaceVariant = colorScheme.onSurfaceVariant;
 
-    return Container(
-      width: double.infinity,
+    return AppSurface(
+      variant: AppSurfaceVariant.plain,
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerLowest.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: isInput
-              ? primary.withValues(alpha: 0.3)
-              : onSurfaceVariant.withValues(alpha: 0.1),
-        ),
+      borderRadius: BorderRadius.circular(18),
+      color: colorScheme.surfaceContainerLowest.withValues(alpha: 0.5),
+      border: Border.all(
+        color: isInput
+            ? primary.withValues(alpha: 0.3)
+            : onSurfaceVariant.withValues(alpha: 0.1),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -194,48 +166,31 @@ class UnitConverterScreen extends StatelessWidget {
                       : onSurfaceVariant.withValues(alpha: 0.7),
                 ),
               ),
-              // UNIT DROPDOWN
-              DropdownButtonHideUnderline(
-                child: DropdownButton<String>(
-                  value: currentUnit,
-                  isDense: true,
-                  icon: Icon(
-                    Icons.arrow_drop_down,
-                    color: isInput ? primary : onSurfaceVariant,
-                    size: 18,
-                  ),
-                  dropdownColor: colorScheme.surfaceContainer,
-                  borderRadius: BorderRadius.circular(16),
-                  style: CosmicTypography.inter.copyWith(
-                    fontSize: 13,
-                    color: onSurface,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  onChanged: (String? newValue) {
-                    if (newValue == null) return;
-                    if (isInput) {
-                      converter.updateUnits(
-                        newValue,
-                        converter.toUnit,
-                        precision,
-                      );
-                    } else {
-                      converter.updateUnits(
-                        converter.fromUnit,
-                        newValue,
-                        precision,
-                      );
-                    }
-                  },
-                  items: [
-                    for (final value
-                        in converter.categories[converter.currentCategory]!)
-                      DropdownMenuItem<String>(
-                        value: value,
-                        child: Text(value),
-                      ),
-                  ],
+              AppDropdown<String>(
+                value: currentUnit,
+                items: converter.categories[converter.currentCategory]!,
+                labelOf: (value) => value,
+                iconColor: isInput ? primary : onSurfaceVariant,
+                style: CosmicTypography.inter.copyWith(
+                  fontSize: 13,
+                  color: onSurface,
+                  fontWeight: FontWeight.w600,
                 ),
+                onChanged: (newValue) {
+                  if (isInput) {
+                    converter.updateUnits(
+                      newValue,
+                      converter.toUnit,
+                      precision,
+                    );
+                  } else {
+                    converter.updateUnits(
+                      converter.fromUnit,
+                      newValue,
+                      precision,
+                    );
+                  }
+                },
               ),
             ],
           ),
@@ -266,6 +221,7 @@ class UnitConverterScreen extends StatelessWidget {
     ConverterProvider converter,
     int precision,
     BoxConstraints constraints,
+    AppDesignTokens tokens,
   ) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: constraints.maxWidth * 0.04),
@@ -326,51 +282,36 @@ class UnitConverterScreen extends StatelessWidget {
     bool isAccent = false,
     bool isIcon = false,
   }) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final onSurface = Theme.of(context).colorScheme.onSurface;
+    final keypadTextStyle = CosmicTypography.spaceGrotesk.copyWith(
+      fontSize: 20,
+      fontWeight: FontWeight.bold,
+      color: isAccent ? Colors.redAccent : onSurface,
+    );
+
     return Expanded(
       child: Padding(
         padding: const EdgeInsets.all(4),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(14),
-            child: Container(
-              height: 52,
-              decoration: BoxDecoration(
-                color: isAccent
-                    ? Colors.red.withValues(alpha: 0.1)
-                    : (isDark
-                          ? Colors.white.withValues(alpha: 0.05)
-                          : Colors.black.withValues(alpha: 0.05)),
+        child: isIcon && label == 'DEL'
+            ? AppButton(
+                icon: Icons.backspace_outlined,
+                variant: AppButtonVariant.dangerTonal,
+                size: AppButtonSize.large,
+                padding: EdgeInsets.zero,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: isAccent
-                      ? Colors.red.withValues(alpha: 0.3)
-                      : (isDark
-                            ? Colors.white.withValues(alpha: 0.1)
-                            : Colors.black.withValues(alpha: 0.1)),
-                ),
+                semanticLabel: 'Delete',
+                onPressed: onTap,
+              )
+            : AppButton(
+                label: label,
+                variant: AppButtonVariant.neutral,
+                size: AppButtonSize.large,
+                padding: EdgeInsets.zero,
+                borderRadius: BorderRadius.circular(16),
+                foregroundColor: isAccent ? Colors.redAccent : onSurface,
+                textStyle: keypadTextStyle,
+                onPressed: onTap,
               ),
-              alignment: Alignment.center,
-              child: isIcon && label == 'DEL'
-                  ? const Icon(
-                      Icons.backspace_outlined,
-                      color: Colors.redAccent,
-                      size: 20,
-                    )
-                  : Text(
-                      label,
-                      style: CosmicTypography.spaceGrotesk.copyWith(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: isAccent ? Colors.redAccent : onSurface,
-                      ),
-                    ),
-            ),
-          ),
-        ),
       ),
     );
   }

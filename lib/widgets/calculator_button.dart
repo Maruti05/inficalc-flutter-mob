@@ -1,10 +1,12 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../core/design/app_design_tokens.dart';
 import '../core/theme.dart';
 import '../providers/calculator_provider.dart';
 import '../providers/theme_provider.dart';
+import '../services/app_haptics.dart';
+import 'common/app_surface.dart';
 
 enum _ButtonKind {
   action,
@@ -106,16 +108,7 @@ class _CalculatorButtonState extends State<CalculatorButton> {
 
   void _onTap() {
     final theme = context.read<ThemeProvider>();
-    if (theme.hapticFeedback) {
-      switch (theme.hapticIntensity) {
-        case HapticIntensity.low:
-          HapticFeedback.selectionClick();
-        case HapticIntensity.medium:
-          HapticFeedback.lightImpact();
-        case HapticIntensity.high:
-          HapticFeedback.mediumImpact();
-      }
-    }
+    AppHaptics.tap(context);
 
     final calc = context.read<CalculatorProvider>();
     final label = widget.label;
@@ -186,22 +179,7 @@ class _CalculatorButtonState extends State<CalculatorButton> {
       fontSize = 12;
     }
 
-    final reduceMotion = MediaQuery.reduceMotionOf(context);
-    final decoration = BoxDecoration(
-      color: backgroundColor,
-      borderRadius: BorderRadius.circular(16),
-      boxShadow: _kind == _ButtonKind.equals
-          ? [
-              BoxShadow(
-                color: equalsBlue.withValues(alpha: 0.35),
-                blurRadius: 15,
-                spreadRadius: 1,
-                offset: const Offset(0, 4),
-              ),
-            ]
-          : null,
-    );
-
+    final tokens = context.tokens;
     return RepaintBoundary(
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -215,20 +193,29 @@ class _CalculatorButtonState extends State<CalculatorButton> {
           excludeSemantics: true,
           child: AnimatedScale(
             scale: _pressed ? 0.94 : 1.0,
-            duration: reduceMotion
-                ? Duration.zero
-                : const Duration(milliseconds: 90),
+            duration: context.motionDuration(const Duration(milliseconds: 90)),
             curve: Curves.easeOut,
-            child: DecoratedBox(
-              decoration: decoration,
-              child: Center(
-                child: Text(
-                  widget.label,
-                  style: CosmicTypography.spaceGrotesk.copyWith(
-                    fontSize: fontSize,
-                    fontWeight: FontWeight.bold,
-                    color: textColor,
-                  ),
+            child: AppSurface(
+              variant: AppSurfaceVariant.control,
+              color: backgroundColor,
+              borderRadius: BorderRadius.circular(tokens.radiusLarge),
+              boxShadow: _kind == _ButtonKind.equals
+                  ? [
+                      BoxShadow(
+                        color: equalsBlue.withValues(alpha: 0.35),
+                        blurRadius: 15,
+                        spreadRadius: 1,
+                        offset: const Offset(0, 4),
+                      ),
+                    ]
+                  : null,
+              alignment: Alignment.center,
+              child: Text(
+                widget.label,
+                style: CosmicTypography.spaceGrotesk.copyWith(
+                  fontSize: fontSize,
+                  fontWeight: FontWeight.bold,
+                  color: textColor,
                 ),
               ),
             ),

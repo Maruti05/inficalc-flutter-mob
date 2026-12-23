@@ -2,8 +2,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 
+import '../core/design/app_design_tokens.dart';
 import '../core/theme.dart';
 import '../providers/theme_provider.dart';
+import '../widgets/common/app_button.dart';
+import '../widgets/common/app_choice.dart';
+import '../widgets/common/app_list_tile.dart';
+import '../widgets/common/app_section_header.dart';
+import '../widgets/common/app_segmented_control.dart';
 import 'privacy_policy_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -35,7 +41,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
 
     final palette = context.select((ThemeProvider p) => p.palette);
     final mode = context.select((ThemeProvider p) => p.interfaceMode);
@@ -48,14 +53,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('SETTINGS')),
       body: ListView(
-        padding: const EdgeInsets.all(24),
+        padding: context.tokens.screenPadding,
         children: [
-          _sectionHeader('Appearance', colors.primary),
+          AppSectionHeader('Appearance', color: colors.primary),
 
           /// Palette
-          _settingsTile(
-            context,
-            icon: Icons.palette_outlined,
+          AppListTile(
+            leadingIcon: Icons.palette_outlined,
             title: 'Color Palette',
             subtitle: palette.name.toUpperCase(),
             trailing: SizedBox(
@@ -65,20 +69,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 scrollDirection: Axis.horizontal,
                 children: [
                   for (final p in PalettePreset.values)
-                    GestureDetector(
-                      onTap: () => provider.setPalette(p),
-                      child: Container(
-                        width: 22,
-                        margin: const EdgeInsets.only(right: 8),
-                        decoration: BoxDecoration(
+                    Center(
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: AppSpacing.sm),
+                        child: AppColorSwatch(
                           color: _getPaletteColor(p),
-                          shape: BoxShape.circle,
-                          border: p == palette
-                              ? Border.all(
-                                  color: isDark ? Colors.white : Colors.black,
-                                  width: 2,
-                                )
-                              : null,
+                          selected: p == palette,
+                          tooltip: p.name.toUpperCase(),
+                          onTap: () => provider.setPalette(p),
                         ),
                       ),
                     ),
@@ -88,45 +86,46 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
 
           /// Adaptive mode
-          _settingsTile(
-            context,
-            icon: Icons.brightness_6_outlined,
+          AppListTile(
+            leadingIcon: Icons.brightness_6_outlined,
             title: 'Interface Mode',
             subtitle: mode.name.toUpperCase(),
             trailing: FittedBox(
               fit: BoxFit.scaleDown,
-              child: Row(
-                children: [
+              child: AppSegmentedControl<InterfaceMode>(
+                segments: [
                   for (final m in InterfaceMode.values)
-                    _modeTab(
-                      label: m.name.toUpperCase(),
-                      selected: m == mode,
-                      onTap: () => provider.setInterfaceMode(m),
-                      context: context,
-                    ),
+                    AppSegment(value: m, label: m.name.toUpperCase()),
                 ],
+                selected: mode,
+                onChanged: provider.setInterfaceMode,
               ),
             ),
           ),
 
-          const SizedBox(height: 32),
-          _sectionHeader('Calculator Engine', colors.primary),
+          const SizedBox(height: AppSpacing.xxxl),
+          AppSectionHeader('Calculator Engine', color: colors.primary),
 
-          _settingsTile(
-            context,
-            icon: Icons.numbers,
+          AppListTile(
+            leadingIcon: Icons.numbers,
             title: 'Decimal Precision',
             subtitle: 'Result decimal places',
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _actionButton(
-                  Icons.remove,
-                  () => provider.setDecimalPrecision(precision - 1),
-                  context,
+                AppIconButton(
+                  icon: Icons.remove,
+                  variant: AppIconButtonVariant.tonal,
+                  tooltip: 'Decrease precision',
+                  iconSize: 16,
+                  minSize: 30,
+                  padding: const EdgeInsets.all(2),
+                  onPressed: () => provider.setDecimalPrecision(precision - 1),
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                  ),
                   child: Text(
                     '$precision',
                     style: CosmicTypography.robotoMono.copyWith(
@@ -134,45 +133,46 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   ),
                 ),
-                _actionButton(
-                  Icons.add,
-                  () => provider.setDecimalPrecision(precision + 1),
-                  context,
+                AppIconButton(
+                  icon: Icons.add,
+                  variant: AppIconButtonVariant.tonal,
+                  tooltip: 'Increase precision',
+                  iconSize: 16,
+                  minSize: 30,
+                  padding: const EdgeInsets.all(2),
+                  onPressed: () => provider.setDecimalPrecision(precision + 1),
                 ),
               ],
             ),
           ),
 
-          _settingsTile(
-            context,
-            icon: Icons.architecture,
+          AppListTile(
+            leadingIcon: Icons.architecture,
             title: 'Trigonometric Base',
             subtitle: 'Default unit for angles',
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _toggleTab(
-                  'DEG',
-                  isDegree,
-                  () => provider.toggleTrigBase(),
-                  context,
-                ),
-                _toggleTab(
-                  'RAD',
-                  !isDegree,
-                  () => provider.toggleTrigBase(),
-                  context,
-                ),
+            trailing: AppSegmentedControl<bool>(
+              segments: const [
+                AppSegment(value: true, label: 'DEG'),
+                AppSegment(value: false, label: 'RAD'),
               ],
+              selected: isDegree,
+              spacing: 6,
+              dense: false,
+              selectedColor: colors.secondary,
+              selectedBackgroundColor: colors.secondary.withValues(alpha: 0.2),
+              onChanged: (value) {
+                if (value != isDegree) {
+                  provider.toggleTrigBase();
+                }
+              },
             ),
           ),
 
-          const SizedBox(height: 32),
-          _sectionHeader('Tactile Engine', colors.primary),
+          const SizedBox(height: AppSpacing.xxxl),
+          AppSectionHeader('Tactile Engine', color: colors.primary),
 
-          _settingsTile(
-            context,
-            icon: Icons.vibration,
+          AppListTile(
+            leadingIcon: Icons.vibration,
             title: 'Haptic Feedback',
             subtitle: 'Vibrate on button press',
             trailing: Switch(
@@ -181,190 +181,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
 
-          const SizedBox(height: 32),
-          _sectionHeader('Application', colors.primary),
+          const SizedBox(height: AppSpacing.xxxl),
+          AppSectionHeader('Application', color: colors.primary),
 
-          _settingsTile(
-            context,
-            icon: Icons.privacy_tip_outlined,
+          AppListTile(
+            leadingIcon: Icons.privacy_tip_outlined,
             title: 'Privacy Policy',
             subtitle: 'View app privacy terms',
-            trailing: IconButton(
-              icon: const Icon(Icons.chevron_right),
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute<void>(
-                  builder: (context) => const PrivacyPolicyScreen(),
-                ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (context) => const PrivacyPolicyScreen(),
               ),
             ),
           ),
 
-          _settingsTile(
-            context,
-            icon: Icons.info_outline,
+          AppListTile(
+            leadingIcon: Icons.info_outline,
             title: 'Version',
             subtitle: 'Current build info',
-            trailing: Container(
+            trailing: AppBadge(
+              label: _appVersion,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: colors.primary.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: Text(
-                _appVersion,
-                style: CosmicTypography.inter.copyWith(
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                  color: colors.primary,
-                ),
-              ),
             ),
           ),
 
           const SizedBox(height: 64),
           _appFooter(context, _appVersion),
         ],
-      ),
-    );
-  }
-
-  // ================= HELPERS =================
-
-  Widget _sectionHeader(String title, Color color) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16, left: 4),
-      child: Text(
-        title.toUpperCase(),
-        style: CosmicTypography.inter.copyWith(
-          fontSize: 11,
-          fontWeight: FontWeight.bold,
-          letterSpacing: 2,
-          color: color,
-        ),
-      ),
-    );
-  }
-
-  Widget _settingsTile(
-    BuildContext context, {
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required Widget trailing,
-  }) {
-    final colors = Theme.of(context).colorScheme;
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerHigh.withValues(alpha: 0.8),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, color: colors.primary),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: CosmicTypography.inter.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                Text(
-                  subtitle,
-                  style: CosmicTypography.inter.copyWith(fontSize: 12),
-                ),
-              ],
-            ),
-          ),
-          trailing,
-        ],
-      ),
-    );
-  }
-
-  Widget _modeTab({
-    required String label,
-    required bool selected,
-    required VoidCallback onTap,
-    required BuildContext context,
-  }) {
-    final colors = Theme.of(context).colorScheme;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.only(left: 4),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-        decoration: BoxDecoration(
-          color: selected
-              ? colors.primary.withValues(alpha: 0.2)
-              : colors.surfaceContainerHigh,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Text(
-          label,
-          style: CosmicTypography.inter.copyWith(
-            fontSize: 10,
-            fontWeight: selected ? FontWeight.bold : FontWeight.normal,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _toggleTab(
-    String label,
-    bool selected,
-    VoidCallback onTap,
-    BuildContext context,
-  ) {
-    final colors = Theme.of(context).colorScheme;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.only(left: 6),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(
-          color: selected
-              ? colors.secondary.withValues(alpha: 0.2)
-              : colors.surfaceContainerHigh,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Text(
-          label,
-          style: CosmicTypography.inter.copyWith(
-            fontSize: 11,
-            fontWeight: selected ? FontWeight.bold : FontWeight.normal,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _actionButton(
-    IconData icon,
-    VoidCallback onTap,
-    BuildContext context,
-  ) {
-    final colors = Theme.of(context).colorScheme;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(4),
-        decoration: BoxDecoration(
-          color: colors.primary.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(4),
-        ),
-        child: Icon(icon, size: 16, color: colors.primary),
       ),
     );
   }
@@ -376,7 +221,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       child: Column(
         children: [
           const Icon(Icons.calculate, size: 60),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
           Text(
             'InfiCalc',
             style: CosmicTypography.spaceGrotesk.copyWith(
@@ -388,7 +233,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             'v$version',
             style: CosmicTypography.inter.copyWith(fontSize: 10),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           Text(
             '© ${DateTime.now().year} VEDICA LABS',
             style: CosmicTypography.inter.copyWith(

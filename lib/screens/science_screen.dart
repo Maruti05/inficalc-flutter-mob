@@ -1,10 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../core/design/app_design_tokens.dart';
 import '../core/theme.dart';
 import '../data/formulas.dart';
 import '../providers/science_provider.dart';
 import '../providers/theme_provider.dart';
+import '../widgets/common/app_choice.dart';
+import '../widgets/common/app_section_header.dart';
+import '../widgets/common/app_surface.dart';
+import '../widgets/common/app_text_field.dart';
 import '../widgets/formula_info_card.dart';
 
 /// Shared implementation for the Mathematics, Physics and Chemistry tabs.
@@ -26,30 +31,25 @@ class ScienceScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary = Theme.of(context).colorScheme.primary;
     final precision = context.select((ThemeProvider p) => p.decimalPrecision);
 
     return Scaffold(
       appBar: AppBar(title: Text(title)),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: context.tokens.screenPadding,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            AppSectionHeader(
               headerLabel,
-              style: CosmicTypography.inter.copyWith(
-                fontSize: 11,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 2,
-                color: primary,
-              ),
+              padding: EdgeInsets.zero,
+              uppercase: false,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.md),
             _FormulaSelector(category: category),
-            const SizedBox(height: 32),
+            const SizedBox(height: AppSpacing.xxxl),
             _FormulaInputs(precision: precision),
-            const SizedBox(height: 32),
+            const SizedBox(height: AppSpacing.xxxl),
             const _ResultCard(),
             const _FormulaInfoSection(),
           ],
@@ -68,38 +68,27 @@ class _FormulaSelector extends StatelessWidget {
     final formulas = context.read<ScienceProvider>().getFormulasByCategory(
       category,
     );
-    final colorScheme = Theme.of(context).colorScheme;
-    final primary = colorScheme.primary;
-    final onSurfaceVariant = colorScheme.onSurfaceVariant;
 
     return SizedBox(
       height: 50,
       child: Selector<ScienceProvider, Formula>(
         selector: (_, science) => science.currentFormula,
         builder: (context, currentFormula, _) {
-          return ListView.builder(
+          return ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: formulas.length,
+            separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
             itemBuilder: (context, index) {
               final formula = formulas[index];
               final isSelected = identical(formula, currentFormula);
-              return Padding(
-                padding: const EdgeInsets.only(right: 12),
-                child: ChoiceChip(
-                  label: Text(formula.title),
-                  selected: isSelected,
-                  onSelected: (_) {
-                    if (!isSelected) {
-                      context.read<ScienceProvider>().updateFormula(formula);
-                    }
-                  },
-                  selectedColor: primary.withValues(alpha: 0.2),
-                  labelStyle: CosmicTypography.robotoMono.copyWith(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: isSelected ? primary : onSurfaceVariant,
-                  ),
-                ),
+              return AppChip(
+                label: formula.title,
+                selected: isSelected,
+                onSelected: (_) {
+                  if (!isSelected) {
+                    context.read<ScienceProvider>().updateFormula(formula);
+                  }
+                },
               );
             },
           );
@@ -118,13 +107,9 @@ class _FormulaInputs extends StatelessWidget {
     return Selector<ScienceProvider, Formula>(
       selector: (_, science) => science.currentFormula,
       builder: (context, formula, _) {
-        final colorScheme = Theme.of(context).colorScheme;
-        return Container(
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: colorScheme.surfaceContainerLowest,
-            borderRadius: BorderRadius.circular(24),
-          ),
+        return AppCard(
+          padding: const EdgeInsets.all(AppSpacing.xxl),
+          borderRadius: BorderRadius.circular(context.tokens.radiusXLarge),
           child: _InputFields(
             key: ValueKey(formula),
             formula: formula,
@@ -171,47 +156,27 @@ class _InputFieldsState extends State<_InputFields> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final primary = colorScheme.primary;
-    final onSurface = colorScheme.onSurface;
-    final onSurfaceVariant = colorScheme.onSurfaceVariant;
-
+    final count = widget.formula.inputs.length;
     return Column(
       children: [
-        for (var index = 0; index < widget.formula.inputs.length; index++)
+        for (var index = 0; index < count; index++)
           Padding(
             padding: EdgeInsets.only(
-              bottom: index == widget.formula.inputs.length - 1 ? 0 : 20,
+              bottom: index == count - 1 ? 0 : AppSpacing.xl,
             ),
-            child: TextField(
+            child: AppTextField(
               key: ValueKey('${widget.formula.title}_$index'),
               controller: _controllers[index],
+              label: widget.formula.inputs[index],
+              monospace: true,
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
                 signed: true,
               ),
-              style: CosmicTypography.robotoMono.copyWith(color: onSurface),
               onChanged: (val) => context.read<ScienceProvider>().updateInput(
                 index + 1,
                 val,
                 widget.precision,
-              ),
-              decoration: InputDecoration(
-                labelText: widget.formula.inputs[index],
-                labelStyle: CosmicTypography.inter.copyWith(
-                  fontSize: 12,
-                  color: onSurfaceVariant,
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: colorScheme.outlineVariant),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: primary, width: 2),
-                ),
-                filled: true,
-                fillColor: colorScheme.surfaceContainerLow,
               ),
             ),
           ),
@@ -226,29 +191,29 @@ class _ResultCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final tokens = context.tokens;
     final primary = colorScheme.primary;
 
     return Selector<ScienceProvider, String>(
       selector: (_, science) => science.result,
       builder: (context, result, _) {
-        return Container(
+        return AppSurface(
+          variant: AppSurfaceVariant.card,
           width: double.infinity,
-          padding: const EdgeInsets.all(32),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [primary, primary.withValues(alpha: 0.7)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(24),
-            boxShadow: [
-              BoxShadow(
-                color: primary.withValues(alpha: 0.3),
-                blurRadius: 20,
-                offset: const Offset(0, 10),
-              ),
-            ],
+          padding: const EdgeInsets.all(AppSpacing.xxxl),
+          borderRadius: BorderRadius.circular(tokens.radiusXLarge),
+          gradient: LinearGradient(
+            colors: [primary, primary.withValues(alpha: 0.7)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
+          boxShadow: [
+            BoxShadow(
+              color: primary.withValues(alpha: 0.3),
+              blurRadius: 20,
+              offset: const Offset(0, 10),
+            ),
+          ],
           child: Column(
             children: [
               Text(
@@ -260,7 +225,7 @@ class _ResultCard extends StatelessWidget {
                   color: Colors.white.withValues(alpha: 0.9),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.md),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(

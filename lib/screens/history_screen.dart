@@ -1,10 +1,11 @@
-import 'dart:ui';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../core/design/app_design_tokens.dart';
 import '../core/theme.dart';
 import '../providers/calculator_provider.dart';
+import '../widgets/common/app_button.dart';
+import '../widgets/common/app_surface.dart';
 
 class HistoryScreen extends StatelessWidget {
   const HistoryScreen({super.key});
@@ -30,8 +31,9 @@ class HistoryScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('HISTORY LOG'),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.delete_outline, color: Colors.red),
+          AppIconButton(
+            icon: Icons.delete_outline,
+            color: Colors.red,
             tooltip: 'Clear history',
             onPressed: calc.history.isEmpty
                 ? null
@@ -46,29 +48,12 @@ class HistoryScreen extends StatelessWidget {
         ],
       ),
       body: calc.history.isEmpty
-          ? Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.history,
-                    size: 80,
-                    color: onSurfaceVariant.withValues(alpha: 0.2),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'No history yet',
-                    style: CosmicTypography.inter.copyWith(
-                      color: onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            )
+          ? const AppEmptyState(icon: Icons.history, title: 'No history yet')
           : ListView.separated(
-              padding: const EdgeInsets.all(24),
+              padding: context.tokens.screenPadding,
               itemCount: calc.history.length,
-              separatorBuilder: (context, index) => const SizedBox(height: 12),
+              separatorBuilder: (context, index) =>
+                  const SizedBox(height: AppSpacing.md),
               itemBuilder: (context, index) {
                 final entry = calc.history[index];
                 final separatorIndex = entry.lastIndexOf(' = ');
@@ -78,18 +63,17 @@ class HistoryScreen extends StatelessWidget {
                 final result = separatorIndex >= 0
                     ? entry.substring(separatorIndex + 3)
                     : '';
-                return Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: colorScheme.surfaceContainerLowest,
-                    borderRadius: BorderRadius.circular(12),
+                return AppCard(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  borderRadius: BorderRadius.circular(
+                    context.tokens.radiusMedium,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(expression, style: historyExpressionStyle),
                       if (result.isNotEmpty) ...[
-                        const SizedBox(height: 8),
+                        const SizedBox(height: AppSpacing.sm),
                         Text(result, style: historyResultStyle),
                       ],
                     ],
@@ -106,9 +90,6 @@ class HistoryScreen extends StatelessWidget {
     ThemeData theme,
   ) {
     final isDark = theme.brightness == Brightness.dark;
-    final colorScheme = theme.colorScheme;
-    final primary = colorScheme.primary;
-    final onSurfaceVariant = colorScheme.onSurfaceVariant;
     final titleStyle = CosmicTypography.spaceGrotesk.copyWith(
       fontSize: 24,
       fontWeight: FontWeight.bold,
@@ -118,105 +99,63 @@ class HistoryScreen extends StatelessWidget {
       fontSize: 14,
       color: isDark ? Colors.white70 : Colors.black87,
     );
-    final buttonTextStyle = CosmicTypography.inter.copyWith(
-      fontWeight: FontWeight.bold,
-      color: Colors.white,
-    );
 
-    return Center(
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 24),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-            child: Container(
-              padding: const EdgeInsets.all(32),
-              decoration: BoxDecoration(
-                color: onSurfaceVariant.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(
-                  color: onSurfaceVariant.withValues(alpha: 0.05),
-                ),
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Colors.red.withValues(alpha: 0.1),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.delete_sweep,
-                        color: Colors.red,
-                        size: 32,
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    Text('Clear History?', style: titleStyle),
-                    const SizedBox(height: 8),
-                    Text(
-                      'This action cannot be undone and all calculation logs will be lost.',
-                      textAlign: TextAlign.center,
-                      style: bodyStyle,
-                    ),
-                    const SizedBox(height: 32),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextButton(
-                            onPressed: () => Navigator.pop(context),
-                            child: Text(
-                              'CANCEL',
-                              style: CosmicTypography.inter.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: isDark ? Colors.white54 : Colors.black54,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Container(
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(12),
-                              gradient: LinearGradient(
-                                colors: [
-                                  primary,
-                                  primary.withValues(alpha: 0.8),
-                                ],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
-                            ),
-                            child: ElevatedButton(
-                              onPressed: () {
-                                calc.clearHistory();
-                                Navigator.pop(context);
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.transparent,
-                                shadowColor: Colors.transparent,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                              child: Text('CLEAR ALL', style: buttonTextStyle),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
+    return AppDialogSurface(
+      blurSigma: 20,
+      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
+      padding: const EdgeInsets.all(AppSpacing.xxxl),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            decoration: BoxDecoration(
+              color: Colors.red.withValues(alpha: 0.1),
+              shape: BoxShape.circle,
             ),
+            child: const Icon(Icons.delete_sweep, color: Colors.red, size: 32),
           ),
-        ),
+          const SizedBox(height: AppSpacing.xxl),
+          Text('Clear History?', style: titleStyle),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            'This action cannot be undone and all calculation logs will be lost.',
+            textAlign: TextAlign.center,
+            style: bodyStyle,
+          ),
+          const SizedBox(height: AppSpacing.xxxl),
+          Row(
+            children: [
+              Expanded(
+                child: AppButton(
+                  label: 'CANCEL',
+                  variant: AppButtonVariant.ghost,
+                  foregroundColor: isDark ? Colors.white54 : Colors.black54,
+                  textStyle: CosmicTypography.inter.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: isDark ? Colors.white54 : Colors.black54,
+                  ),
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.lg),
+              Expanded(
+                child: AppButton(
+                  label: 'CLEAR ALL',
+                  variant: AppButtonVariant.prominent,
+                  textStyle: CosmicTypography.inter.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                  onPressed: () {
+                    calc.clearHistory();
+                    Navigator.pop(context);
+                  },
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

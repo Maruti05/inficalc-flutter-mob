@@ -1,9 +1,12 @@
-import 'dart:ui';
-
 import 'package:material_ui/material_ui.dart';
 
+import '../core/design/app_design_tokens.dart';
 import '../core/theme.dart';
 import '../services/update_service.dart';
+import 'common/app_button.dart';
+import 'common/app_choice.dart';
+import 'common/app_snack_bar.dart';
+import 'common/app_surface.dart';
 
 /// A premium glassmorphism update dialog that matches the Cosmic Precision
 /// design language. Shows when a new version is available on Google Play.
@@ -14,24 +17,28 @@ class UpdateDialog extends StatefulWidget {
 
   /// Shows the update dialog as a modal.
   static Future<void> show(BuildContext context, UpdateService service) {
+    final reduceMotion =
+        MediaQuery.reduceMotionOf(context) ||
+        MediaQuery.disableAnimationsOf(context);
     return showGeneralDialog(
       context: context,
       barrierDismissible: true,
       barrierLabel: 'Update Dialog',
       barrierColor: Colors.black.withValues(alpha: 0.6),
-      transitionDuration: const Duration(milliseconds: 400),
-      pageBuilder: (context, anim1, anim2) => const SizedBox.shrink(),
+      transitionDuration: reduceMotion
+          ? Duration.zero
+          : const Duration(milliseconds: 400),
+      pageBuilder: (context, anim1, anim2) =>
+          UpdateDialog(updateService: service),
       transitionBuilder: (context, anim1, anim2, child) {
+        if (reduceMotion) return child;
         final curvedAnim = CurvedAnimation(
           parent: anim1,
           curve: Curves.easeOutBack,
         );
         return ScaleTransition(
           scale: curvedAnim,
-          child: FadeTransition(
-            opacity: anim1,
-            child: UpdateDialog(updateService: service),
-          ),
+          child: FadeTransition(opacity: anim1, child: child),
         );
       },
     );
@@ -85,21 +92,15 @@ class _UpdateDialogState extends State<UpdateDialog>
       await widget.updateService.startFlexibleUpdate();
       // After flexible download, prompt to install
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'Update downloaded! Restarting...',
-              style: CosmicTypography.inter.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            backgroundColor: Theme.of(context).colorScheme.primary,
-            action: SnackBarAction(
-              label: 'INSTALL',
-              textColor: Colors.white,
-              onPressed: () => widget.updateService.completeFlexibleUpdate(),
-            ),
-          ),
+        AppSnackBar.show(
+          context,
+          'Update downloaded! Restarting...',
+          tone: AppSnackBarTone.primary,
+          duration: const Duration(seconds: 4),
+          actionLabel: 'INSTALL',
+          onAction: () {
+            widget.updateService.completeFlexibleUpdate();
+          },
         );
         Navigator.of(context).pop();
       }
@@ -110,211 +111,146 @@ class _UpdateDialogState extends State<UpdateDialog>
 
   @override
   Widget build(BuildContext context) {
-    final primary = Theme.of(context).colorScheme.primary;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final primary = colorScheme.primary;
+    final isDark = theme.brightness == Brightness.dark;
+    final staleness = widget.updateService.updateStaleness;
 
-    return Center(
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 28),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(28),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-            child: Container(
-              padding: const EdgeInsets.all(32),
-              decoration: BoxDecoration(
-                color: isDark
-                    ? Colors.white.withValues(alpha: 0.08)
-                    : Colors.white.withValues(alpha: 0.85),
-                borderRadius: BorderRadius.circular(28),
-                border: Border.all(
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.12)
-                      : Colors.black.withValues(alpha: 0.06),
+    return AppDialogSurface(
+      margin: const EdgeInsets.symmetric(horizontal: 28),
+      padding: const EdgeInsets.all(AppSpacing.xxxl),
+      radius: 28,
+      blurSigma: 24,
+      boxShadow: [
+        BoxShadow(
+          color: primary.withValues(alpha: 0.15),
+          blurRadius: 40,
+          spreadRadius: 4,
+          offset: const Offset(0, 12),
+        ),
+      ],
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // --- Animated Icon ---
+          RepaintBoundary(
+            child: AnimatedBuilder(
+              animation: _shimmerController,
+              child: Container(
+                margin: const EdgeInsets.all(3),
+                decoration: BoxDecoration(
+                  color: isDark ? const Color(0xFF111319) : Colors.white,
+                  shape: BoxShape.circle,
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: primary.withValues(alpha: 0.15),
-                    blurRadius: 40,
-                    spreadRadius: 4,
-                    offset: const Offset(0, 12),
-                  ),
-                ],
+                child: Icon(
+                  Icons.system_update_rounded,
+                  size: 32,
+                  color: primary,
+                ),
               ),
-              child: Material(
-                color: Colors.transparent,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // --- Animated Icon ---
-                    RepaintBoundary(
-                      child: AnimatedBuilder(
-                        animation: _shimmerController,
-                        child: Container(
-                          margin: const EdgeInsets.all(3),
-                          decoration: BoxDecoration(
-                            color: isDark
-                                ? const Color(0xFF111319)
-                                : Colors.white,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            Icons.system_update_rounded,
-                            size: 32,
-                            color: primary,
-                          ),
-                        ),
-                        builder: (context, child) {
-                          return Container(
-                            width: 72,
-                            height: 72,
-                            decoration: BoxDecoration(
-                              gradient: SweepGradient(
-                                startAngle: 0,
-                                endAngle: 6.28,
-                                transform: GradientRotation(
-                                  _shimmerController.value * 6.28,
-                                ),
-                                colors: [
-                                  primary,
-                                  primary.withValues(alpha: 0.3),
-                                  Theme.of(context).colorScheme.secondary,
-                                  primary.withValues(alpha: 0.3),
-                                  primary,
-                                ],
-                              ),
-                              shape: BoxShape.circle,
-                            ),
-                            child: child,
-                          );
-                        },
+              builder: (context, child) {
+                return Container(
+                  width: 72,
+                  height: 72,
+                  decoration: BoxDecoration(
+                    gradient: SweepGradient(
+                      startAngle: 0,
+                      endAngle: 6.28,
+                      transform: GradientRotation(
+                        _shimmerController.value * 6.28,
                       ),
+                      colors: [
+                        primary,
+                        primary.withValues(alpha: 0.3),
+                        colorScheme.secondary,
+                        primary.withValues(alpha: 0.3),
+                        primary,
+                      ],
                     ),
+                    shape: BoxShape.circle,
+                  ),
+                  child: child,
+                );
+              },
+            ),
+          ),
 
-                    const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.xxl),
 
-                    // --- Title ---
-                    Text(
-                      'New Update Available',
-                      style: CosmicTypography.spaceGrotesk.copyWith(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                        color: isDark ? Colors.white : Colors.black,
-                      ),
-                    ),
+          // --- Title ---
+          Text(
+            'New Update Available',
+            style: CosmicTypography.spaceGrotesk.copyWith(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              color: isDark ? Colors.white : Colors.black,
+            ),
+          ),
 
-                    const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
 
-                    // --- Subtitle ---
-                    Text(
-                      'A newer version of InfiCalc is available on Google Play with improvements and new features.',
-                      textAlign: TextAlign.center,
-                      style: CosmicTypography.inter.copyWith(
-                        fontSize: 14,
-                        height: 1.5,
-                        color: isDark ? Colors.white70 : Colors.black54,
-                      ),
-                    ),
+          // --- Subtitle ---
+          Text(
+            'A newer version of InfiCalc is available on Google Play with improvements and new features.',
+            textAlign: TextAlign.center,
+            style: CosmicTypography.inter.copyWith(
+              fontSize: 14,
+              height: 1.5,
+              color: isDark ? Colors.white70 : Colors.black54,
+            ),
+          ),
 
-                    const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
 
-                    // --- Staleness badge ---
-                    if (widget.updateService.updateStaleness != null &&
-                        widget.updateService.updateStaleness! > 0)
-                      Container(
-                        margin: const EdgeInsets.only(top: 4),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: primary.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          'Released ${widget.updateService.updateStaleness} day(s) ago',
-                          style: CosmicTypography.inter.copyWith(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: primary,
-                          ),
-                        ),
-                      ),
-
-                    const SizedBox(height: 28),
-
-                    // --- Update Button ---
-                    SizedBox(
-                      width: double.infinity,
-                      height: 52,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
-                          gradient: LinearGradient(
-                            colors: [primary, primary.withValues(alpha: 0.8)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: primary.withValues(alpha: 0.35),
-                              blurRadius: 16,
-                              offset: const Offset(0, 6),
-                            ),
-                          ],
-                        ),
-                        child: ElevatedButton(
-                          onPressed: _isUpdating ? null : _onUpdateNow,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.transparent,
-                            shadowColor: Colors.transparent,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                          ),
-                          child: _isUpdating
-                              ? const SizedBox(
-                                  width: 22,
-                                  height: 22,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2.5,
-                                    color: Colors.white,
-                                  ),
-                                )
-                              : Text(
-                                  'UPDATE NOW',
-                                  style: CosmicTypography.spaceGrotesk.copyWith(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.bold,
-                                    letterSpacing: 1.5,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 12),
-
-                    // --- Later Button ---
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: Text(
-                        'LATER',
-                        style: CosmicTypography.inter.copyWith(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 1,
-                          color: isDark ? Colors.white38 : Colors.black38,
-                        ),
-                      ),
-                    ),
-                  ],
+          // --- Staleness badge ---
+          if (staleness != null && staleness > 0)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: AppBadge(
+                label: 'Released $staleness day(s) ago',
+                color: primary,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
                 ),
               ),
             ),
+
+          const SizedBox(height: 28),
+
+          // --- Update Button ---
+          AppButton(
+            label: 'UPDATE NOW',
+            variant: AppButtonVariant.prominent,
+            size: AppButtonSize.large,
+            expanded: true,
+            isLoading: _isUpdating,
+            textStyle: CosmicTypography.spaceGrotesk.copyWith(
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1.5,
+              color: Colors.white,
+            ),
+            onPressed: _isUpdating ? null : _onUpdateNow,
           ),
-        ),
+
+          const SizedBox(height: AppSpacing.md),
+
+          // --- Later Button ---
+          AppButton(
+            label: 'LATER',
+            variant: AppButtonVariant.ghost,
+            foregroundColor: isDark ? Colors.white38 : Colors.black38,
+            textStyle: CosmicTypography.inter.copyWith(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1,
+              color: isDark ? Colors.white38 : Colors.black38,
+            ),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
       ),
     );
   }

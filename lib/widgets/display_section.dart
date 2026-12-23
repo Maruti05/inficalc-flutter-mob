@@ -6,7 +6,8 @@ import 'package:provider/provider.dart';
 
 import '../core/theme.dart';
 import '../providers/calculator_provider.dart';
-import '../providers/theme_provider.dart';
+import '../services/app_haptics.dart';
+import '../widgets/common/app_snack_bar.dart';
 
 class DisplaySection extends StatelessWidget {
   const DisplaySection({super.key});
@@ -15,27 +16,16 @@ class DisplaySection extends StatelessWidget {
     if (text.isEmpty || text == ' ') return;
 
     unawaited(Clipboard.setData(ClipboardData(text: text)));
-    final theme = context.read<ThemeProvider>();
-    if (theme.hapticFeedback) {
-      HapticFeedback.lightImpact();
-    }
+    AppHaptics.tap(context, strength: AppHapticStrength.light);
 
-    final colorScheme = Theme.of(context).colorScheme;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'COPIED: $text',
-          style: CosmicTypography.inter.copyWith(
-            fontWeight: FontWeight.bold,
-            fontSize: 11,
-          ),
-        ),
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 1),
-        margin: const EdgeInsets.all(20),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        backgroundColor: colorScheme.primary,
-      ),
+    AppSnackBar.show(
+      context,
+      'COPIED: $text',
+      tone: AppSnackBarTone.primary,
+      duration: const Duration(seconds: 1),
+      margin: const EdgeInsets.all(20),
+      radius: 12,
+      fontSize: 11,
     );
   }
 

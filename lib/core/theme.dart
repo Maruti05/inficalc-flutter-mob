@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts_lite.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'design/app_design_tokens.dart';
 import '../providers/theme_provider.dart';
 
 /// Centralised typography for the app.
@@ -133,6 +134,7 @@ class CosmicTheme {
       useMaterial3: true,
       brightness: brightness,
       scaffoldBackgroundColor: background,
+      extensions: const [AppDesignTokens()],
       colorScheme: ColorScheme(
         brightness: brightness,
         primary: primary,

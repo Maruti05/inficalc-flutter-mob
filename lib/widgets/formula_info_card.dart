@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/design/app_design_tokens.dart';
 import '../core/theme.dart';
 import '../data/formulas.dart';
+import 'common/app_surface.dart';
+import 'common/app_tab_bar.dart';
 
 class FormulaInfoCard extends StatefulWidget {
   final FormulaInfo info;
@@ -35,52 +38,34 @@ class _FormulaInfoCardState extends State<FormulaInfoCard>
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final surfaceColor = Theme.of(context).colorScheme.surfaceContainerLow;
-    final onSurfaceVariant = Theme.of(context).colorScheme.onSurfaceVariant;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final colorScheme = theme.colorScheme;
+    final surfaceColor = colorScheme.surfaceContainerLow;
+    final onSurfaceVariant = colorScheme.onSurfaceVariant;
 
-    return Container(
-      margin: const EdgeInsets.only(top: 24),
-      decoration: BoxDecoration(
-        color: surfaceColor,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: widget.primaryColor.withValues(alpha: 0.2),
-          width: 1,
-        ),
+    return AppCard(
+      margin: const EdgeInsets.only(top: AppSpacing.xxl),
+      padding: EdgeInsets.zero,
+      borderRadius: BorderRadius.circular(20),
+      color: surfaceColor,
+      border: Border.all(
+        color: widget.primaryColor.withValues(alpha: 0.2),
+        width: 1,
       ),
       child: Column(
         children: [
           // Tab bar
-          Container(
-            decoration: BoxDecoration(
-              color: widget.primaryColor.withValues(alpha: 0.05),
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(20),
-              ),
-            ),
-            child: TabBar(
+          AppSurface(
+            variant: AppSurfaceVariant.plain,
+            color: widget.primaryColor.withValues(alpha: 0.05),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+            clipBehavior: Clip.antiAlias,
+            child: AppTabBar(
               controller: _tabController,
+              indicatorColor: widget.primaryColor,
               labelColor: widget.primaryColor,
-              unselectedLabelColor: onSurfaceVariant,
-              labelStyle: CosmicTypography.inter.copyWith(
-                fontSize: 11,
-                fontWeight: FontWeight.bold,
-              ),
-              unselectedLabelStyle: CosmicTypography.inter.copyWith(
-                fontSize: 11,
-              ),
-              indicatorSize: TabBarIndicatorSize.tab,
-              indicator: BoxDecoration(
-                color: widget.primaryColor.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              dividerColor: Colors.transparent,
-              tabs: const [
-                Tab(text: 'ABOUT'),
-                Tab(text: 'VARIABLES'),
-                Tab(text: 'HISTORY'),
-              ],
+              tabs: const ['ABOUT', 'VARIABLES', 'HISTORY'],
             ),
           ),
 
@@ -155,12 +140,11 @@ class _FormulaInfoCardState extends State<FormulaInfoCard>
             ],
           ),
           const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: widget.primaryColor.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(12),
-            ),
+          AppSurface(
+            variant: AppSurfaceVariant.plain,
+            padding: const EdgeInsets.all(AppSpacing.md),
+            borderRadius: BorderRadius.circular(12),
+            color: widget.primaryColor.withValues(alpha: 0.08),
             child: Text(
               widget.info.realWorldUses,
               style: CosmicTypography.inter.copyWith(
@@ -182,34 +166,31 @@ class _FormulaInfoCardState extends State<FormulaInfoCard>
       separatorBuilder: (_, _) => const SizedBox(height: 8),
       itemBuilder: (context, index) {
         final variable = widget.info.variables[index];
-        return Container(
+        return AppSurface(
+          variant: AppSurfaceVariant.plain,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          decoration: BoxDecoration(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.05)
-                : Colors.black.withValues(alpha: 0.03),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: widget.primaryColor.withValues(alpha: 0.15),
-            ),
+          borderRadius: BorderRadius.circular(12),
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.05)
+              : Colors.black.withValues(alpha: 0.03),
+          border: Border.all(
+            color: widget.primaryColor.withValues(alpha: 0.15),
           ),
           child: Row(
             children: [
-              Container(
+              AppSurface(
+                variant: AppSurfaceVariant.plain,
                 width: 48,
                 height: 48,
-                decoration: BoxDecoration(
-                  color: widget.primaryColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Center(
-                  child: Text(
-                    variable.symbol,
-                    style: CosmicTypography.spaceGrotesk.copyWith(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: widget.primaryColor,
-                    ),
+                alignment: Alignment.center,
+                borderRadius: BorderRadius.circular(12),
+                color: widget.primaryColor.withValues(alpha: 0.15),
+                child: Text(
+                  variable.symbol,
+                  style: CosmicTypography.spaceGrotesk.copyWith(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: widget.primaryColor,
                   ),
                 ),
               ),
@@ -267,21 +248,20 @@ class _FormulaInfoCardState extends State<FormulaInfoCard>
             ],
           ),
           const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  widget.primaryColor.withValues(alpha: 0.1),
-                  widget.primaryColor.withValues(alpha: 0.05),
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: widget.primaryColor.withValues(alpha: 0.2),
-              ),
+          AppSurface(
+            variant: AppSurfaceVariant.plain,
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            borderRadius: BorderRadius.circular(16),
+            gradient: LinearGradient(
+              colors: [
+                widget.primaryColor.withValues(alpha: 0.1),
+                widget.primaryColor.withValues(alpha: 0.05),
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            border: Border.all(
+              color: widget.primaryColor.withValues(alpha: 0.2),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
