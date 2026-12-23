@@ -19,14 +19,18 @@ import 'history_screen.dart';
 import 'settings_screen.dart';
 
 class CalculatorHome extends StatefulWidget {
-  const CalculatorHome({super.key});
+  const CalculatorHome({super.key, this.scientific = false});
+
+  /// Starts directly in scientific keypad mode when opened from the Science
+  /// popover destination. The regular Calc tab keeps the standard keypad.
+  final bool scientific;
 
   @override
   State<CalculatorHome> createState() => _CalculatorHomeState();
 }
 
 class _CalculatorHomeState extends State<CalculatorHome> {
-  bool _isScientific = false;
+  late bool _isScientific;
   final stt.SpeechToText _speech = stt.SpeechToText();
   bool _isListening = false;
   bool _speechAvailable = false;
@@ -34,6 +38,7 @@ class _CalculatorHomeState extends State<CalculatorHome> {
   @override
   void initState() {
     super.initState();
+    _isScientific = widget.scientific;
     unawaited(_initSpeech());
   }
 
@@ -188,14 +193,6 @@ class _CalculatorHomeState extends State<CalculatorHome> {
     return AppScaffold(
       title: _isScientific ? 'Scientific' : 'InfiCalc',
       actions: [
-        AppIconButton(
-          icon: _isScientific ? Icons.calculate : Icons.science,
-          onPressed: () {
-            context.read<CalculatorProvider>().clear();
-            setState(() => _isScientific = !_isScientific);
-          },
-          tooltip: 'Toggle Scientific Mode',
-        ),
         AppIconButton(
           icon: _isListening ? Icons.mic : Icons.mic_none,
           color: _isListening ? Colors.redAccent : null,

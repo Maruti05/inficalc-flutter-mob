@@ -14,6 +14,7 @@ import 'package:inficalc/screens/privacy_policy_screen.dart';
 import 'package:inficalc/screens/settings_screen.dart';
 import 'package:inficalc/screens/unit_converter_screen.dart';
 import 'package:inficalc/services/update_service.dart';
+import 'package:inficalc/widgets/common/app_bottom_navigation_bar.dart';
 import 'package:inficalc/widgets/formula_info_card.dart';
 import 'package:inficalc/widgets/update_dialog.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
@@ -222,23 +223,62 @@ void main() {
     await tester.pump();
 
     expect(find.text('Calc'), findsWidgets);
-    expect(find.text('Math'), findsWidgets);
+    expect(find.text('Units'), findsWidgets);
+    expect(find.text('Mathematics'), findsNothing);
+    expect(find.byType(AppBottomNavigationBar), findsOneWidget);
     expect(find.byType(GlassTabBar), findsOneWidget);
 
-    Future<void> tapTab(int index) async {
+    Future<void> tapDirectTab(int index) async {
       final bar = tester.getRect(find.byType(GlassTabBar));
-      final tabWidth = (bar.width - 32) / 5;
+      const horizontalPadding = 16.0;
+      const extraButtonSize = 62.0;
+      const spacing = 8.0;
+      final tabWidth =
+          (bar.width - horizontalPadding * 2 - extraButtonSize - spacing) / 2;
       await tester.tapAt(
-        Offset(bar.left + 16 + tabWidth * (index + 0.5), bar.center.dy),
+        Offset(
+          bar.left + horizontalPadding + tabWidth * (index + 0.5),
+          bar.center.dy,
+        ),
       );
       await tester.pumpAndSettle();
     }
 
-    await tapTab(1);
+    Future<void> openSciencePopover() async {
+      final outlined = find.byIcon(Icons.science_outlined);
+      final selected = find.byIcon(Icons.science);
+      await tester.tap(
+        outlined.evaluate().isNotEmpty ? outlined.first : selected.first,
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await tapDirectTab(1);
+    expect(find.text('UNIT CONVERTER'), findsOneWidget);
+
+    await openSciencePopover();
+    expect(find.text('Scientific Calc'), findsOneWidget);
+    expect(find.text('Mathematics'), findsOneWidget);
+    expect(find.text('Physics'), findsOneWidget);
+    expect(find.text('Chemistry'), findsOneWidget);
+    await tester.tap(find.text('Scientific Calc').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Scientific'), findsOneWidget);
+    expect(find.text('TRIG'), findsOneWidget);
+    expect(find.byTooltip('Toggle Scientific Mode'), findsNothing);
+
+    await openSciencePopover();
+    await tester.tap(find.text('Mathematics').last);
+    await tester.pumpAndSettle();
     expect(find.text('MATHEMATICS'), findsOneWidget);
 
-    await tapTab(4);
-    expect(find.text('UNIT CONVERTER'), findsOneWidget);
+    await openSciencePopover();
+    await tester.tap(find.text('Chemistry').last);
+    await tester.pumpAndSettle();
+    expect(find.text('CHEMISTRY'), findsOneWidget);
+
+    await tapDirectTab(0);
+    expect(find.text('InfiCalc'), findsOneWidget);
   });
 
   testWidgets('Formula info card switches tabs through AppTabBar', (

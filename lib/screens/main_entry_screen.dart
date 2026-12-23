@@ -30,9 +30,23 @@ class _MainEntryScreenState extends State<MainEntryScreen> {
       label: 'Calc',
     ),
     AppNavItem(
+      icon: Icons.swap_horiz_outlined,
+      selectedIcon: Icons.swap_horiz,
+      label: 'Units',
+    ),
+  ];
+
+  /// Secondary destinations grouped in the tab bar popover.
+  static const List<AppNavItem> _scienceItems = [
+    AppNavItem(
+      icon: Icons.calculate_outlined,
+      selectedIcon: Icons.calculate,
+      label: 'Scientific Calc',
+    ),
+    AppNavItem(
       icon: Icons.functions,
       selectedIcon: Icons.functions,
-      label: 'Math',
+      label: 'Mathematics',
     ),
     AppNavItem(
       icon: Icons.electric_bolt_outlined,
@@ -42,15 +56,12 @@ class _MainEntryScreenState extends State<MainEntryScreen> {
     AppNavItem(
       icon: Icons.biotech_outlined,
       selectedIcon: Icons.biotech,
-      label: 'Chem',
-    ),
-    AppNavItem(
-      icon: Icons.swap_horiz_outlined,
-      selectedIcon: Icons.swap_horiz,
-      label: 'Units',
+      label: 'Chemistry',
     ),
   ];
 
+  /// PageView order: Calc(0), Scientific(1), Math(2), Physics(3),
+  /// Chemistry(4), Units(5).
   int _selectedIndex = 0;
   late final PageController _pageController;
   final UpdateService _updateService = UpdateService();
@@ -84,25 +95,33 @@ class _MainEntryScreenState extends State<MainEntryScreen> {
     setState(() => _selectedIndex = index);
   }
 
-  void _onItemTapped(int index) {
-    if (index == _selectedIndex) return;
+  void _onPrimaryTabSelected(int tabIndex) {
+    _selectPage(tabIndex == 0 ? 0 : 5);
+  }
 
-    // Reset science provider when switching to Math, Physics, or Chemistry tabs
+  void _onPopoverSelected(int popoverIndex) {
+    _selectPage(popoverIndex + 1);
+  }
+
+  void _selectPage(int pageIndex) {
+    if (pageIndex == _selectedIndex) return;
+
+    // Reset science provider when switching to Math, Physics, or Chemistry.
     final science = context.read<ScienceProvider>();
-    switch (index) {
-      case 1:
-        science.resetForCategory('MATH');
+    switch (pageIndex) {
       case 2:
-        science.resetForCategory('PHYSICS');
+        science.resetForCategory('MATH');
       case 3:
+        science.resetForCategory('PHYSICS');
+      case 4:
         science.resetForCategory('CHEMISTRY');
     }
 
     if (context.isReduceMotionEnabled) {
-      _pageController.jumpToPage(index);
+      _pageController.jumpToPage(pageIndex);
     } else {
       _pageController.animateToPage(
-        index,
+        pageIndex,
         duration: context.glassRuntime.design.motion.tabSwitch,
         curve: Curves.easeOutCubic,
       );
@@ -113,6 +132,7 @@ class _MainEntryScreenState extends State<MainEntryScreen> {
   Widget build(BuildContext context) {
     final pages = const [
       CalculatorHome(),
+      CalculatorHome(scientific: true),
       MathematicsScreen(),
       PhysicsScreen(),
       ChemistryScreen(),
@@ -124,6 +144,10 @@ class _MainEntryScreenState extends State<MainEntryScreen> {
     // One ambient background, one GlassScaffold hoisted backdrop group and one
     // lightweight floating GlassTabBar. Pages opt out of their own backdrop
     // via the scope, avoiding nested backgrounds on every tab.
+    final scienceSelected = _selectedIndex >= 1 && _selectedIndex <= 4
+        ? _selectedIndex - 1
+        : null;
+
     return GlassScaffold(
       background: const AppBackground(),
       backgroundColor: theme.colorScheme.surface,
@@ -141,10 +165,14 @@ class _MainEntryScreenState extends State<MainEntryScreen> {
       ),
       bottomBar: AppBottomNavigationBar(
         items: _navItems,
-        selectedIndex: _selectedIndex,
+        selectedIndex: _selectedIndex == 5 ? 1 : 0,
+        onSelected: _onPrimaryTabSelected,
+        popoverItems: _scienceItems,
+        popoverSelectedIndex: scienceSelected,
+        onPopoverSelected: _onPopoverSelected,
+        popoverLabel: 'Science',
         height: design.tabBarHeight,
         verticalPadding: design.tabBarVerticalPadding,
-        onSelected: _onItemTapped,
       ),
     );
   }

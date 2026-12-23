@@ -110,10 +110,11 @@ class AppBottomNavigationBar extends StatelessWidget
         ],
         selectedIndex: selectedIndex,
         onTabSelected: (index) {
-          if (index != selectedIndex) {
-            AppHaptics.tap(context, strength: AppHapticStrength.selection);
-            onSelected(index);
-          }
+          // When the popover destination is active no direct tab is selected,
+          // so tapping either direct tab (including Calc index 0) must navigate.
+          if (popoverSelectedIndex == null && index == selectedIndex) return;
+          AppHaptics.tap(context, strength: AppHapticStrength.selection);
+          onSelected(index);
         },
         extraButton: popoverItems.isEmpty
             ? null
@@ -186,9 +187,11 @@ class AppBottomNavigationBar extends StatelessWidget
         // keeps the user's tier. On minimal both resolve to minimal.
         backgroundQuality: backgroundQuality,
         // The lifted lens magnification warps labels differently on Android
-        // GLES. Use the clean single-layer indicator so every tab keeps the same
-        // icon/label scale and only tint/weight/indicator show selection.
-        maskingQuality: MaskingQuality.off,
+        // GLES; disabled. High-quality masking cleanly clips the unselected
+        // and selected tab copies so nothing renders twice (duplicate tabs).
+        maskingQuality: performance.enableHighQualityMasking && !reduceMotion
+            ? MaskingQuality.high
+            : MaskingQuality.off,
         indicatorJelly: reduceMotion
             ? IndicatorJellyPhysics.disabled
             : IndicatorJellyPhysics.native,
@@ -348,7 +351,9 @@ class _SolidPopoverButton extends StatelessWidget {
       ),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
-        side: BorderSide(color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
+        side: BorderSide(
+          color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+        ),
       ),
       color: colorScheme.surfaceContainerHigh,
       items: [
@@ -383,7 +388,7 @@ class _SolidPopoverButton extends StatelessWidget {
           ),
       ],
     );
-    if (picked != null) {
+    if (picked != null && context.mounted) {
       AppHaptics.tap(context, strength: AppHapticStrength.selection);
       onSelected?.call(picked);
     }

@@ -1,335 +1,931 @@
 <div align="center">
 
-# ⚡ INFICALC
+# InfiCalc
 
-### *The Infinity Scientific Calculator*
+### The Infinity Scientific Calculator
 
-
-[![Flutter](https://img.shields.io/badge/Flutter-3.11+-02569B?style=for-the-badge&logo=flutter&logoColor=white)](https://flutter.dev)
-[![Dart](https://img.shields.io/badge/Dart-3.11+-0175C2?style=for-the-badge&logo=dart&logoColor=white)](https://dart.dev)
-[![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20%7C%20Web%20%7C%20Windows%20%7C%20macOS%20%7C%20Linux-6C5CE7?style=for-the-badge)](#)
-[![License](https://img.shields.io/badge/License-Proprietary-FF6B6B?style=for-the-badge)](#)
-[![Version](https://img.shields.io/badge/Version-1.1.3+-00D2D3?style=for-the-badge)](pubspec.yaml)
-
-<br>
-
-```
-   ╔══════════════════════════════════════╗
-   ║   ██╗███╗   ██╗███████╗██╗ ██████╗ ║
-   ║   ██║████╗  ██║██╔════╝██║██╔════╝ ║
-   ║   ██║██╔██╗ ██║█████╗  ██║██║      ║
-   ║   ██║██║╚██╗██║██╔══╝  ██║██║      ║
-   ║   ██║██║ ╚████║██║     ██║╚██████╗ ║
-   ║   ╚═╝╚═╝  ╚═══╝╚═╝     ╚═╝ ╚═════╝ ║
-   ║        ██████╗ █████╗ ██╗            ║
-   ║        ██╔══██╗██╔══██╗██║            ║
-   ║        ██████╔╝███████║██║            ║
-   ║        ██╔══██╗██╔══██║██║            ║
-   ║        ██║  ██║██║  ██║███████╗       ║
-   ║        ╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝       ║
-   ╚══════════════════════════════════════╝
-```
+[![Flutter](https://img.shields.io/badge/Flutter-3.50%2B-02569B?style=for-the-badge&logo=flutter&logoColor=white)](https://flutter.dev)
+[![Dart](https://img.shields.io/badge/Dart-3.14%2B-0175C2?style=for-the-badge&logo=dart&logoColor=white)](https://dart.dev)
+[![Liquid Glass](https://img.shields.io/badge/Liquid%20Glass-1.32.1-6C5CE7?style=for-the-badge)](https://pub.dev/packages/liquid_glass_widgets)
+[![Platforms](https://img.shields.io/badge/Platforms-Android%20%7C%20iOS%20%7C%20Web%20%7C%20Desktop-00B894?style=for-the-badge)](#platform-support)
+[![Version](https://img.shields.io/badge/Version-1.1.3%2B6-0984E3?style=for-the-badge)](pubspec.yaml)
+[![License](https://img.shields.io/badge/License-Proprietary-FF6B6B?style=for-the-badge)](#license)
 
 </div>
 
 ---
 
-## 🌌 OVERVIEW
+## Overview
 
-**InfiCalc** is a next-generation, cross-platform scientific calculator engineered for the modern era. It fuses advanced mathematical computation, real-time voice synthesis, multi-category unit conversion, and a deep library of physics, chemistry, and mathematics formulas — all wrapped in a cybernetic UI with adaptive theming.
+**InfiCalc** is a cross-platform scientific calculator built with Flutter. It combines:
 
-> _"Not just a calculator — a computational companion."_
+- standard and scientific calculation
+- natural-language voice input
+- a multi-category unit converter
+- Mathematics, Physics and Chemistry formula references
+- adaptive, accessible Liquid Glass UI inspired by iOS 26 / iOS 27
+- a centralized design and performance configuration layer for phones,
+  tablets, desktop and web
 
----
-
-## ✨ QUANTUM FEATURES
-
-### 🔢 Computation Engine
-- **Dual-Mode Calculator** — Standard & Scientific with full expression parsing
-- **Math Expression Parser** — Powered by `math_expressions` with safe evaluation
-- **Smart Result Formatting** — Auto-truncation of trailing zeros, infinity/NaN handling
-- **Trigonometric Flexibility** — Degrees / Radians angle base switching
-- **Precision Control** — Configurable decimal precision
-
-### 🎙️ Voice Synthesis
-- **Speech-to-Expression** — Converts natural language ("plus", "times", "divided by") into math symbols
-- **Real-time Recognition** — Powered by `speech_to_text` with permission handling
-- **Instant Calculation** — Voice input evaluated immediately
-
-### 🔄 Unit Conversion Matrix
-| Category     | Categories Covered                          |
-|-------------|---------------------------------------------|
-| 📏 Length   | mm, cm, m, km, in, ft, yd, mi               |
-| ⚖️ Mass      | mg, g, kg, oz, lb, ton                      |
-| 💨 Speed     | m/s, km/h, mph, knot                        |
-| ⏱️ Time      | ms, s, min, hr, day, week, month, year      |
-| 📐 Volume    | mL, L, gal, qt, pt, cup, fl oz              |
-| 🌡️ Temperature | Celsius, Fahrenheit, Kelvin               |
-| 🟦 Area      | mm², cm², m², ha, km², in², ft², ac, mi²   |
-| 💾 Data      | B, KB, MB, GB, TB, PB                       |
-| 🔄 Pressure  | Pa, kPa, MPa, bar, psi, atm, torr           |
-| ⚡ Energy     | J, kJ, cal, kcal, Wh, kWh, eV               |
-
-### 🧬 Science Formula Vault
-- **Physics** — Kinematics, dynamics, energy, waves, electromagnetism
-- **Chemistry** — Stoichiometry, gas laws, thermodynamics, atomic structure
-- **Mathematics** — Algebra, geometry, trigonometry, calculus, statistics
-- **Metadata-Rich** — Each formula includes descriptions, variables, and validation
-- **Error-Safe** — Sandboxed evaluation with graceful failure
-
-### 🎨 Cybernetic UI
-- **3 Palette Presets** — Iconic (Blue/Teal), Slate (Steel/Purple), Nebula (Violet/Pink)
-- **Adaptive Interface** — Light / Dark / Auto mode
-- **Space Grotesk & Inter Typography** — Futuristic type hierarchy
-- **Haptic Feedback** — Tactile response toggle
-- **System-Wide Edge-to-Edge** — Immersive display on supported devices
-
-### 🛠️ System Integration
-- **In-App Updates** — Android Play Store update checks via `in_app_update`
-- **Persistent Settings** — All preferences stored via `SharedPreferences`
-- **History Log** — Auto-saved calculation history
-- **Version Tracking** — Build info via `package_info_plus`
+The application is architected around a small provider layer, reusable common
+widgets and a single Liquid Glass design-system configuration. Calculator
+state, math accuracy and existing features are preserved across visual and
+rendering changes.
 
 ---
 
-## 🏗️ ARCHITECTURE
+## Table of Contents
+
+1. [Latest Implementation](#latest-implementation)
+2. [Features](#features)
+3. [Bottom Navigation & Scientific Calculator](#bottom-navigation--scientific-calculator)
+4. [Liquid Glass Design System](#liquid-glass-design-system)
+5. [Adaptive Rendering & Performance](#adaptive-rendering--performance)
+6. [Unit Converter](#unit-converter)
+7. [Settings & Persistence](#settings--persistence)
+8. [Architecture](#architecture)
+9. [Project Structure](#project-structure)
+10. [Technology Stack](#technology-stack)
+11. [Getting Started](#getting-started)
+12. [Testing & Verification](#testing--verification)
+13. [Platform Support & Fallbacks](#platform-support--fallbacks)
+14. [Dependencies](#dependencies)
+15. [Known Limitations & Notes](#known-limitations--notes)
+16. [Roadmap](#roadmap)
+17. [License](#license)
+
+---
+
+## Latest Implementation
+
+### Liquid Glass migration completed
+
+- Integrated **`liquid_glass_widgets: 1.32.1`** (pinned) using only the public
+  library entry point.
+- Added **`cupertino_ui: ^1.1.8`** to bridge `CupertinoTheme`/Cupertino
+  brightness and primary colors for glass widgets on Flutter 3.50+.
+- Replaced legacy Material/Android-style visuals with centralized Liquid Glass
+  components:
+  - `GlassScaffold` / `GlassAppBar`
+  - `GlassTabBar.bottom` + `GlassTabBarExtraButton.menu`
+  - `GlassButton.custom` / `GlassIconButton`
+  - `GlassTextField`
+  - `GlassSegmentedControl` / `GlassSegmentedControl.scrollable`
+  - `GlassToggle.button`
+  - `GlassSwitch`
+  - `GlassPullDownButton` + `GlassMenu`
+  - `GlassPalettePicker`
+  - `GlassDialog`
+  - `GlassModalSheet` + `GlassMorphTrigger`
+  - `GlassToast`
+  - `GlassContainer.card`
+- Kept the existing shared component API (`lib/widgets/common/`) so screens
+  could be migrated without duplicating widget implementations.
+- Preserved calculator history, math behavior, converter logic, science
+  formulas, provider state, themes and accessibility support.
+
+### New navigation structure
+
+- Direct bottom tabs: **Calc** and **Units**
+- Floating **Science** popover button on the right side of the tab bar
+- Science popover destinations:
+  - **Scientific Calc**
+  - **Mathematics**
+  - **Physics**
+  - **Chemistry**
+- Scientific calculator is a dedicated page opened from the Science popover;
+  the regular Calc tab stays on the standard keypad.
+- Removed the old app-bar scientific toggle button.
+- Fixed duplicate selected/unselected tab rendering by restoring high-quality
+  masking on capable devices while keeping lens magnification disabled for
+  stable Android GLES rendering.
+- Fixed the debug yellow underline issue by wrapping the glass tab bar in a
+  transparent `Material` ancestor for a proper `DefaultTextStyle`.
+
+---
+
+## Features
+
+### Calculator
+
+- Standard calculator keypad
+- Scientific calculator keypad with:
+  - trigonometric and inverse trigonometric functions
+  - logarithms, roots, powers, factorial, absolute value
+  - constants
+  - category selector: **TRIG**, **ALGEBRA**, **CONST**, **STATS**
+- Full expression entry and evaluation via `math_expressions`
+- Configurable decimal precision
+- Degree / Radian angle mode
+- Calculation history
+- Smart delete for function names
+- Copy expression/result by long press
+- Tactile glass press feedback and haptics
+- Result transition driven by centralized spring physics
+- Voice input with natural-language operator mapping (`plus`, `times`,
+  `divided by`, etc.)
+
+### Science formulas
+
+- **Mathematics:** formulas with descriptions, real-world uses, history and
+  variable metadata
+- **Physics:** formulas, descriptions, variables and formula info cards
+- **Chemistry:** formulas, descriptions, variables and formula info cards
+- Shared inputs and chips backed by native glass components
+- Formula information card with reusable segmented tabs
+
+### Unit Converter
+
+- 10 conversion categories:
+  - Length
+  - Mass
+  - Speed
+  - Time
+  - Volume
+  - Temperature
+  - Area
+  - Data
+  - Pressure
+  - Energy
+- Native full-width category pull-down menu
+- Native FROM / TO unit pull-down menus with icons and selected checkmarks
+- Scroll-safe display section on compact screens
+- Medium-height glass keypad anchored at the bottom
+- Swap units action
+- Decimal precision shared with the calculator
+
+### Appearance & UX
+
+- Three palettes:
+  - **Iconic** — blue / teal
+  - **Slate** — steel / purple
+  - **Nebula** — violet / pink
+- Light, Dark and Auto interface modes
+- Shared `CosmicTypography` styles using Google Fonts Lite
+- Ambient static background with light/dark calibrated gradient and glows
+- Glass surfaces reserved for chrome, controls and overlays; scrolling cards
+  use shader-free solid surfaces
+- Reduction of motion-aware animation handling
+- Battery-saver solid fallback mode
+
+### System integration
+
+- Persistent settings via `SharedPreferencesWithCache`
+- Android in-app update checks via `in_app_update`
+- Version metadata via `package_info_plus`
+- Markdown privacy policy via `markdown`
+- System edge-to-edge configuration and portrait orientation lock
+
+---
+
+## Bottom Navigation & Scientific Calculator
+
+The bottom shell uses a single `GlassScaffold` with a hoisted backdrop group
+and one lightweight `GlassTabBar.bottom`:
+
+```
+┌──────────────────────────────────────────────────────────┐
+│                                                          │
+│   Calc             Units             [Science orb]       │
+│   ────             ─────             opens popover       │
+│                                                          │
+└──────────────────────────────────────────────────────────┘
+```
+
+The **Science** orb is a `GlassTabBarExtraButton.menu` that opens a native
+glass menu containing:
+
+| Destination | Page index | Description |
+|---|---:|---|
+| Calc | 0 | Standard calculator keypad |
+| Scientific Calc | 1 | Dedicated scientific keypad |
+| Mathematics | 2 | Mathematics formulas |
+| Physics | 3 | Physics formulas |
+| Chemistry | 4 | Chemistry formulas |
+| Units | 5 | Unit converter |
+
+Behavior:
+
+- Selecting a science item highlights the Science orb, shows its filled icon
+  and displays a checkmark in the popover menu.
+- Direct tabs show selection through the glass indicator pill.
+- Science provider category state is reset only when entering Mathematics,
+  Physics or Chemistry.
+- Page transitions use the shared `GlassDesignConfig.motion.tabSwitch`
+  duration and are skipped under reduce motion.
+- Navigation uses haptic selection feedback when enabled.
+- Battery saver / reduce-transparency mode uses a zero-shader transparent
+  fallback bar with an anchored Material menu.
+
+---
+
+## Liquid Glass Design System
+
+All glass behavior is centralized under `lib/core/glass/` and
+`lib/core/performance/`. No screen contains one-off glass theme definitions.
+
+### Design configuration — `GlassDesignConfig`
+
+`lib/core/glass/glass_design_config.dart` controls:
+
+- visual style: `GlassStyle.ios27`, `ios26` or `classic`
+- light and dark material properties
+  - thickness
+  - blur
+  - frost / frost opacity
+  - refractive index
+  - chromatic aberration
+  - saturation
+  - light intensity
+  - ambient / Fresnel strength
+  - rim shade / rim light / body shade
+- interaction physics
+  - stretch
+  - press scale
+  - resistance
+  - anchor stretch
+- motion timings
+  - fast / normal / slow
+  - tab switching
+- ambient background glow opacity
+- floating tab bar geometry and typography
+
+The default design is `GlassDesignConfig.ios27`, calibrated to the package's
+iOS 27 light/dark material values with single-pass dark frost behavior from
+`1.32.1`.
+
+### Runtime scope — `GlassRuntimeScope`
+
+`GlassRuntimeScope` sits above the app navigator inside `MaterialApp.builder`
+and publishes:
+
+- quality preference
+- resolved quality
+- solid-fallback state
+- reduced-motion state
+- active design configuration
+- active performance configuration
+
+Access from any widget:
+
+```dart
+final runtime = context.glassRuntime;
+final design = runtime.design;
+final performance = runtime.performance;
+```
+
+### Quality preference — `GlassQualityPreference`
+
+Stored under the `glassQualityPreference` preference key and edited from
+Settings → Liquid Glass Rendering → Rendering Quality.
+
+| Preference | Behavior |
+|---|---|
+| `automatic` | Default; package benchmarks device and adapts quality at runtime |
+| `premium` | Level 1: full refraction, frost and highlights where supported |
+| `standard` | Level 2: single-pass lightweight shader |
+| `minimal` | Level 3: shader-free frosted `BackdropFilter` |
+| `batterySaver` | Level 4: opaque solid surfaces, zero glass shaders |
+
+### Shared component mapping
+
+| App component | Liquid Glass implementation |
+|---|---|
+| `AppScaffold` | `GlassScaffold` + `GlassAppBar` |
+| `AppBackground` | Static cached ambient gradient/glow backdrop |
+| `AppSurface` | `GlassContainer.card` solid; `GlassContainer` for focal glass |
+| `AppCard` | Solid inset-grouped glass card |
+| `AppButton` | `GlassButton.custom` |
+| `AppIconButton` | `GlassIconButton` |
+| `AppTextField` | `GlassTextField` |
+| `AppChip` | `GlassToggle.button` |
+| `AppBadge` | Solid token-tinted pill |
+| `AppSwitch` | `GlassSwitch` + solid fallback |
+| `AppSegmentedControl` | `GlassSegmentedControl` / scrollable variant |
+| `AppTabBar` | `GlassSegmentedControl` synced to `TabController` |
+| `AppBottomNavigationBar` | `GlassTabBar.bottom` + popover extra button |
+| `AppDropdown` | `GlassPullDownButton` + `GlassMenu` |
+| `AppDialog` / `UpdateDialog` | `GlassDialog` + solid fallback |
+| `HistorySheet` / Settings sheet | `GlassModalSheet` + `GlassMorphTrigger` |
+| `AppSnackBar` | `GlassToast` + Material `SnackBar` fallback |
+| Settings palette | `GlassPalettePicker` |
+
+### Motion & physics
+
+- Screens use one glass layer hierarchy rather than refractive glass inside
+  refractive glass.
+- `GlassSprings` centralizes custom spring constants:
+  - `press`
+  - `release`
+  - `display`
+  - `settle`
+- Calculator result text uses `SpringSimulation` with `GlassSprings.display`.
+- Tab switches and segmented indicators use native package spring/jelly
+  physics where enabled.
+- `GlassLightingScope` feeds pointer-angle light motion into
+  `GlassMotionScope` only while the user is interacting; there are no sensors
+  or idle timers.
+- Reduced motion disables stretch, scale, jelly, lighting and nonessential
+  transitions.
+- `AppBackground` is intentionally static to avoid full-screen repaint loops
+  behind glass surfaces.
+
+---
+
+## Adaptive Rendering & Performance
+
+### Performance configuration — `GlassPerformanceConfig`
+
+`lib/core/glass/glass_performance_config.dart` derives the rendering policy
+from the device profile and the user's quality preference. It controls:
+
+- quality ceiling (`premium`, `standard` or `minimal`)
+- minimum/maximum quality and initial tier
+- adaptive warm-up thresholds
+- refresh-rate-aware frame budget
+- runtime step-up / step-down permission
+- frost-step behavior
+- minimum legibility opacity for minimal tier
+- premium lens warp gate
+- high-quality masking gate
+- dynamic lighting gate
+- shader availability gate
+- tab bar tile/background quality separation
+
+### Device capability detection
+
+`lib/core/performance/device_capability.dart` combines:
+
+- runtime shader support via `ImageFilter.isShaderFilterSupported`
+- web / desktop platform limits
+- CPU core count
+- display refresh rate
+- Android native signals via the `inficalc/device_profile` method channel:
+  - `isLowRamDevice`
+  - `memoryClassMb`
+  - `totalMemMb`
+  - `availableProcessors`
+  - `isPowerSaveMode`
+  - `glEsVersion`
+
+No device-name or GPU-model allowlists are used. Native probing is optional
+and falls back cleanly to the Flutter-only probe if unavailable.
+
+### Adaptive tiers
+
+| Tier | Selection signals | Typical policy |
+|---|---|---|
+| `high` | 8+ cores, sufficient memory, shader support | Automatic warm-up can reach premium |
+| `balanced` | 4 cores or moderate memory | Capped to standard by default |
+| `constrained` | Web, Skia/no shader filter, low RAM, low memory class, power saver | Standard/minimal ceiling |
+
+Additional rules:
+
+- System **power saver** caps rendering to minimal with no premium lens
+  effects or dynamic lighting.
+- **Battery saver** preference forces Level 4 solid surfaces and zero glass
+  shaders.
+- **Reduce transparency** forces solid surfaces and dialogs.
+- **Reduce motion** disables jelly, press scale, dynamic lighting and
+  background animation.
+- Constrained devices never fail: fixed premium/standard requests are safely
+  capped to the hardware ceiling.
+
+### Runtime adaptive quality
+
+`LiquidGlassWidgets.wrap(adaptiveQuality: true, ...)` installs the package's
+`GlassAdaptiveScope` with `GlassPerformanceConfig.toPackageConfig()`:
+
+- Phase 1 static renderer/shader probe
+- Phase 2 warm-up benchmark on capable devices
+- Phase 3 runtime hysteresis with thermal/performance recovery
+- optional refresh-rate-aware budgets
+- diagnostics recorded by `GlassDiagnostics`
+
+Settings displays the active tier and detected performance profile.
+
+### Other performance choices
+
+- Single `AppBackground` and `GlassScaffold` shell for the tab pages via
+  `AppScaffoldBackgroundScope`.
+- `GlassTabBar.bottom` uses `groupBackdrop: true` to share the scaffold's
+  hoisted backdrop read.
+- Static tab track uses `standard` shader quality while the moving indicator
+  uses the active tier where available.
+- Lifted lens magnification is disabled on the tab bar for stable Android GLES
+  label rendering; high-quality clipping is used only on capable devices.
+- Solid cards, solid lists and solid fallback paths avoid all glass shaders.
+- No continuous background animation ticker.
+- Calculator buttons use glass interaction only where visually appropriate;
+  shared widgets resolve solid surfaces inside solid cards.
+- Debug-only `RenderingMonitor` and package `GlassPerformanceMonitor` support
+  are disabled in release builds.
+
+---
+
+## Unit Converter
+
+The converter was redesigned from Android-style dropdowns and horizontal
+chips to native iOS-style controls.
+
+### Controls
+
+- **Category selector:** full-width `AppDropdown` → `GlassPullDownButton` +
+  `GlassMenu`
+  - displays current category with icon
+  - lists all 10 categories with icons and checkmarks
+  - avoids horizontal chip scrolling and overflow issues
+- **FROM / TO unit selectors:** same native pull-down control with per-unit
+  icons and checkmarks
+- **Display cards:** solid inset cards using `AppSurface(variant: card)`
+- **Swap action:** `AppIconButton` tonal glass button
+- **Keypad:** medium-height glass buttons
+- **Compact-screen safety:** display section is `SingleChildScrollView` inside
+  an `Expanded` area; keypad stays anchored at the bottom, preventing vertical
+  overflow errors
+
+### Categories and units
+
+| Category | Units |
+|---|---|
+| Length | Meters, Kilometers, Miles, Feet, Inches |
+| Mass | Kilograms, Grams, Pounds, Ounces |
+| Speed | M/s, KM/h, MPH, Knots |
+| Time | Seconds, Minutes, Hours, Days, Weeks |
+| Volume | Liters, Milliliters, Gallons, Quarts, Cups |
+| Temperature | Celsius, Fahrenheit, Kelvin |
+| Area | Square Meters, Square Feet, Acres, Hectares |
+| Data | Bits, Bytes, KB, MB, GB, TB |
+| Pressure | Pascal, Bar, PSI, ATM |
+| Energy | Joules, Calories, kWh |
+
+---
+
+## Settings & Persistence
+
+Settings are stored with `SharedPreferencesWithCache` allow-listed keys.
+
+| Setting | Type | Key |
+|---|---|---|
+| Palette | `PalettePreset` | `palette` |
+| Interface Mode | `InterfaceMode` | `interfaceMode` |
+| Display Scale | `double` | `displayScale` |
+| Decimal Precision | `int` (2–10) | `decimalPrecision` |
+| Angle Mode | `bool` | `isDegreeMode` |
+| Number Notation | `NumberNotation` | `numberNotation` |
+| Haptic Feedback | `bool` | `hapticFeedback` |
+| Haptic Intensity | `HapticIntensity` | `hapticIntensity` |
+| Click Sounds | `bool` | `clickSounds` |
+| Auto-Save History | `bool` | `autoSaveHistory` |
+| Glass Quality | `GlassQualityPreference` | `glassQualityPreference` |
+
+Settings screen sections include:
+
+- **Appearance:** Color Palette, Interface Mode
+- **Calculator Engine:** Decimal Precision, Trigonometric Base
+- **Tactile Engine:** Haptic Feedback
+- **Liquid Glass Rendering:** Rendering Quality, Active Tier, Performance Profile
+- **Application:** Privacy Policy, Version
+
+Preferences load before the first frame in `main()` to avoid startup theme
+flashes.
+
+---
+
+## Architecture
 
 ```mermaid
 graph TB
-    subgraph PRESENTATION["PRESENTATION LAYER"]
-        SP[SplashScreen]
-        ME[MainEntryScreen]
-        CH[CalculatorHome]
-        SC[SettingsScreen]
-        UC[UnitConverterScreen]
-        PH[PhysicsScreen]
-        CHM[ChemistryScreen]
-        MH[MathematicsScreen]
-        HS[HistoryScreen]
-        AB[AboutScreen]
-        PP[PrivacyPolicyScreen]
+    subgraph App["App Shell"]
+        MAIN[main.dart]
+        APP[InfiCalcApp]
+        SCOPE[GlassRuntimeScope]
+        LIGHT[GlassLightingScope]
     end
 
-    subgraph STATE["STATE MANAGEMENT"]
-        CP[CalculatorProvider]
-        TP[ThemeProvider]
-        CNP[ConverterProvider]
-        SPV[ScienceProvider]
+    subgraph Screens["Screens"]
+        ENTRY[MainEntryScreen]
+        CALC[CalculatorHome]
+        SCICALC[CalculatorHome scientific]
+        MATH[MathematicsScreen]
+        PHYS[PhysicsScreen]
+        CHEM[ChemistryScreen]
+        UNITS[UnitConverterScreen]
+        HIST[HistoryScreen]
+        SETTINGS[SettingsScreen]
+        SPLASH[SplashScreen]
+        PRIVACY[PrivacyPolicyScreen]
+        ABOUT[AboutScreen]
     end
 
-    subgraph CORE["CORE LAYER"]
-        TH[CosmicTheme]
-        MA[main.dart]
+    subgraph Providers["State"]
+        CALCP[CalculatorProvider]
+        CONVP[ConverterProvider]
+        SCIP[ScienceProvider]
+        THEMEP[ThemeProvider]
+        GQM[GlassQualityManager]
+        DIAG[GlassDiagnostics]
     end
 
-    subgraph DATA["DATA LAYER"]
-        FM[formulas.dart]
-        SH[SharedPreferences]
+    subgraph Core["Core"]
+        GLASS[core/glass]
+        PERF[core/performance]
+        ANIM[core/animations]
+        THEME[core/theme.dart]
+        TOKENS[core/design]
+        DATA[data/formulas.dart]
     end
 
-    subgraph SERVICES["SERVICES"]
-        US[UpdateService]
-        STT[Speech To Text]
-        PKG[Package Info]
+    subgraph Widgets["Shared Widgets"]
+        COMMON[widgets/common]
+        DISPLAY[DisplaySection]
+        KEYPAD[KeypadSection]
+        BUTTON[CalculatorButton]
+        FORMULA[FormulaInfoCard]
     end
 
-    subgraph WIDGETS["REUSABLE WIDGETS"]
-        DS[DisplaySection]
-        KS[KeypadSection]
-        MSW[ModeScreenWrapper]
-        UD[UpdateDialog]
+    subgraph Services["Services"]
+        HAPTICS[AppHaptics]
+        UPDATES[UpdateService]
+        SPEECH[speech_to_text]
     end
 
-    PRESENTATION --> STATE
-    STATE --> CORE
-    STATE --> DATA
-    STATE --> SERVICES
-    PRESENTATION --> WIDGETS
-    CH --> STT
-    ME --> US
-    SP --> MA
-    MA --> TH
-
-    linkStyle default stroke:#6C5CE7,stroke-width:2px
-    classDef layer fill:#1a1a2e,stroke:#6C5CE7,stroke-width:2px,color:#fff
-    classDef component fill:#16213e,stroke:#0f3460,stroke-width:1px,color:#e0e0e0
-    class PRESENTATION,STATE,CORE,DATA,SERVICES,WIDGETS layer
-    class SP,ME,CH,SC,UC,PH,CHM,MH,HS,AB,PP,CP,TP,CNP,SPV,TH,MA,FM,SH,US,STT,PKG,DS,KS,MSW,UD component
+    MAIN --> APP
+    APP --> SCOPE --> LIGHT --> ENTRY
+    ENTRY --> CALC
+    ENTRY --> SCICALC
+    ENTRY --> MATH
+    ENTRY --> PHYS
+    ENTRY --> CHEM
+    ENTRY --> UNITS
+    SCREENS --> Providers
+    Providers --> Core
+    Screens --> Widgets
+    Widgets --> Core
+    Widgets --> GLASS
+    CALC --> SPEECH
+    CALC --> HAPTICS
+    ENTRY --> UPDATES
+    THEME --> TOKENS
 ```
 
-### Data Flow
+### Data flow
 
 ```mermaid
 sequenceDiagram
     actor User
-    participant UI as Widgets
-    participant Provider as State Provider
-    participant Data as Data Layer
-    participant Service as Services
+    participant UI as Calculator UI
+    participant Calc as CalculatorProvider
+    participant Theme as ThemeProvider
+    participant History as History State
 
-    User->>UI: Input Expression
-    UI->>Provider: Evaluate()
-    Provider->>Data: Parse & Compute
-    Data-->>Provider: Result
-    Provider-->>UI: Update State
-    UI-->>User: Display Result
+    User->>UI: Tap keypad / voice input
+    UI->>Haptics: Feedback (optional)
+    UI->>Calc: append / setExpression / calculate
+    Calc->>Calc: math_expressions evaluation
+    Calc->>Theme: Read decimal precision
+    Theme-->>Calc: precision
+    Calc->>History: Save formatted result
+    Calc-->>UI: notifyListeners
+    UI-->>User: Spring-animated result
+```
 
-    User->>UI: Speak Command
-    UI->>Service: Speech Recognition
-    Service-->>UI: Transcribed Text
-    UI->>Provider: Parse Expression
-    Provider->>Data: Evaluate
-    Data-->>Provider: Result
-    Provider-->>UI: Update State
-    UI-->>User: Display Result
+```mermaid
+sequenceDiagram
+    actor User
+    participant Nav as AppBottomNavigationBar
+    participant Entry as MainEntryScreen
+    participant Glass as GlassRuntime/Performance
+    participant Page as Target Page
+
+    User->>Nav: Tap Calc / Units / Science menu item
+    Nav->>Entry: onSelected(pageIndex)
+    Entry->>Glass: Read reduce-motion and motion timing
+    Glass-->>Entry: animation policy
+    Entry->>Page: jumpToPage or animateToPage
+    Page-->>User: Render glass/solid screen
 ```
 
 ---
 
-## 📂 DIRECTORY NEXUS
+## Project Structure
 
-```
-┌── lib/
-│   ├── main.dart                    # App ignition, orientation lock, provider registry
-│   ├── core/
-│   │   └── theme.dart               # CosmicTheme — 3 palettes, adaptive theming engine
-│   ├── data/
-│   │   └── formulas.dart            # Formula models, metadata, safe evaluation
-│   ├── providers/
-│   │   ├── calculator_provider.dart  # Expression building, history, evaluation
-│   │   ├── theme_provider.dart       # Palette, mode, precision, haptics state
-│   │   ├── converter_provider.dart   # Unit conversion state machine
-│   │   └── science_provider.dart     # Formula category & selection state
-│   ├── screens/
-│   │   ├── splash_screen.dart        # Quantum boot sequence
-│   │   ├── main_entry_screen.dart    # Hub portal with update checks
-│   │   ├── calculator_home.dart      # Primary calculator with voice integration
-│   │   ├── settings_screen.dart      # Preference matrix
-│   │   ├── unit_converter_screen.dart# Cross-unit translation
-│   │   ├── physics_screen.dart       # Physics formula interface
-│   │   ├── chemistry_screen.dart     # Chemistry formula interface
-│   │   ├── mathematics_screen.dart   # Math formula interface
-│   │   ├── history_screen.dart       # Calculation archive
-│   │   ├── about_screen.dart         # App intel
-│   │   └── privacy_policy_screen.dart# Legal nexus
-│   ├── services/
-│   │   └── update_service.dart       # Android in-app update orchestrator
-│   └── widgets/
-│       ├── display_section.dart      # Expression & result display
-│       ├── keypad_section.dart       # Dynamic keypad grid
-│       ├── calculator_button.dart    # Haptic-enabled button primitive
-│       ├── mode_screen_wrapper.dart   # Shared screen chrome
-│       ├── formula_info_card.dart    # Formula detail card
-│       └── update_dialog.dart        # Update notification modal
-├── assets/
-│   └── images/
-│       └── app_icon.png              # Application icon
-├── test/                             # Test suite
-├── android/                          # Android platform layer
-├── ios/                              # iOS platform layer
-├── web/                              # Web platform layer
-├── windows/                          # Windows platform layer
-├── macos/                            # macOS platform layer
-├── linux/                            # Linux platform layer
-└── pubspec.yaml                      # Dependency manifest
+```text
+lib/
+├── main.dart                         # Bootstrap, providers, design/perf scopes
+├── core/
+│   ├── theme.dart                    # CosmicTheme, typography and palette presets
+│   ├── animations/
+│   │   ├── motion_controller.dart    # Spring-driven controller helper
+│   │   ├── spring_config.dart        # Shared motion configuration
+│   │   └── transition_config.dart    # Re-exports motion helpers
+│   ├── design/
+│   │   └── app_design_tokens.dart    # Spacing, radii and motion tokens
+│   ├── glass/
+│   │   ├── glass_config.dart             # Quality preferences and config mapping
+│   │   ├── glass_design_config.dart      # Visual/material/lighting/motion config
+│   │   ├── glass_diagnostics.dart        # Adaptive quality transition log
+│   │   ├── glass_motion.dart             # Pointer-driven lighting scope
+│   │   ├── glass_performance_config.dart # Device-performance policy
+│   │   ├── glass_physics.dart            # Spring constants
+│   │   ├── glass_quality_manager.dart    # Persisted quality preference
+│   │   ├── glass_runtime.dart            # Runtime scope and resolved styles
+│   │   ├── glass_theme.dart              # Legacy theme helper
+│   │   └── glass_tokens.dart             # Shape and duration tokens
+│   └── performance/
+│       ├── adaptive_quality.dart     # Compatibility exports
+│       ├── device_capability.dart    # Runtime + native Android capability probe
+│       ├── device_stats_io.dart      # dart:io CPU count helper
+│       ├── device_stats_stub.dart    # Web/stub CPU count helper
+│       └── rendering_monitor.dart    # Debug/profile frame timing monitor
+├── data/
+│   └── formulas.dart                 # Formula models and curated science data
+├── providers/
+│   ├── calculator_provider.dart      # Expression, result and history state
+│   ├── converter_provider.dart       # Unit conversion state
+│   ├── science_provider.dart         # Formula category and selection state
+│   └── theme_provider.dart           # Theme, precision, haptics preferences
+├── screens/
+│   ├── about_screen.dart
+│   ├── calculator_home.dart          # Standard / scientific calculator page
+│   ├── chemistry_screen.dart
+│   ├── history_screen.dart           # Full history route + HistorySheet
+│   ├── main_entry_screen.dart        # Tab shell, Science popover and PageView
+│   ├── mathematics_screen.dart
+│   ├── physics_screen.dart
+│   ├── privacy_policy_screen.dart
+│   ├── science_screen.dart           # Shared formula reference implementation
+│   ├── settings_screen.dart          # Settings route + SettingsPanel sheet
+│   ├── splash_screen.dart
+│   └── unit_converter_screen.dart
+├── services/
+│   ├── app_haptics.dart              # Platform-safe, preference-aware haptics
+│   └── update_service.dart           # Android in-app update wrapper
+└── widgets/
+    ├── calculator_button.dart        # Glass keypad button primitive
+    ├── display_section.dart          # Glass expression/result display
+    ├── formula_info_card.dart        # Tabbed formula metadata card
+    ├── keypad_section.dart           # Scientific/standard keypad layouts
+    ├── mode_screen_wrapper.dart
+    ├── update_dialog.dart
+    └── common/
+        ├── app_background.dart       # Static ambient backdrop
+        ├── app_bottom_navigation_bar.dart
+        ├── app_button.dart
+        ├── app_choice.dart           # Chip, badge, switch, color swatch
+        ├── app_dialog.dart
+        ├── app_dropdown.dart
+        ├── app_list_tile.dart
+        ├── app_scaffold.dart
+        ├── app_section_header.dart
+        ├── app_segmented_control.dart
+        ├── app_snack_bar.dart
+        ├── app_surface.dart
+        ├── app_tab_bar.dart
+        └── app_text_field.dart
+
+android/app/src/main/kotlin/.../MainActivity.kt   # Device profile method channel
+test/
+├── glass_test.dart
+├── providers_test.dart
+├── screens_test.dart
+└── widget_test.dart
 ```
 
 ---
 
-## 🧪 TECHNOLOGY STACK
+## Technology Stack
 
-| Layer          | Technology                              |
-|---------------|-----------------------------------------|
-| Framework     | Flutter 3.11+ / Dart 3.11+              |
-| State         | Provider (ChangeNotifier)                |
-| Parsing       | `math_expressions`                       |
-| Persistence   | `shared_preferences`                     |
-| Voice         | `speech_to_text` + `permission_handler` |
-| Updates       | `in_app_update`                          |
-| Typography    | Google Fonts (Space Grotesk + Inter)    |
-| Packaging     | `package_info_plus`                      |
-| Markdown      | `flutter_markdown`                       |
-| Icons         | `cupertino_icons`                        |
+| Layer | Technology |
+|---|---|
+| SDK | Flutter ≥ 3.50.0, Dart ^3.14.0 |
+| State management | `provider` (`ChangeNotifier`) |
+| Math parsing | `math_expressions` |
+| Glass design system | `liquid_glass_widgets: 1.32.1` |
+| iOS primitives | `cupertino_ui` |
+| Material components | `material_ui` |
+| Typography | `google_fonts` (Google Fonts Lite) |
+| Persistence | `shared_preferences` (`SharedPreferencesWithCache`) |
+| Voice input | `speech_to_text` + `permission_handler` |
+| App updates | `in_app_update` |
+| Package metadata | `package_info_plus` |
+| Markdown | `markdown` |
+| Testing | `flutter_test`, `shared_preferences_platform_interface` |
+| Linting | `flutter_lints` |
+| Icons/launcher | `flutter_launcher_icons` |
 
 ---
 
-## 🚀 DEPLOYMENT
+## Getting Started
+
+### Requirements
+
+- Flutter **3.50.0** or newer
+- Dart **3.14.0** or newer
+- Android SDK/NDK as configured by Flutter
+- Xcode for iOS/macOS builds
+- Chrome/Edge for web builds
+
+### Install dependencies
 
 ```bash
-# Initialize
 flutter pub get
+```
 
-# Development
+### Run
+
+```bash
 flutter run
+```
 
-# Production builds
-flutter build apk          # Android
-flutter build ios          # iOS
-flutter build web          # Web
-flutter build windows      # Windows
-flutter build macos        # macOS
-flutter build linux        # Linux
+### Production builds
+
+```bash
+flutter build apk --release
+flutter build appbundle --release
+flutter build web --release
+flutter build windows
+flutter build macos
+flutter build linux
+```
+
+### Quality checks
+
+```bash
+dart format --output=none --set-exit-if-changed lib test
+flutter analyze
+flutter test
 ```
 
 ---
 
-## ⚙️ CONFIGURATION MATRIX
+## Testing & Verification
 
-| Setting             | Type      | Persistence | Scope      |
-|--------------------|-----------|-------------|------------|
-| Palette Preset     | Enum      | SharedPrefs | Global     |
-| Interface Mode     | Enum      | SharedPrefs | Global     |
-| Decimal Precision  | Integer   | SharedPrefs | Global     |
-| Trig Angle Base    | Enum      | SharedPrefs | Global     |
-| Notation           | Enum      | SharedPrefs | Global     |
-| Haptic Feedback    | Boolean   | SharedPrefs | Global     |
-| Click Sounds       | Boolean   | SharedPrefs | Global     |
-| History Auto-Save  | Boolean   | SharedPrefs | Global     |
+### Automated test suite
 
----
+Current coverage: **43 tests passing** across:
 
-## 🔮 ROADMAP
+| File | Focus |
+|---|---|
+| `test/providers_test.dart` | Calculator arithmetic, functions, precision, history, invalid input, converter, theme state |
+| `test/screens_test.dart` | Unit converter native dropdown flow, Mathematics inputs/chips, History dialog, Settings controls, Privacy Policy, Update dialog, MainEntry tabs + Science popover, FormulaInfoCard tabs |
+| `test/widget_test.dart` | Splash, calculator keypad workflow, full-app workflow preserving state across quality/theme changes and history sheet |
+| `test/glass_test.dart` | Quality config/tiers, design config, performance config, device capability classification, preference persistence, diagnostics, solid fallback, reduced motion, floating tab bar, solid dialog/toast/switch fallback |
 
-```
-[████████░░] Core Calculator       — Complete
-[████████░░] Voice Input           — Complete
-[████████░░] Unit Converter        — Complete
-[████████░░] Science Formulas      — Complete
-[████████░░] Theme System          — Complete
-[█████░░░░░] Graphing Calculator   — Planned
-[█████░░░░░] Custom Formulas       — Planned
-[███░░░░░░░] Cloud Sync            — Planned
-[██░░░░░░░░] Widget/Complication   — Planned
-[█░░░░░░░░░] AI Assistant          — Research
-```
+### Verified results
 
----
+- `flutter analyze` → **No issues found**
+- `flutter test` → **All 43 tests passed**
+- `flutter build apk --release` → succeeded (`58.9 MB`)
+- `flutter build web --release` → succeeded
+- Physical device smoke testing on **EB2101 / Android 13 (API 33)**:
+  - app launched with Impeller OpenGL ES backend
+  - floating glass navigation and Science popover opened correctly
+  - Scientific Calculator, Mathematics, Physics, Chemistry and Units destinations navigate correctly
+  - yellow debug underlines and overflow artifacts are gone
+  - no fatal Flutter/Android errors in logs
 
-## 📦 DEPENDENCIES
-
-```
-cupertino_icons    ^1.0.8     iOS-style icons
-google_fonts       ^8.0.2     Space Grotesk & Inter typefaces
-provider           ^6.1.5     State management framework
-math_expressions   ^3.1.0     Expression parsing & evaluation
-shared_preferences ^2.5.5     Persistent local storage
-package_info_plus  ^9.0.1     Version & build metadata
-speech_to_text     ^7.0.0     Voice recognition engine
-permission_handler ^12.0.1    Runtime permission requests
-in_app_update      ^4.2.3     Android Play Store updates
-flutter_markdown   ^0.7.7     Markdown rendering
-```
+> Hardware frame-time profiling, thermal profiling and low/mid-range Android
+> benchmarking were not performed for this app. Published performance figures
+> from `liquid_glass_widgets` belong to the package's own hardware benchmarks,
+> not a direct measurement of InfiCalc. No performance improvement is claimed
+> without actual profiling.
 
 ---
 
-## 📜 LICENSE
+## Platform Support & Fallbacks
 
-Proprietary — All rights reserved. Unauthorized reproduction or distribution prohibited.
+| Platform | Rendering support | Fallback behavior |
+|---|---|---|
+| Android (Impeller) | Premium / standard / minimal via adaptive engine | Solid Level 4 fallback available |
+| Android (Skia) | Capped to standard / minimal | Solid surfaces where unavailable |
+| iOS | Impeller Metal; premium supported | Reduce transparency → solid |
+| Web (CanvasKit / Wasm) | Standard shader cap; minimal fallback | Battery saver → solid |
+| Windows / Linux | Standard/minimal | Power saver / constrained → solid |
+| macOS | Impeller Metal | Reduce transparency → solid |
+
+Accessibility and system behaviors:
+
+- System reduce motion is honored
+- Reduce transparency / high contrast triggers solid fallback
+- Safe areas handle Android/iOS system bars and gesture insets
+- No sensors, no continuous background timers
+- Dynamic lighting only while interacting
+- Haptic feedback respects user preference and platform support
+
+### Level 4 solid fallback
+
+When the preference is `batterySaver` or reduce transparency is active:
+
+- surfaces, cards, buttons, inputs, chips, switches, segmented controls,
+  dialogs and sheets render opaque/solid
+- navigation uses a transparent elevated bar instead of a glass platter
+- dialogs use `AppDialog` solid surface
+- feedback uses Material `SnackBar` instead of `GlassToast`
+- glass shader quality, premium lens effects and dynamic lighting are disabled
+
+---
+
+## Dependencies
+
+### Runtime dependencies (`pubspec.yaml`)
+
+```yaml
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_ui: ^1.1.8
+  material_ui: ^1.14.0
+  google_fonts: ^9.0.0
+  provider: ^6.1.6
+  math_expressions: ^3.2.1
+  shared_preferences: ^2.5.6
+  package_info_plus: ^10.2.2
+  speech_to_text: ^7.5.0
+  permission_handler: ^13.1.1
+  in_app_update: ^5.0.0
+  markdown: ^7.4.0
+  liquid_glass_widgets: 1.32.1
+```
+
+### Development dependencies
+
+```yaml
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  shared_preferences_platform_interface: ^2.4.2  # in-memory async prefs tests
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+```
+
+Notes:
+
+- `liquid_glass_widgets` is pinned to **1.32.1**.
+- Only public package APIs are imported (`liquid_glass_widgets.dart`);
+  internal `src/` imports and direct internal `LiquidGlass` usage are avoided.
+- `material_ui` is the standalone Material design library required by Flutter
+  3.50+ projects in this repo.
+- `google_fonts_lite` is used through `google_fonts` 9 for tree-shakable
+  typography.
+
+---
+
+## Known Limitations & Notes
+
+- Non-fatal build warning: some dependency code references the
+  `cupertino_icons` font package, while InfiCalc uses Material icons. The app
+  bundles Material icons correctly; the warning does not fail builds.
+- The package tab-bar lifted lens magnification is intentionally disabled for
+  consistent labels/icons across Android GLES devices; standard indicator
+  jelly and refraction remain active.
+- In battery saver fallback, overlay menus use an anchored Material menu
+  rather than a glass popover to keep shader usage at zero.
+- Web performance depends on the browser's CanvasKit/Wasm compositor; no
+  browser-specific FPS benchmarks are included.
+- Overlay/PlatformView-specific glass passthrough scenarios are not used by
+  InfiCalc's current screens.
+- No custom frame-timing benchmark suite is currently checked into this repo;
+  debug/profile `RenderingMonitor` and package diagnostics are available for
+  future profiling.
+
+---
+
+## Roadmap
+
+- [x] Standard and scientific calculator
+- [x] Voice input
+- [x] Unit converter
+- [x] Mathematics / Physics / Chemistry formula reference
+- [x] Adaptive themes and palettes
+- [x] Liquid Glass design system migration
+- [x] Adaptive rendering and performance configuration
+- [x] Native pull-down controls and floating tab bar
+- [x] Science popover with Scientific Calculator, Mathematics, Physics, Chemistry
+- [x] Battery saver / solid fallback path
+- [ ] Graphing calculator
+- [ ] Custom user formulas
+- [ ] Cloud sync
+- [ ] Home-screen widgets/complications
+- [ ] AI assistant
+- [ ] On-device frame profiling benchmark suite
+- [ ] Integration test suite on Android/iOS devices
+
+---
+
+## License
+
+**Proprietary — All rights reserved.** Unauthorized reproduction or distribution
+is prohibited.
 
 ---
 
 <div align="center">
-  <sub>⚡ Built with Flutter · Maintained by the InfiCalc Development Team</sub>
-  <br>
-  <sub>📱 Cross-Platform · 🎙️ Voice-Activated · 🧬 Science-Ready</sub>
+
+Built with Flutter · Powered by Liquid Glass Widgets 1.32.1
+
 </div>
