@@ -138,7 +138,6 @@ class _MainEntryScreenState extends State<MainEntryScreen> {
       ChemistryScreen(),
       UnitConverterScreen(),
     ];
-    final theme = Theme.of(context);
     final design = context.glassRuntime.design;
 
     // One ambient background, one GlassScaffold hoisted backdrop group and one
@@ -148,32 +147,43 @@ class _MainEntryScreenState extends State<MainEntryScreen> {
         ? _selectedIndex - 1
         : null;
 
-    return GlassScaffold(
-      background: const AppBackground(),
-      backgroundColor: theme.colorScheme.surface,
-      extendBody: false,
-      edgeFade: false,
-      contentAwareBrightness: false,
-      body: AppScaffoldBackgroundScope(
-        transparent: true,
-        child: PageView(
-          controller: _pageController,
-          onPageChanged: _onPageChanged,
-          physics: const NeverScrollableScrollPhysics(),
-          children: pages,
+    // One ambient background is painted at the root behind both the page
+    // content and the floating bar, so the same gradient/glows continue
+    // uninterrupted below the navigation bar as well. The scaffold itself is
+    // transparent; extendBody=false reserves the bar footprint so page
+    // controls stop above the bar.
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const AppBackground(),
+        GlassScaffold(
+          background: const SizedBox.expand(),
+          backgroundColor: Colors.transparent,
+          extendBody: false,
+          edgeFade: false,
+          contentAwareBrightness: false,
+          body: AppScaffoldBackgroundScope(
+            transparent: true,
+            child: PageView(
+              controller: _pageController,
+              onPageChanged: _onPageChanged,
+              physics: const NeverScrollableScrollPhysics(),
+              children: pages,
+            ),
+          ),
+          bottomBar: AppBottomNavigationBar(
+            items: _navItems,
+            selectedIndex: _selectedIndex == 5 ? 1 : 0,
+            onSelected: _onPrimaryTabSelected,
+            popoverItems: _scienceItems,
+            popoverSelectedIndex: scienceSelected,
+            onPopoverSelected: _onPopoverSelected,
+            popoverLabel: 'Science',
+            height: design.tabBarHeight,
+            verticalPadding: design.tabBarVerticalPadding,
+          ),
         ),
-      ),
-      bottomBar: AppBottomNavigationBar(
-        items: _navItems,
-        selectedIndex: _selectedIndex == 5 ? 1 : 0,
-        onSelected: _onPrimaryTabSelected,
-        popoverItems: _scienceItems,
-        popoverSelectedIndex: scienceSelected,
-        onPopoverSelected: _onPopoverSelected,
-        popoverLabel: 'Science',
-        height: design.tabBarHeight,
-        verticalPadding: design.tabBarVerticalPadding,
-      ),
+      ],
     );
   }
 }

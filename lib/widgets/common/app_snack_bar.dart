@@ -120,7 +120,7 @@ class AppSnackBar {
       duration: duration == Duration.zero ? const Duration(days: 1) : duration,
       action: action,
       dismissible: true,
-      quality: context.glassRuntime.effectiveQuality,
+      quality: context.glassRuntime.controlQuality,
     );
     _lastDismiss = dismiss;
     return dismiss;

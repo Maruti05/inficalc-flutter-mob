@@ -115,7 +115,9 @@ class _AppTabBarState extends State<AppTabBar> {
       ),
       indicatorJelly: runtime.reduceMotion
           ? IndicatorJellyPhysics.disabled
-          : IndicatorJellyPhysics.native,
+          : (runtime.performance.enablePremiumLensWarp
+                ? IndicatorJellyPhysics.native
+                : IndicatorJellyPhysics.disabled),
       indicatorLens:
           runtime.performance.enablePremiumLensWarp && !runtime.reduceMotion
           ? IndicatorLensOptics.segmentedControl
@@ -130,7 +132,7 @@ class _AppTabBarState extends State<AppTabBar> {
                 ? GlassInteractionBehavior.full
                 : GlassInteractionBehavior.scaleOnly),
       useOwnLayer: false,
-      quality: runtime.effectiveQuality,
+      quality: runtime.controlQuality,
     );
   }
 }

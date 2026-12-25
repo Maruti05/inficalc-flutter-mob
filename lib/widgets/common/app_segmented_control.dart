@@ -77,6 +77,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
     final effectiveRadius =
         borderRadius ?? (isTile ? 14.0 : (scrollable ? 1000.0 : 10.0));
     final performance = runtime.performance;
+    final controlQuality = runtime.controlQuality;
     final reduceMotion = context.isReduceMotionEnabled;
     final interaction = reduceMotion
         ? GlassInteractionBehavior.none
@@ -89,6 +90,9 @@ class AppSegmentedControl<T> extends StatelessWidget {
     final lens = performance.enablePremiumLensWarp && !reduceMotion
         ? IndicatorLensOptics.segmentedControl
         : IndicatorLensOptics.disabled;
+    final jelly = performance.enablePremiumLensWarp && !reduceMotion
+        ? IndicatorJellyPhysics.native
+        : IndicatorJellyPhysics.disabled;
 
     final selectedTextStyle = CosmicTypography.inter.copyWith(
       fontSize: isTile ? 9 : (scrollable ? 12 : (dense ? 10 : 11)),
@@ -172,7 +176,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
         maskingQuality: masking,
         indicatorLens: lens,
         useOwnLayer: false,
-        quality: runtime.effectiveQuality,
+        quality: controlQuality,
       );
     }
 
@@ -201,14 +205,12 @@ class AppSegmentedControl<T> extends StatelessWidget {
       unselectedTextStyle: unselectedTextStyle,
       indicatorColor: selectedBackgroundColor ?? accent.withValues(alpha: 0.18),
       backgroundColor: colorScheme.surfaceContainerHigh.withValues(alpha: 0.55),
-      indicatorJelly: reduceMotion
-          ? IndicatorJellyPhysics.disabled
-          : IndicatorJellyPhysics.native,
+      indicatorJelly: jelly,
       indicatorLens: lens,
       interactionBehavior: interaction,
       maskingQuality: masking,
       useOwnLayer: false,
-      quality: runtime.effectiveQuality,
+      quality: controlQuality,
     );
 
     if (expanded || isTile) {

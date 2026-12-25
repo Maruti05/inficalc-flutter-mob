@@ -230,8 +230,8 @@ void main() {
 
     Future<void> tapDirectTab(int index) async {
       final bar = tester.getRect(find.byType(GlassTabBar));
-      const horizontalPadding = 16.0;
-      const extraButtonSize = 62.0;
+      const horizontalPadding = 21.0;
+      const extraButtonSize = 54.0;
       const spacing = 8.0;
       final tabWidth =
           (bar.width - horizontalPadding * 2 - extraButtonSize - spacing) / 2;

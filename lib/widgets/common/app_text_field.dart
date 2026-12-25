@@ -106,6 +106,7 @@ class AppTextField extends StatelessWidget {
           contentPadding ??
           const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       shape: LiquidRoundedSuperellipse(borderRadius: radius.topLeft.x),
+      quality: context.optionalControlQuality,
       // null lets the package inherit `solid` inside solid cards; on the page
       // platter it defaults to liquid glass. Battery mode forces solid.
       surfaceStyle: runtime.solidFallback ? GlassSurfaceStyle.solid : null,

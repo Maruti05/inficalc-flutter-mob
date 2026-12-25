@@ -84,13 +84,9 @@ class AppBottomNavigationBar extends StatelessWidget
     final primary = colorScheme.primary;
     final onSurfaceVariant = colorScheme.onSurfaceVariant;
     final design = runtime.design;
-    final performance = runtime.performance;
     final reduceMotion = context.isReduceMotionEnabled;
-    final effectiveQuality = runtime.effectiveQuality ?? performance.maxQuality;
-    final backgroundQuality =
-        performance.tabBarBackgroundQuality.index > effectiveQuality.index
-        ? effectiveQuality
-        : performance.tabBarBackgroundQuality;
+    final indicatorQuality = runtime.tabBarIndicatorQuality;
+    final backgroundQuality = runtime.tabBarBackgroundQuality;
 
     // GlassScaffold/CupertinoPageScaffold provide no Material ancestor. Wrap
     // the tab bar in a transparent Material so its Text labels get a proper
@@ -98,115 +94,114 @@ class AppBottomNavigationBar extends StatelessWidget
     // underlines / mismatched metrics).
     return Material(
       type: MaterialType.transparency,
-      child: GlassTabBar.bottom(
-        tabs: [
-          for (final item in items)
-            GlassTab(
-              icon: Icon(item.icon),
-              activeIcon: Icon(item.selectedIcon),
-              label: item.label,
-              semanticsIdentifier: item.label,
-            ),
-        ],
-        selectedIndex: selectedIndex,
-        onTabSelected: (index) {
-          // When the popover destination is active no direct tab is selected,
-          // so tapping either direct tab (including Calc index 0) must navigate.
-          if (popoverSelectedIndex == null && index == selectedIndex) return;
-          AppHaptics.tap(context, strength: AppHapticStrength.selection);
-          onSelected(index);
-        },
-        extraButton: popoverItems.isEmpty
-            ? null
-            : GlassTabBarExtraButton.menu(
-                icon: Icon(
-                  popoverSelectedIndex != null
-                      ? popoverSelectedIcon
-                      : popoverIcon,
-                ),
-                label: popoverLabel,
-                selected: popoverSelectedIndex != null,
-                size: design.tabBarHeight,
-                placement: GlassExtraButtonPlacement.right,
-                menuWidth: 238,
-                menuItems: [
-                  for (var i = 0; i < popoverItems.length; i++)
-                    () {
-                      final item = popoverItems[i];
-                      final isSelected = popoverSelectedIndex == i;
-                      return GlassMenuItem(
-                        title: item.label,
-                        icon: Icon(
-                          isSelected ? item.selectedIcon : item.icon,
-                          size: 20,
-                          color: isSelected
-                              ? primary
-                              : onSurfaceVariant.withValues(alpha: 0.85),
-                        ),
-                        trailing: isSelected
-                            ? Icon(
-                                Icons.check_rounded,
-                                size: 18,
-                                color: primary,
-                              )
-                            : null,
-                        semanticsSelected: isSelected,
-                        onTap: () {
-                          AppHaptics.tap(
-                            context,
-                            strength: AppHapticStrength.selection,
-                          );
-                          onPopoverSelected?.call(i);
-                        },
-                      );
-                    }(),
-                ],
+      child: GlassIsolationScope(
+        isolated: true,
+        defaultQuality: indicatorQuality,
+        child: GlassTabBar.bottom(
+          tabs: [
+            for (final item in items)
+              GlassTab(
+                icon: Icon(item.icon),
+                activeIcon: Icon(item.selectedIcon),
+                label: item.label,
+                semanticsIdentifier: item.label,
               ),
-        barHeight: design.tabBarHeight,
-        horizontalPadding: design.tabBarHorizontalPadding,
-        verticalPadding: design.tabBarVerticalPadding,
-        barBorderRadius: GlassDefaults.capsuleRadius,
-        iconSize: design.tabBarIconSize,
-        selectedIconColor: primary,
-        unselectedIconColor: onSurfaceVariant.withValues(alpha: 0.65),
-        selectedLabelColor: primary,
-        unselectedLabelColor: onSurfaceVariant.withValues(alpha: 0.65),
-        selectedLabelStyle: CosmicTypography.inter.copyWith(
-          fontSize: design.tabBarSelectedFontSize,
-          fontWeight: FontWeight.w700,
+          ],
+          selectedIndex: selectedIndex,
+          onTabSelected: (index) {
+            // When the popover destination is active no direct tab is selected,
+            // so tapping either direct tab (including Calc index 0) must navigate.
+            if (popoverSelectedIndex == null && index == selectedIndex) return;
+            AppHaptics.tap(context, strength: AppHapticStrength.selection);
+            onSelected(index);
+          },
+          extraButton: popoverItems.isEmpty
+              ? null
+              : GlassTabBarExtraButton.menu(
+                  icon: Icon(
+                    popoverSelectedIndex != null
+                        ? popoverSelectedIcon
+                        : popoverIcon,
+                  ),
+                  label: popoverLabel,
+                  selected: popoverSelectedIndex != null,
+                  size: design.tabBarHeight,
+                  placement: GlassExtraButtonPlacement.right,
+                  menuWidth: 238,
+                  menuItems: [
+                    for (var i = 0; i < popoverItems.length; i++)
+                      () {
+                        final item = popoverItems[i];
+                        final isSelected = popoverSelectedIndex == i;
+                        return GlassMenuItem(
+                          title: item.label,
+                          icon: Icon(
+                            isSelected ? item.selectedIcon : item.icon,
+                            size: 20,
+                            color: isSelected
+                                ? primary
+                                : onSurfaceVariant.withValues(alpha: 0.85),
+                          ),
+                          trailing: isSelected
+                              ? Icon(
+                                  Icons.check_rounded,
+                                  size: 18,
+                                  color: primary,
+                                )
+                              : null,
+                          semanticsSelected: isSelected,
+                          onTap: () {
+                            AppHaptics.tap(
+                              context,
+                              strength: AppHapticStrength.selection,
+                            );
+                            onPopoverSelected?.call(i);
+                          },
+                        );
+                      }(),
+                  ],
+                ),
+          barHeight: design.tabBarHeight,
+          horizontalPadding: design.tabBarHorizontalPadding,
+          verticalPadding: design.tabBarVerticalPadding,
+          barBorderRadius: GlassDefaults.capsuleRadius,
+          iconSize: design.tabBarIconSize,
+          selectedIconColor: primary,
+          unselectedIconColor: onSurfaceVariant.withValues(alpha: 0.65),
+          selectedLabelColor: primary,
+          unselectedLabelColor: onSurfaceVariant.withValues(alpha: 0.65),
+          selectedLabelStyle: CosmicTypography.inter.copyWith(
+            fontSize: design.tabBarSelectedFontSize,
+            fontWeight: FontWeight.w600,
+          ),
+          unselectedLabelStyle: CosmicTypography.inter.copyWith(
+            fontSize: design.tabBarSelectedFontSize,
+            fontWeight: FontWeight.w600,
+          ),
+          indicatorColor: primary.withValues(
+            alpha: design.tabBarIndicatorOpacity,
+          ),
+          quality: indicatorQuality,
+          // Static track stays on the single-pass shader; the moving indicator
+          // is capped to the performance policy (standard by default) and the
+          // adaptive effective tier on constrained devices.
+          backgroundQuality: backgroundQuality,
+          // Masked dual-layer clipping keeps selected/unselected icons cleanly
+          // separated with no duplicate glyphs. At rest no saveLayer is used;
+          // indicator shader quality stays capped for smooth tab switching.
+          maskingQuality: MaskingQuality.high,
+          indicatorJelly: IndicatorJellyPhysics.disabled,
+          indicatorLens: IndicatorLensOptics.disabled,
+          magnification: 1.0,
+          interactionBehavior: reduceMotion
+              ? GlassInteractionBehavior.none
+              : GlassInteractionBehavior.scaleOnly,
+          pressScale: reduceMotion ? 1.0 : 1.02,
+          glowDuration: design.motion.fast,
+          enableBlend: true,
+          groupBackdrop: true,
+          adaptiveBrightness: false,
         ),
-        unselectedLabelStyle: CosmicTypography.inter.copyWith(
-          fontSize: design.tabBarUnselectedFontSize,
-          fontWeight: FontWeight.w500,
-        ),
-        indicatorColor: primary.withValues(
-          alpha: design.tabBarIndicatorOpacity,
-        ),
-        quality: effectiveQuality,
-        // Keep the static track on the single-pass shader while the moving lens
-        // keeps the user's tier. On minimal both resolve to minimal.
-        backgroundQuality: backgroundQuality,
-        // The lifted lens magnification warps labels differently on Android
-        // GLES; disabled. High-quality masking cleanly clips the unselected
-        // and selected tab copies so nothing renders twice (duplicate tabs).
-        maskingQuality: performance.enableHighQualityMasking && !reduceMotion
-            ? MaskingQuality.high
-            : MaskingQuality.off,
-        indicatorJelly: reduceMotion
-            ? IndicatorJellyPhysics.disabled
-            : IndicatorJellyPhysics.native,
-        indicatorLens: IndicatorLensOptics.disabled,
-        magnification: 1.0,
-        interactionBehavior: reduceMotion
-            ? GlassInteractionBehavior.none
-            : (performance.enableDynamicLighting
-                  ? GlassInteractionBehavior.full
-                  : GlassInteractionBehavior.scaleOnly),
-        pressScale: reduceMotion ? 1.0 : 1.04,
-        glowDuration: design.motion.normal,
-        enableBlend: true,
-        groupBackdrop: true,
-        adaptiveBrightness: false,
       ),
     );
   }

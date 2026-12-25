@@ -145,15 +145,16 @@ class CalculatorButton extends StatelessWidget {
     return GlassButton.custom(
       onTap: () => _onTap(context),
       style: style,
-      surfaceStyle: context.resolvedGlassSurfaceStyle,
+      surfaceStyle: runtime.solidFallback ? GlassSurfaceStyle.solid : null,
       tintColor: tint,
       color: context.isSolidRendering ? tint : null,
       shape: const LiquidRoundedSuperellipse(borderRadius: 16),
       width: double.infinity,
       height: double.infinity,
       label: label,
-      stretch: runtime.reduceMotion ? 0 : 0.34,
-      interactionScale: runtime.reduceMotion ? 1.0 : null,
+      quality: context.optionalControlQuality,
+      stretch: runtime.reduceMotion ? 0 : 0.22,
+      interactionScale: runtime.reduceMotion ? 1.0 : 1.04,
       child: Center(
         child: Text(
           label,

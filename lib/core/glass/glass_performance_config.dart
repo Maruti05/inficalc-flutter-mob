@@ -32,6 +32,8 @@ class GlassPerformanceConfig {
     required this.enableHighQualityMasking,
     required this.enableDynamicLighting,
     required this.enableGlassShaders,
+    required this.controlQuality,
+    required this.tabBarIndicatorQuality,
     required this.tabBarBackgroundQuality,
     required this.ceiling,
     required this.reason,
@@ -53,6 +55,16 @@ class GlassPerformanceConfig {
   final bool enableHighQualityMasking;
   final bool enableDynamicLighting;
   final bool enableGlassShaders;
+
+  /// Performance-first quality cap for buttons, chips, inputs, segmented
+  /// controls and menus. Automatic mode uses the single-pass standard shader
+  /// so hero glass surfaces stay responsive; an explicit Premium preference
+  /// on capable hardware restores premium controls.
+  final GlassQuality controlQuality;
+
+  /// Quality used for the moving indicator of the floating tab bar. Never
+  /// exceeds the adaptive effective tier at runtime.
+  final GlassQuality tabBarIndicatorQuality;
   final GlassQuality tabBarBackgroundQuality;
   final GlassQuality ceiling;
   final String reason;
@@ -71,10 +83,12 @@ class GlassPerformanceConfig {
     warmupPremiumThresholdMs: 20.0,
     warmupStandardThresholdMs: 28.0,
     minimalOpacity: 0.55,
-    enablePremiumLensWarp: true,
-    enableHighQualityMasking: true,
-    enableDynamicLighting: true,
+    enablePremiumLensWarp: false,
+    enableHighQualityMasking: false,
+    enableDynamicLighting: false,
     enableGlassShaders: true,
+    controlQuality: GlassQuality.standard,
+    tabBarIndicatorQuality: GlassQuality.standard,
     tabBarBackgroundQuality: GlassQuality.standard,
     ceiling: GlassQuality.premium,
     reason: 'default',
@@ -175,6 +189,18 @@ class GlassPerformanceConfig {
         maxQuality == GlassQuality.minimal ||
         preference == GlassQualityPreference.minimal;
 
+    // Premium shader complexity is opt-in. Automatic mode keeps adaptive
+    // quality negotiation for hero surfaces while controls, overlays and the
+    // floating tab bar use the fast single-pass shader.
+    final bool explicitPremium =
+        preference == GlassQualityPreference.premium &&
+        ceiling == GlassQuality.premium &&
+        !reduceMotion &&
+        !lowPower;
+    final GlassQuality controlQuality = minimalOnly
+        ? GlassQuality.minimal
+        : (explicitPremium ? GlassQuality.premium : GlassQuality.standard);
+
     final warmupPremium = switch (tier) {
       GlassPerformanceTier.high => 20.0,
       GlassPerformanceTier.balanced => 18.0,
@@ -199,11 +225,16 @@ class GlassPerformanceConfig {
       warmupPremiumThresholdMs: warmupPremium,
       warmupStandardThresholdMs: warmupStandard,
       minimalOpacity: 0.55,
-      enablePremiumLensWarp: premiumActive && !lowPower,
-      enableHighQualityMasking: premiumActive && !lowPower,
+      enablePremiumLensWarp: premiumActive && explicitPremium,
+      enableHighQualityMasking: premiumActive && explicitPremium,
       enableDynamicLighting:
-          !reduceMotion && !lowPower && !cap.isLowRamDevice && !minimalOnly,
+          premiumActive &&
+          explicitPremium &&
+          !cap.isLowRamDevice &&
+          !minimalOnly,
       enableGlassShaders: maxQuality != GlassQuality.minimal && !lowPower,
+      controlQuality: controlQuality,
+      tabBarIndicatorQuality: controlQuality,
       tabBarBackgroundQuality: minimalOnly
           ? GlassQuality.minimal
           : GlassQuality.standard,
@@ -260,6 +291,8 @@ class GlassPerformanceConfig {
           enableHighQualityMasking == other.enableHighQualityMasking &&
           enableDynamicLighting == other.enableDynamicLighting &&
           enableGlassShaders == other.enableGlassShaders &&
+          controlQuality == other.controlQuality &&
+          tabBarIndicatorQuality == other.tabBarIndicatorQuality &&
           tabBarBackgroundQuality == other.tabBarBackgroundQuality &&
           ceiling == other.ceiling &&
           reason == other.reason;
@@ -282,6 +315,8 @@ class GlassPerformanceConfig {
     enableHighQualityMasking,
     enableDynamicLighting,
     enableGlassShaders,
+    controlQuality,
+    tabBarIndicatorQuality,
     tabBarBackgroundQuality,
     ceiling,
     reason,

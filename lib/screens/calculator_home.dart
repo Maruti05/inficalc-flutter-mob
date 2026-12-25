@@ -206,6 +206,7 @@ class _CalculatorHomeState extends State<CalculatorHome> {
               context: context,
               morphFrom: anchor,
               detents: const {GlassSheetDetent.medium, GlassSheetDetent.large},
+              quality: context.glassRuntime.controlQuality,
               surfaceStyle: context.glassRuntime.solidFallback
                   ? GlassSurfaceStyle.solid
                   : GlassSurfaceStyle.glass,
@@ -224,6 +225,7 @@ class _CalculatorHomeState extends State<CalculatorHome> {
               context: context,
               morphFrom: anchor,
               detents: const {GlassSheetDetent.medium, GlassSheetDetent.large},
+              quality: context.glassRuntime.controlQuality,
               surfaceStyle: context.glassRuntime.solidFallback
                   ? GlassSurfaceStyle.solid
                   : GlassSurfaceStyle.glass,

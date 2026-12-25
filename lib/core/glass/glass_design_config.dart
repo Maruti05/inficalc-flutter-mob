@@ -120,13 +120,13 @@ class GlassDesignConfig {
     this.glowSpreadRadius = 0.0,
     this.glowOpacity = 1.0,
     this.backgroundGlowOpacity = 1.0,
-    this.tabBarHeight = 62,
-    this.tabBarHorizontalPadding = 16,
-    this.tabBarVerticalPadding = 12,
+    this.tabBarHeight = 54,
+    this.tabBarHorizontalPadding = 21,
+    this.tabBarVerticalPadding = 8,
     this.tabBarIndicatorOpacity = 0.16,
-    this.tabBarSelectedFontSize = 11,
-    this.tabBarUnselectedFontSize = 11,
-    this.tabBarIconSize = 24,
+    this.tabBarSelectedFontSize = 10.5,
+    this.tabBarUnselectedFontSize = 10.5,
+    this.tabBarIconSize = 22,
   });
 
   final GlassStyle style;

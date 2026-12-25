@@ -56,12 +56,13 @@ class AppChip extends StatelessWidget {
         vertical: dense ? 6 : 7,
       ),
       shape: LiquidRoundedSuperellipse(borderRadius: 100),
-      surfaceStyle: context.resolvedGlassSurfaceStyle,
+      surfaceStyle: runtime.solidFallback ? GlassSurfaceStyle.solid : null,
       semanticLabel: semanticLabel ?? tooltip,
       semanticsInMutuallyExclusiveGroup: true,
       enableHaptics: true,
-      stretch: runtime.reduceMotion ? 0 : 0.3,
-      interactionScale: runtime.reduceMotion ? 1.0 : null,
+      quality: context.optionalControlQuality,
+      stretch: runtime.reduceMotion ? 0 : 0.22,
+      interactionScale: runtime.reduceMotion ? 1.0 : 1.03,
     );
 
     if (tooltip != null) {
@@ -124,7 +125,7 @@ class AppSwitch extends StatelessWidget {
       value: value,
       onChanged: onChanged,
       activeColor: accent,
-      quality: runtime.effectiveQuality,
+      quality: runtime.controlQuality,
       semanticLabel: semanticLabel,
     );
   }

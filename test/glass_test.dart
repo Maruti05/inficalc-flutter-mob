@@ -229,9 +229,11 @@ void main() {
       expect(config.initialQuality, isNull);
       expect(config.frostStep, isTrue);
       expect(config.allowStepUp, isTrue);
-      expect(config.enablePremiumLensWarp, isTrue);
-      expect(config.enableHighQualityMasking, isTrue);
-      expect(config.enableDynamicLighting, isTrue);
+      expect(config.enablePremiumLensWarp, isFalse);
+      expect(config.enableHighQualityMasking, isFalse);
+      expect(config.enableDynamicLighting, isFalse);
+      expect(config.controlQuality, GlassQuality.standard);
+      expect(config.tabBarIndicatorQuality, GlassQuality.standard);
       expect(config.tabBarBackgroundQuality, GlassQuality.standard);
       expect(config.warmupPremiumThresholdMs, 20.0);
       expect(config.effectiveTargetFrameMs(120), 8);
@@ -263,6 +265,7 @@ void main() {
       expect(shaderless.maxQuality, GlassQuality.minimal);
       expect(shaderless.initialQuality, GlassQuality.minimal);
       expect(shaderless.enableGlassShaders, isFalse);
+      expect(shaderless.controlQuality, GlassQuality.minimal);
       expect(shaderless.tabBarBackgroundQuality, GlassQuality.minimal);
 
       final saver = GlassPerformanceConfig.resolve(

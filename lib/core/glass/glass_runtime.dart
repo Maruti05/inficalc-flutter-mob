@@ -28,6 +28,22 @@ class GlassRuntimeData {
   final GlassDesignConfig design;
   final GlassPerformanceConfig performance;
 
+  /// Caps a configured quality by the adaptive engine's effective tier.
+  GlassQuality capQuality(GlassQuality requested) {
+    final effective = effectiveQuality;
+    return effective != null && effective.index < requested.index
+        ? effective
+        : requested;
+  }
+
+  GlassQuality get controlQuality => capQuality(performance.controlQuality);
+
+  GlassQuality get tabBarIndicatorQuality =>
+      capQuality(performance.tabBarIndicatorQuality);
+
+  GlassQuality get tabBarBackgroundQuality =>
+      capQuality(performance.tabBarBackgroundQuality);
+
   static const GlassRuntimeData defaults = GlassRuntimeData();
 
   @override
@@ -112,6 +128,21 @@ class GlassRuntimeScope extends StatelessWidget {
 
 extension GlassRuntimeContext on BuildContext {
   GlassRuntimeData get glassRuntime => GlassRuntime.of(this);
+
+  /// Surface style inherited from a solid card/dialog, the build context, or
+  /// the battery-saver runtime fallback.
+  GlassSurfaceStyle get effectiveGlassSurfaceStyle =>
+      InheritedGlassSurfaceStyle.maybeOf(this) ??
+      (glassRuntime.solidFallback
+          ? GlassSurfaceStyle.solid
+          : GlassSurfaceStyle.glass);
+
+  /// Quality hint for controls; omitted for solid surfaces to avoid pointless
+  /// shader configuration and package debug warnings.
+  GlassQuality? get optionalControlQuality =>
+      effectiveGlassSurfaceStyle == GlassSurfaceStyle.solid
+      ? null
+      : glassRuntime.controlQuality;
 
   /// Surface style for package widgets. In battery saver / reduce-transparency
   /// mode everything renders as the Level 4 opaque solid fallback.

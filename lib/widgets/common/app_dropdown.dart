@@ -72,7 +72,7 @@ class AppDropdown<T> extends StatelessWidget {
       menuBorderRadius: 28,
       menuPadding: const EdgeInsets.symmetric(horizontal: 12),
       useRootOverlay: useRootOverlay,
-      quality: runtime.effectiveQuality,
+      quality: runtime.controlQuality,
       items: [
         for (final item in items)
           GlassMenuItem(
@@ -164,7 +164,7 @@ class AppGlassPopoverMenu extends StatelessWidget {
       popoverWidth: width,
       showArrow: true,
       semanticLabel: semanticLabel,
-      quality: runtime.effectiveQuality,
+      quality: runtime.controlQuality,
     );
   }
 }

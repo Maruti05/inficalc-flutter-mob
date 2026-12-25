@@ -88,6 +88,7 @@ class AppButton extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final tokens = context.tokens;
+    final runtime = context.glassRuntime;
     final isDisabled = onPressed == null && !isLoading;
 
     final GlassButtonStyle glassStyle;
@@ -187,9 +188,10 @@ class AppButton extends StatelessWidget {
       },
       enabled: !isDisabled && !isLoading,
       style: glassStyle,
-      surfaceStyle: context.resolvedGlassSurfaceStyle,
+      surfaceStyle: runtime.solidFallback ? GlassSurfaceStyle.solid : null,
       tintColor: tintColor,
       color: context.isSolidRendering ? tintColor : null,
+      quality: context.optionalControlQuality,
       shape: LiquidRoundedSuperellipse(borderRadius: radius.topLeft.x),
       width: expanded ? double.infinity : null,
       height: _height,
@@ -241,6 +243,7 @@ class AppIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final runtime = context.glassRuntime;
 
     final GlassButtonStyle style;
     final Color? tintColor;
@@ -276,9 +279,10 @@ class AppIconButton extends StatelessWidget {
       size: minSize,
       iconSize: iconSize,
       style: style,
-      surfaceStyle: context.resolvedGlassSurfaceStyle,
+      surfaceStyle: runtime.solidFallback ? GlassSurfaceStyle.solid : null,
       tintColor: tintColor,
       color: context.isSolidRendering ? tintColor : null,
+      quality: context.optionalControlQuality,
       iconColor: iconColor,
       semanticLabel: semanticLabel ?? tooltip,
     );

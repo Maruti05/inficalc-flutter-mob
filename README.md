@@ -6,7 +6,7 @@
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.50%2B-02569B?style=for-the-badge&logo=flutter&logoColor=white)](https://flutter.dev)
 [![Dart](https://img.shields.io/badge/Dart-3.14%2B-0175C2?style=for-the-badge&logo=dart&logoColor=white)](https://dart.dev)
-[![Liquid Glass](https://img.shields.io/badge/Liquid%20Glass-1.32.1-6C5CE7?style=for-the-badge)](https://pub.dev/packages/liquid_glass_widgets)
+[![Liquid Glass](https://img.shields.io/badge/Liquid%20Glass-1.33.0-6C5CE7?style=for-the-badge)](https://pub.dev/packages/liquid_glass_widgets)
 [![Platforms](https://img.shields.io/badge/Platforms-Android%20%7C%20iOS%20%7C%20Web%20%7C%20Desktop-00B894?style=for-the-badge)](#platform-support)
 [![Version](https://img.shields.io/badge/Version-1.1.3%2B6-0984E3?style=for-the-badge)](pubspec.yaml)
 [![License](https://img.shields.io/badge/License-Proprietary-FF6B6B?style=for-the-badge)](#license)
@@ -60,10 +60,20 @@ rendering changes.
 
 ### Liquid Glass migration completed
 
-- Integrated **`liquid_glass_widgets: 1.32.1`** (pinned) using only the public
-  library entry point.
+- Integrated **`liquid_glass_widgets: 1.33.0`** (pinned) using only the public
+  library entry point. This includes the 1.33.0 package-wide animation, timer,
+  listener, shader, clip-layer, baked-shadow and GPU-texture lifecycle leak
+  fixes plus scroll-edge-blur-before-quality shedding in `GlassAdaptiveScope`.
 - Added **`cupertino_ui: ^1.1.8`** to bridge `CupertinoTheme`/Cupertino
   brightness and primary colors for glass widgets on Flutter 3.50+.
+- Added a performance-first control/render policy:
+  - automatic mode keeps adaptive quality negotiation for hero surfaces
+  - buttons, chips, inputs, menus, dialogs, sheets, keypad keys and the tab
+    bar run on the single-pass `standard` shader by default
+  - premium lens warp, high-quality masking and dynamic pointer lighting are
+    opt-in through the explicit Premium preference on capable hardware
+  - controls inside solid cards now inherit `GlassSurfaceStyle.solid`
+    correctly instead of forcing overlapping glass layers
 - Replaced legacy Material/Android-style visuals with centralized Liquid Glass
   components:
   - `GlassScaffold` / `GlassAppBar`
@@ -96,11 +106,36 @@ rendering changes.
 - Scientific calculator is a dedicated page opened from the Science popover;
   the regular Calc tab stays on the standard keypad.
 - Removed the old app-bar scientific toggle button.
-- Fixed duplicate selected/unselected tab rendering by restoring high-quality
-  masking on capable devices while keeping lens magnification disabled for
-  stable Android GLES rendering.
-- Fixed the debug yellow underline issue by wrapping the glass tab bar in a
-  transparent `Material` ancestor for a proper `DefaultTextStyle`.
+- Fixed duplicate selected/unselected tab rendering by restoring the masked
+  dual-layer clipping path (`MaskingQuality.high`) while keeping lifted lens
+  magnification disabled. At rest the clips use cheap anti-aliased clipping
+  without `saveLayer`; during motion they prevent unselected icons from
+  ghosting behind the selected icon. Indicator quality remains capped to the
+  standard single-pass shader.
+- Tuned the floating tab bar for smooth Android GLES interaction:
+  - compact floating bar: `54` height, `21` horizontal padding, `8` vertical
+    padding, `22` icon size, `10.5` label size
+  - adaptive-capped `standard` single-pass shader for the moving indicator
+  - `standard` static track with `groupBackdrop: true`
+  - no lifted lens warp, no jelly bounce, no directional glow layer
+  - spring-driven pill movement with subtle `scaleOnly` press feedback
+  - transparent `Material` wrapper avoids missing-`Material` fallbacks
+- Reserved the floating bar's footprint with `extendBody: false` on the root
+  `GlassScaffold`, so calculator keypads, converter controls and every page's
+  content stop above the bar instead of sliding underneath it.
+- Painted one shared `AppBackground` at the root behind both the scaffold/body
+  and the floating bar (`GlassScaffold` uses a transparent background), so the
+  same gradient and ambient glows continue uninterrupted beside the nav pill
+  and below the bar to the bottom edge.
+- Fixed the debug yellow underline issue and tab selection highlights by
+  giving the floating bar proper text styles and identical selected/unselected
+  glyph metrics.
+- Reduced adjacent rendering cost so tab/page transitions have GPU headroom:
+  - calculator keypad buttons use the performance-capped control quality with
+    reduced stretch/press scale
+  - shared buttons, icon buttons, chips, inputs, segmented controls, dropdown
+    menus, dialogs, toasts and modal sheets use the capped control shader tier
+  - full premium multi-pass shader/optics remain an explicit opt-in
 
 ---
 
@@ -252,7 +287,7 @@ All glass behavior is centralized under `lib/core/glass/` and
 
 The default design is `GlassDesignConfig.ios27`, calibrated to the package's
 iOS 27 light/dark material values with single-pass dark frost behavior from
-`1.32.1`.
+`1.33.0`.
 
 ### Runtime scope — `GlassRuntimeScope`
 
@@ -350,7 +385,10 @@ from the device profile and the user's quality preference. It controls:
 - high-quality masking gate
 - dynamic lighting gate
 - shader availability gate
-- tab bar tile/background quality separation
+- `controlQuality` cap for buttons, chips, inputs, menus, overlays, dialogs and
+  keypad keys
+- `tabBarIndicatorQuality` and `tabBarBackgroundQuality` for the floating bar
+- solid-surface inheritance for controls inside cards, dialogs and sheets
 
 ### Device capability detection
 
@@ -388,8 +426,21 @@ Additional rules:
 - **Reduce transparency** forces solid surfaces and dialogs.
 - **Reduce motion** disables jelly, press scale, dynamic lighting and
   background animation.
+- **Automatic mode (default):** adaptive quality and frame-time hysteresis stay
+  active for hero glass, while dense controls and chrome use single-pass
+  `standard` rendering. Dynamic lighting, lifted lens warp and high-quality
+  masking for controls are off unless the user explicitly selects **Premium**
+  on capable hardware. The floating tab bar always uses masked clipping so
+  selected/unselected icons never ghost over each other, with its indicator
+  shader capped to the standard tier.
+- **Explicit Premium:** on capable hardware (`high` tier, shader support and no
+  power saver) opts into premium control/overlay quality, lifted lens optics,
+  high-quality masking and pointer-driven dynamic lighting.
 - Constrained devices never fail: fixed premium/standard requests are safely
   capped to the hardware ceiling.
+- The adaptive runtime always caps configured control/tab-bar quality by the
+  current effective tier, including automatic step-downs under thermal or
+  raster pressure.
 
 ### Runtime adaptive quality
 
@@ -410,16 +461,36 @@ Settings displays the active tier and detected performance profile.
   `AppScaffoldBackgroundScope`.
 - `GlassTabBar.bottom` uses `groupBackdrop: true` to share the scaffold's
   hoisted backdrop read.
-- Static tab track uses `standard` shader quality while the moving indicator
-  uses the active tier where available.
-- Lifted lens magnification is disabled on the tab bar for stable Android GLES
-  label rendering; high-quality clipping is used only on capable devices.
+- Static tab track uses `standard` quality; the moving indicator uses
+  `tabBarIndicatorQuality` (standard in automatic mode), capped by the active
+  adaptive tier at runtime.
+- Tab bar uses the masked dual-layer path (`MaskingQuality.high`) so the
+  selected icon/label cannot ghost over the unselected copy; lens magnification,
+  jelly physics and glow are disabled, and the moving indicator/static track
+  stay on the fast standard shader tier. At rest no `saveLayer` clip is used.
+- The Science extra-button menu is scoped to the control quality hint, keeping
+  popover rendering lightweight where supported.
+- Shared `AppButton`, `AppIconButton`, `CalculatorButton`, `AppChip`,
+  `AppTextField`, `AppSwitch`, `AppSegmentedControl`, `AppTabBar`,
+  `AppDropdown`, `AppDialog`, `AppSnackBar` and `GlassModalSheet` use the
+  runtime's capped control quality and/or value from the adaptive tier.
 - Solid cards, solid lists and solid fallback paths avoid all glass shaders.
-- No continuous background animation ticker.
-- Calculator buttons use glass interaction only where visually appropriate;
-  shared widgets resolve solid surfaces inside solid cards.
+  Shared controls pass `surfaceStyle: null` outside battery fallback so they
+  correctly inherit solid surfaces inside cards instead of layering refractive
+  glass on refractive/flat cards.
+- Keypad buttons use a lower stretch factor (`0.22`) and explicit modest press
+  scale (`1.04`) to reduce per-press deformation cost.
+- `GlassLightingScope` mounts no pointer listener or stream updates in
+  automatic/minimal/battery policies; dynamic lighting only runs when
+  explicitly opted into Premium with motion allowed.
+- No continuous background animation ticker; background is a static,
+  repaint-bounded gradient.
+- No idle sensor sampling and no unnecessary timers.
 - Debug-only `RenderingMonitor` and package `GlassPerformanceMonitor` support
   are disabled in release builds.
+- `GlassAdaptiveScope` 1.33.0 prefers shedding high-cost scroll-edge blur
+  before dropping glass quality. The app shell keeps `edgeFade: false`, so no
+  scroll-edge blur passes are active on the main tab shell.
 
 ---
 
@@ -701,7 +772,7 @@ test/
 | SDK | Flutter ≥ 3.50.0, Dart ^3.14.0 |
 | State management | `provider` (`ChangeNotifier`) |
 | Math parsing | `math_expressions` |
-| Glass design system | `liquid_glass_widgets: 1.32.1` |
+| Glass design system | `liquid_glass_widgets: 1.33.0` |
 | iOS primitives | `cupertino_ui` |
 | Material components | `material_ui` |
 | Typography | `google_fonts` (Google Fonts Lite) |
@@ -776,7 +847,7 @@ Current coverage: **43 tests passing** across:
 
 - `flutter analyze` → **No issues found**
 - `flutter test` → **All 43 tests passed**
-- `flutter build apk --release` → succeeded (`58.9 MB`)
+- `flutter build apk --release` → succeeded (`59.0 MB`)
 - `flutter build web --release` → succeeded
 - Physical device smoke testing on **EB2101 / Android 13 (API 33)**:
   - app launched with Impeller OpenGL ES backend
@@ -849,7 +920,7 @@ dependencies:
   permission_handler: ^13.1.1
   in_app_update: ^5.0.0
   markdown: ^7.4.0
-  liquid_glass_widgets: 1.32.1
+  liquid_glass_widgets: 1.33.0
 ```
 
 ### Development dependencies
@@ -865,7 +936,7 @@ dev_dependencies:
 
 Notes:
 
-- `liquid_glass_widgets` is pinned to **1.32.1**.
+- `liquid_glass_widgets` is pinned to **1.33.0**.
 - Only public package APIs are imported (`liquid_glass_widgets.dart`);
   internal `src/` imports and direct internal `LiquidGlass` usage are avoided.
 - `material_ui` is the standalone Material design library required by Flutter
@@ -926,6 +997,6 @@ is prohibited.
 
 <div align="center">
 
-Built with Flutter · Powered by Liquid Glass Widgets 1.32.1
+Built with Flutter · Powered by Liquid Glass Widgets 1.33.0
 
 </div>

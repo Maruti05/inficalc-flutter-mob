@@ -58,13 +58,12 @@ class AppDialog extends StatelessWidget {
         ),
       );
     }
-    final runtime = context.glassRuntime;
     return GlassDialog.show<T>(
       context: context,
       title: title,
       message: message,
       content: content,
-      quality: runtime.effectiveQuality,
+      quality: context.glassRuntime.controlQuality,
       barrierDismissible: barrierDismissible,
       actions: [
         for (final action in actions)
@@ -85,7 +84,7 @@ class AppDialog extends StatelessWidget {
         title: title,
         message: message,
         content: content,
-        quality: context.glassRuntime.effectiveQuality,
+        quality: context.glassRuntime.controlQuality,
         actions: [
           for (final action in actions)
             GlassDialogAction(
