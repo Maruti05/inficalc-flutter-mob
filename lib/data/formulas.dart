@@ -917,6 +917,526 @@ final List<Formula> allFormulas = [
       ],
     ),
   ),
+  Formula(
+    title: "3x3 Determinant",
+    category: "MATH",
+    subcategory: "Vectors & Matrices",
+    inputs: ["a1", "b1", "c1", "a2", "b2", "c2", "a3", "b3", "c3"],
+    evaluate: (v) {
+      return FormulaResult.success(
+        v[0] * (v[4] * v[8] - v[5] * v[7]) -
+        v[1] * (v[3] * v[8] - v[5] * v[6]) +
+        v[2] * (v[3] * v[7] - v[4] * v[6]),
+      );
+    },
+    info: const FormulaInfo(
+      description: "The determinant of a 3x3 matrix expands along the first row using cofactors. A non-zero determinant means the matrix is invertible.",
+      realWorldUses: "Used in solving 3-variable linear systems, computer graphics projections, circuit analysis (mesh equations), and stability analysis in control systems.",
+      history: "Determinants were studied by Leibniz (1693) and later by Seki Takakazu. The modern 3x3 expansion comes from Laplace's cofactor expansion (1772).",
+      variables: [
+        FormulaVariable(symbol: "a1..c3", name: "Matrix elements", unit: ""),
+        FormulaVariable(symbol: "|A|", name: "Determinant", unit: ""),
+      ],
+    ),
+  ),
+  Formula(
+    title: "Heron's Area: √(s(s-a)(s-b)(s-c))",
+    category: "MATH",
+    subcategory: "Geometry",
+    inputs: ["a", "b", "c"],
+    evaluate: (v) {
+      if (v[0] <= 0 || v[1] <= 0 || v[2] <= 0) {
+        return FormulaResult.error('All sides must be positive');
+      }
+      final s = (v[0] + v[1] + v[2]) / 2;
+      final product = s * (s - v[0]) * (s - v[1]) * (s - v[2]);
+      if (product < 0) {
+        return FormulaResult.error('Triangle inequality violated');
+      }
+      return FormulaResult.success(MathOps.safeSqrt(product));
+    },
+    info: const FormulaInfo(
+      description: "Heron's formula finds the area of any triangle given all three side lengths. 's' is the semi-perimeter.",
+      realWorldUses: "Used in land surveying, architecture (roof trusses), GIS parcel area, and any situation where only side lengths are measurable.",
+      history: "Attributed to Hero of Alexandria (c. 60 CE) in 'Metrica'. It predates the more familiar base-height formula when only side lengths are known.",
+      variables: [
+        FormulaVariable(symbol: "a", name: "Side a", unit: ""),
+        FormulaVariable(symbol: "b", name: "Side b", unit: ""),
+        FormulaVariable(symbol: "c", name: "Side c", unit: ""),
+        FormulaVariable(symbol: "s", name: "Semi-perimeter", unit: ""),
+        FormulaVariable(symbol: "A", name: "Area", unit: ""),
+      ],
+    ),
+  ),
+  Formula(
+    title: "Compound Interest: A = P(1+r/n)^(nt)",
+    category: "MATH",
+    subcategory: "Algebra",
+    inputs: ["P", "r (%)", "n", "t (years)"],
+    evaluate: (v) {
+      if (v[1] < 0 || v[2] <= 0 || v[3] < 0) {
+        return FormulaResult.error('Invalid interest inputs');
+      }
+      final rate = v[1] / 100;
+      return FormulaResult.success(
+        v[0] * pow(1 + rate / v[2], v[2] * v[3]),
+      );
+    },
+    info: const FormulaInfo(
+      description: "Compound interest grows an initial principal P at annual rate r, compounded n times per year over t years. Interest earns interest.",
+      realWorldUses: "Used in student loans, savings accounts, retirement planning (401k), mortgage amortization, and investment growth projections.",
+      history: "Compound interest tables date to Babylonian clay tablets (c. 2000 BCE). The continuous-compounding limit e^rt was studied by Jacob Bernoulli in 1683.",
+      variables: [
+        FormulaVariable(symbol: "A", name: "Final amount", unit: ""),
+        FormulaVariable(symbol: "P", name: "Principal", unit: ""),
+        FormulaVariable(symbol: "r", name: "Annual interest rate", unit: "%"),
+        FormulaVariable(symbol: "n", name: "Compounds per year", unit: ""),
+        FormulaVariable(symbol: "t", name: "Time", unit: "years"),
+      ],
+    ),
+  ),
+  Formula(
+    title: "Standard Deviation: σ = √(Σ(x-μ)²/N)",
+    category: "MATH",
+    subcategory: "Statistics",
+    inputs: ["x1", "x2", "x3", "x4", "x5", "mean"],
+    evaluate: (v) {
+      final mean = v[5];
+      double sumSq = 0;
+      for (var i = 0; i < 5; i++) {
+        final diff = v[i] - mean;
+        sumSq += diff * diff;
+      }
+      return FormulaResult.success(MathOps.safeSqrt(sumSq / 5));
+    },
+    info: const FormulaInfo(
+      description: "Standard deviation measures how spread out values are from their mean. Larger σ means more variability.",
+      realWorldUses: "Used in quality control (Six Sigma), finance (stock volatility), education (grading curves), and experimental error analysis.",
+      history: "Introduced by Karl Pearson in 1893-1894 as the standard measure of dispersion in biostatistics.",
+      variables: [
+        FormulaVariable(symbol: "x₁..x₅", name: "Data values", unit: ""),
+        FormulaVariable(symbol: "μ", name: "Mean", unit: ""),
+        FormulaVariable(symbol: "σ", name: "Standard deviation", unit: ""),
+      ],
+    ),
+  ),
+  Formula(
+    title: "Circular Motion: F = mv²/r",
+    category: "PHYSICS",
+    subcategory: "Mechanics",
+    inputs: ["Mass (kg)", "Velocity (m/s)", "Radius (m)"],
+    evaluate: (v) {
+      if (v[2] == 0) return FormulaResult.error('Radius cannot be zero');
+      return FormulaResult.success(v[0] * v[1] * v[1] / v[2]);
+    },
+    info: const FormulaInfo(
+      description: "Centripetal force keeps an object moving in a circle. It always points toward the center of the circular path.",
+      realWorldUses: "Used in roller coaster loop design, vehicle cornering limits, centrifuge separation, satellite orbit mechanics, and banking of roads.",
+      history: "Christiaan Huygens derived centripetal force in 1673, published in 'Horologium Oscillatorium', before Newton formalized circular motion.",
+      variables: [
+        FormulaVariable(symbol: "F", name: "Centripetal force", unit: "N"),
+        FormulaVariable(symbol: "m", name: "Mass", unit: "kg"),
+        FormulaVariable(symbol: "v", name: "Tangential velocity", unit: "m/s"),
+        FormulaVariable(symbol: "r", name: "Radius of path", unit: "m"),
+      ],
+    ),
+  ),
+  Formula(
+    title: "Gravitational Force: F = G·m1·m2/r²",
+    category: "PHYSICS",
+    subcategory: "Mechanics",
+    inputs: ["m1 (kg)", "m2 (kg)", "r (m)"],
+    evaluate: (v) {
+      if (v[2] == 0) return FormulaResult.error('Distance cannot be zero');
+      return FormulaResult.success(6.674e-11 * v[0] * v[1] / (v[2] * v[2]));
+    },
+    info: const FormulaInfo(
+      description: "Newton's law of universal gravitation: every mass attracts every other mass with force proportional to their masses and inversely proportional to distance squared.",
+      realWorldUses: "Used in planetary orbit calculation, satellite launch trajectories, asteroid deflection planning, and weighing Earth's mass.",
+      history: "Published by Isaac Newton in 'Principia Mathematica' (1687). The gravitational constant G was measured by Henry Cavendish in 1798.",
+      variables: [
+        FormulaVariable(symbol: "F", name: "Gravitational force", unit: "N"),
+        FormulaVariable(symbol: "G", name: "Gravitational constant", unit: "6.674×10⁻¹¹ N·m²/kg²"),
+        FormulaVariable(symbol: "m1", name: "Mass 1", unit: "kg"),
+        FormulaVariable(symbol: "m2", name: "Mass 2", unit: "kg"),
+        FormulaVariable(symbol: "r", name: "Distance between centers", unit: "m"),
+      ],
+    ),
+  ),
+  Formula(
+    title: "Hooke's Law: F = kx",
+    category: "PHYSICS",
+    subcategory: "Mechanics",
+    inputs: ["Spring constant k (N/m)", "Displacement x (m)"],
+    evaluate: (v) => FormulaResult.success(v[0] * v[1]),
+    info: const FormulaInfo(
+      description: "The force needed to extend or compress a spring is proportional to the displacement. The negative restoring direction is implicit.",
+      realWorldUses: "Used in suspension design, watch springs, trampoline engineering, force sensors, and material elasticity testing.",
+      history: "Robert Hooke announced it in 1676 as 'ut tensio, sic vis' (as the extension, so the force) and published it in 1678.",
+      variables: [
+        FormulaVariable(symbol: "F", name: "Restoring force", unit: "N"),
+        FormulaVariable(symbol: "k", name: "Spring constant", unit: "N/m"),
+        FormulaVariable(symbol: "x", name: "Displacement from equilibrium", unit: "m"),
+      ],
+    ),
+  ),
+  Formula(
+    title: "Simple Pendulum: T = 2π√(L/g)",
+    category: "PHYSICS",
+    subcategory: "Mechanics",
+    inputs: ["Length L (m)", "Gravity g (m/s²)"],
+    evaluate: (v) {
+      if (v[1] == 0) return FormulaResult.error('Gravity cannot be zero');
+      if (v[0] < 0) return FormulaResult.error('Length cannot be negative');
+      return FormulaResult.success(2 * pi * MathOps.safeSqrt(v[0] / v[1]));
+    },
+    info: const FormulaInfo(
+      description: "The period of a simple pendulum for small oscillations depends only on its length and local gravity, not on mass or amplitude.",
+      realWorldUses: "Used in pendulum clocks, seismometers, gravimeters, and demonstrating simple harmonic motion in physics labs.",
+      history: "Galileo discovered isochronism (c. 1602). Christiaan Huygens built the first pendulum clock in 1656 and derived the formula.",
+      variables: [
+        FormulaVariable(symbol: "T", name: "Period", unit: "s"),
+        FormulaVariable(symbol: "L", name: "Pendulum length", unit: "m"),
+        FormulaVariable(symbol: "g", name: "Gravitational acceleration", unit: "m/s²"),
+      ],
+    ),
+  ),
+  Formula(
+    title: "Capacitance: C = Q/V",
+    category: "PHYSICS",
+    subcategory: "Electricity",
+    inputs: ["Charge Q (C)", "Voltage V (V)"],
+    evaluate: (v) {
+      if (v[1] == 0) return FormulaResult.error('Voltage cannot be zero');
+      return FormulaResult.success(v[0] / v[1]);
+    },
+    info: const FormulaInfo(
+      description: "Capacitance is the amount of electric charge stored per unit of potential difference across a capacitor.",
+      realWorldUses: "Used in power supply filtering, touchscreens, DRAM memory cells, camera flash circuits, and signal coupling.",
+      history: "The Leyden jar (1745) was the first capacitor. The farad unit was named after Michael Faraday in 1861.",
+      variables: [
+        FormulaVariable(symbol: "C", name: "Capacitance", unit: "F (Farads)"),
+        FormulaVariable(symbol: "Q", name: "Charge", unit: "C (Coulombs)"),
+        FormulaVariable(symbol: "V", name: "Voltage", unit: "V (Volts)"),
+      ],
+    ),
+  ),
+  Formula(
+    title: "Combined Gas Law: T₂ = P₂V₂T₁/(P₁V₁)",
+    category: "CHEMISTRY",
+    subcategory: "Gases",
+    inputs: ["P₁ (Pa)", "V₁ (L)", "T₁ (K)", "P₂ (Pa)", "V₂ (L)"],
+    evaluate: (v) {
+      if (v[0] == 0 || v[1] == 0) {
+        return FormulaResult.error('P1 and V1 cannot be zero');
+      }
+      // T2 = P2 * V2 * T1 / (P1 * V1)
+      return FormulaResult.success(v[3] * v[4] * v[2] / (v[0] * v[1]));
+    },
+    info: const FormulaInfo(
+      description: "The combined gas law relates initial and final states of a gas: P₁V₁/T₁ = P₂V₂/T₂. Useful when pressure, volume and temperature all change.",
+      realWorldUses: "Used in weather balloon ascent calculations, scuba tank pressure changes, gas compression in engines, and HVAC system design.",
+      history: "Derived from Boyle's, Charles's and Gay-Lussac's laws in the 19th century. It is the most general form of the ideal gas law.",
+      variables: [
+        FormulaVariable(symbol: "P₁", name: "Initial pressure", unit: "Pa"),
+        FormulaVariable(symbol: "V₁", name: "Initial volume", unit: "L"),
+        FormulaVariable(symbol: "T₁", name: "Initial temperature", unit: "K"),
+        FormulaVariable(symbol: "P₂", name: "Final pressure", unit: "Pa"),
+        FormulaVariable(symbol: "V₂", name: "Final volume", unit: "L"),
+        FormulaVariable(symbol: "T₂", name: "Final temperature", unit: "K"),
+      ],
+    ),
+  ),
+  Formula(
+    title: "Bernoulli's Equation: P + ½ρv² + ρgh = const",
+    category: "PHYSICS",
+    subcategory: "Matter & Fluids",
+    inputs: ["Pressure P (Pa)", "Velocity v (m/s)", "Height h (m)", "Density ρ (kg/m³)"],
+    evaluate: (v) {
+      // Returns the total head (P + ½ρv² + ρgh)
+      return FormulaResult.success(
+        v[0] + 0.5 * v[3] * v[1] * v[1] + v[3] * 9.81 * v[2],
+      );
+    },
+    info: const FormulaInfo(
+      description: "Bernoulli's principle: in a steady, incompressible flow, the sum of pressure energy, kinetic energy and potential energy per unit volume is constant along a streamline.",
+      realWorldUses: "Used in airplane wing lift, Venturi flow meters, carburetor design, pipe flow analysis, and spray atomizers.",
+      history: "Published by Daniel Bernoulli in 'Hydrodynamica' (1738). The modern form with the kinetic term was derived by Euler in 1752.",
+      variables: [
+        FormulaVariable(symbol: "P", name: "Static pressure", unit: "Pa"),
+        FormulaVariable(symbol: "ρ", name: "Fluid density", unit: "kg/m³"),
+        FormulaVariable(symbol: "v", name: "Flow velocity", unit: "m/s"),
+        FormulaVariable(symbol: "h", name: "Elevation", unit: "m"),
+        FormulaVariable(symbol: "g", name: "Gravity", unit: "m/s²"),
+      ],
+    ),
+  ),
+  Formula(
+    title: "Young's Modulus: E = σ/ε",
+    category: "PHYSICS",
+    subcategory: "Matter & Fluids",
+    inputs: ["Stress σ (Pa)", "Strain ε (dimensionless)"],
+    evaluate: (v) {
+      if (v[1] == 0) return FormulaResult.error('Strain cannot be zero');
+      return FormulaResult.success(v[0] / v[1]);
+    },
+    info: const FormulaInfo(
+      description: "Young's modulus measures the stiffness of a solid material. It is the ratio of tensile stress to tensile strain in the elastic region.",
+      realWorldUses: "Used in selecting materials for bridges, buildings, aircraft, springs, and any structural component under load.",
+      history: "Named after Thomas Young (1773-1829), who described the concept in 1807. The modulus is the foundation of solid mechanics.",
+      variables: [
+        FormulaVariable(symbol: "E", name: "Young's modulus", unit: "Pa (GPa)"),
+        FormulaVariable(symbol: "σ", name: "Tensile stress", unit: "Pa"),
+        FormulaVariable(symbol: "ε", name: "Tensile strain", unit: "dimensionless"),
+      ],
+    ),
+  ),
+  Formula(
+    title: "Thermal Conduction: Q = k·A·ΔT/d",
+    category: "PHYSICS",
+    subcategory: "Thermodynamics",
+    inputs: ["k (W/mK)", "Area A (m²)", "ΔT (K)", "Thickness d (m)"],
+    evaluate: (v) {
+      if (v[3] == 0) return FormulaResult.error('Thickness cannot be zero');
+      return FormulaResult.success(v[0] * v[1] * v[2] / v[3]);
+    },
+    info: const FormulaInfo(
+      description: "Fourier's law of heat conduction: heat transfer rate through a material is proportional to area, temperature gradient and thermal conductivity.",
+      realWorldUses: "Used in building insulation design, heat sink selection, engine cooling, refrigeration, and thermal management of electronics.",
+      history: "Formulated by Joseph Fourier in 1822 in 'Théorie analytique de la chaleur'. It underpins all heat transfer engineering.",
+      variables: [
+        FormulaVariable(symbol: "Q", name: "Heat transfer rate", unit: "W"),
+        FormulaVariable(symbol: "k", name: "Thermal conductivity", unit: "W/(m·K)"),
+        FormulaVariable(symbol: "A", name: "Cross-sectional area", unit: "m²"),
+        FormulaVariable(symbol: "ΔT", name: "Temperature difference", unit: "K"),
+        FormulaVariable(symbol: "d", name: "Thickness", unit: "m"),
+      ],
+    ),
+  ),
+  Formula(
+    title: "Lorentz Force: F = q(v×B)",
+    category: "PHYSICS",
+    subcategory: "Electromagnetism",
+    inputs: ["Charge q (C)", "Velocity v (m/s)", "Field B (T)", "Angle θ (deg)"],
+    evaluate: (v) {
+      final angleRad = v[3] * pi / 180;
+      return FormulaResult.success(v[0] * v[1] * v[2] * sin(angleRad));
+    },
+    info: const FormulaInfo(
+      description: "The Lorentz force is the force on a charged particle moving through a magnetic field. Maximum when velocity is perpendicular to the field.",
+      realWorldUses: "Used in particle accelerators, mass spectrometers, electric motors, MRI machines, and CRT displays.",
+      history: "Hendrik Lorentz derived the force law in 1895. It is a cornerstone of classical electromagnetism and special relativity.",
+      variables: [
+        FormulaVariable(symbol: "F", name: "Lorentz force", unit: "N"),
+        FormulaVariable(symbol: "q", name: "Electric charge", unit: "C"),
+        FormulaVariable(symbol: "v", name: "Velocity", unit: "m/s"),
+        FormulaVariable(symbol: "B", name: "Magnetic field", unit: "T"),
+        FormulaVariable(symbol: "θ", name: "Angle between v and B", unit: "deg"),
+      ],
+    ),
+  ),
+  Formula(
+    title: "De Broglie Wavelength: λ = h/(mv)",
+    category: "PHYSICS",
+    subcategory: "Modern Physics",
+    inputs: ["Mass m (kg)", "Velocity v (m/s)"],
+    evaluate: (v) {
+      if (v[0] == 0 || v[1] == 0) {
+        return FormulaResult.error('Mass and velocity cannot be zero');
+      }
+      // h = 6.626e-34 J·s
+      return FormulaResult.success(6.626e-34 / (v[0] * v[1]));
+    },
+    info: const FormulaInfo(
+      description: "Louis de Broglie proposed that matter has wave-like properties. The wavelength is inversely proportional to momentum.",
+      realWorldUses: "Used in electron microscopy, neutron diffraction, quantum computing, and semiconductor fabrication (lithography).",
+      history: "Proposed by Louis de Broglie in 1924 (PhD thesis). Confirmed by Davisson-Germer experiment (1927). Nobel Prize 1929.",
+      variables: [
+        FormulaVariable(symbol: "λ", name: "Wavelength", unit: "m"),
+        FormulaVariable(symbol: "h", name: "Planck's constant", unit: "6.626×10⁻³⁴ J·s"),
+        FormulaVariable(symbol: "m", name: "Mass", unit: "kg"),
+        FormulaVariable(symbol: "v", name: "Velocity", unit: "m/s"),
+      ],
+    ),
+  ),
+  Formula(
+    title: "Henderson-Hasselbalch: pH = pKa + log([A⁻]/[HA])",
+    category: "CHEMISTRY",
+    subcategory: "Energy & Acidity",
+    inputs: ["pKa", "[A⁻] (mol/L)", "[HA] (mol/L)"],
+    evaluate: (v) {
+      if (v[1] <= 0 || v[2] <= 0) {
+        return FormulaResult.error('Concentrations must be positive');
+      }
+      return FormulaResult.success(v[0] + log(v[1] / v[2]) / ln10);
+    },
+    info: const FormulaInfo(
+      description: "Calculates the pH of a buffer solution from the acid dissociation constant pKa and the ratio of conjugate base to weak acid.",
+      realWorldUses: "Used in pharmaceutical formulation, blood buffer systems, protein purification, and designing buffer solutions in labs.",
+      history: "Derived by Lawrence Henderson (1908) and Karl Hasselbalch (1916) from the acid dissociation equilibrium.",
+      variables: [
+        FormulaVariable(symbol: "pH", name: "Solution pH", unit: ""),
+        FormulaVariable(symbol: "pKa", name: "Acid dissociation constant", unit: ""),
+        FormulaVariable(symbol: "[A⁻]", name: "Conjugate base conc.", unit: "mol/L"),
+        FormulaVariable(symbol: "[HA]", name: "Weak acid conc.", unit: "mol/L"),
+      ],
+    ),
+  ),
+  Formula(
+    title: "Nernst Equation: E = E° - (RT/nF)lnQ",
+    category: "CHEMISTRY",
+    subcategory: "Electrochemistry",
+    inputs: ["E° (V)", "T (K)", "n (electrons)", "Q (reaction quotient)"],
+    evaluate: (v) {
+      if (v[2] == 0 || v[3] <= 0) {
+        return FormulaResult.error('n cannot be zero, Q must be positive');
+      }
+      // R = 8.314, F = 96485
+      return FormulaResult.success(v[0] - (8.314 * v[1] / (v[2] * 96485)) * log(v[3]));
+    },
+    info: const FormulaInfo(
+      description: "The Nernst equation relates electrode potential to standard potential, temperature and reaction quotient. Fundamental to electrochemistry.",
+      realWorldUses: "Used in battery voltage calculation, pH electrodes, corrosion prediction, fuel cells, and electroplating process control.",
+      history: "Derived by Walther Nernst in 1887. It extended thermodynamics to electrochemical cells and earned him the Nobel Prize (1920).",
+      variables: [
+        FormulaVariable(symbol: "E", name: "Cell potential", unit: "V"),
+        FormulaVariable(symbol: "E°", name: "Standard potential", unit: "V"),
+        FormulaVariable(symbol: "R", name: "Gas constant", unit: "8.314 J/(mol·K)"),
+        FormulaVariable(symbol: "T", name: "Temperature", unit: "K"),
+        FormulaVariable(symbol: "n", name: "Electrons transferred", unit: ""),
+        FormulaVariable(symbol: "F", name: "Faraday constant", unit: "96485 C/mol"),
+        FormulaVariable(symbol: "Q", name: "Reaction quotient", unit: ""),
+      ],
+    ),
+  ),
+  Formula(
+    title: "Arrhenius: k = A·e^(-Ea/RT)",
+    category: "CHEMISTRY",
+    subcategory: "Kinetics",
+    inputs: ["A (pre-exp)", "Ea (J/mol)", "T (K)"],
+    evaluate: (v) {
+      if (v[2] <= 0) return FormulaResult.error('Temperature must be positive');
+      return FormulaResult.success(v[0] * exp(-v[1] / (8.314 * v[2])));
+    },
+    info: const FormulaInfo(
+      description: "The Arrhenius equation gives the temperature dependence of reaction rate constants. Higher temperature or lower activation energy means faster reactions.",
+      realWorldUses: "Used in chemical reactor design, food shelf-life prediction, drug stability studies, and catalyst optimization.",
+      history: "Proposed by Svante Arrhenius in 1889. It became the foundation of chemical kinetics and reaction engineering.",
+      variables: [
+        FormulaVariable(symbol: "k", name: "Rate constant", unit: "varies"),
+        FormulaVariable(symbol: "A", name: "Pre-exponential factor", unit: "varies"),
+        FormulaVariable(symbol: "Ea", name: "Activation energy", unit: "J/mol"),
+        FormulaVariable(symbol: "R", name: "Gas constant", unit: "8.314 J/(mol·K)"),
+        FormulaVariable(symbol: "T", name: "Temperature", unit: "K"),
+      ],
+    ),
+  ),
+  Formula(
+    title: "Beer-Lambert: A = εcl",
+    category: "CHEMISTRY",
+    subcategory: "Spectroscopy",
+    inputs: ["ε (L/mol·cm)", "c (mol/L)", "l (cm)"],
+    evaluate: (v) => FormulaResult.success(v[0] * v[1] * v[2]),
+    info: const FormulaInfo(
+      description: "Beer-Lambert law relates absorbance of light to concentration of a solution. Absorbance is directly proportional to concentration and path length.",
+      realWorldUses: "Used in UV-Vis spectrophotometry, water quality testing, DNA quantification, pharmaceutical assay, and colorimetry.",
+      history: "August Beer (1852) and Johann Lambert (1760) combined their laws. It is the basis of all quantitative spectrophotometry.",
+      variables: [
+        FormulaVariable(symbol: "A", name: "Absorbance", unit: "dimensionless"),
+        FormulaVariable(symbol: "ε", name: "Molar absorptivity", unit: "L/(mol·cm)"),
+        FormulaVariable(symbol: "c", name: "Concentration", unit: "mol/L"),
+        FormulaVariable(symbol: "l", name: "Path length", unit: "cm"),
+      ],
+    ),
+  ),
+  Formula(
+    title: "Reynolds Number: Re = ρvD/μ",
+    category: "PHYSICS",
+    subcategory: "Matter & Fluids",
+    inputs: ["Density ρ (kg/m³)", "Velocity v (m/s)", "Diameter D (m)", "Viscosity μ (Pa·s)"],
+    evaluate: (v) {
+      if (v[3] == 0) return FormulaResult.error('Viscosity cannot be zero');
+      return FormulaResult.success(v[0] * v[1] * v[2] / v[3]);
+    },
+    info: const FormulaInfo(
+      description: "Reynolds number predicts flow regime: laminar (Re<2300), transitional, or turbulent (Re>4000). It is the ratio of inertial to viscous forces.",
+      realWorldUses: "Used in pipe flow design, aircraft aerodynamics, blood flow analysis, chemical reactor design, and naval architecture.",
+      history: "Introduced by Osborne Reynolds in 1883 through his famous dye experiment in pipe flow.",
+      variables: [
+        FormulaVariable(symbol: "Re", name: "Reynolds number", unit: "dimensionless"),
+        FormulaVariable(symbol: "ρ", name: "Fluid density", unit: "kg/m³"),
+        FormulaVariable(symbol: "v", name: "Flow velocity", unit: "m/s"),
+        FormulaVariable(symbol: "D", name: "Characteristic length", unit: "m"),
+        FormulaVariable(symbol: "μ", name: "Dynamic viscosity", unit: "Pa·s"),
+      ],
+    ),
+  ),
+  Formula(
+    title: "Torque: τ = r × F",
+    category: "PHYSICS",
+    subcategory: "Mechanics",
+    inputs: ["Force F (N)", "Lever arm r (m)", "Angle θ (deg)"],
+    evaluate: (v) {
+      final angleRad = v[2] * pi / 180;
+      return FormulaResult.success(v[0] * v[1] * sin(angleRad));
+    },
+    info: const FormulaInfo(
+      description: "Torque is the rotational equivalent of force. Maximum torque occurs when force is perpendicular to the lever arm.",
+      realWorldUses: "Used in engine output (Nm), bolt tightening (torque wrenches), motor design, robotics joints, and bicycle drivetrains.",
+      history: "The concept of torque was developed by Archimedes (lever principle, c. 260 BCE) and formalized by Varignon in 1687.",
+      variables: [
+        FormulaVariable(symbol: "τ", name: "Torque", unit: "N·m"),
+        FormulaVariable(symbol: "r", name: "Lever arm", unit: "m"),
+        FormulaVariable(symbol: "F", name: "Applied force", unit: "N"),
+        FormulaVariable(symbol: "θ", name: "Angle between r and F", unit: "deg"),
+      ],
+    ),
+  ),
+  Formula(
+    title: "Coulomb's Law: F = k·q1·q2/r²",
+    category: "PHYSICS",
+    subcategory: "Electromagnetism",
+    inputs: ["q1 (C)", "q2 (C)", "r (m)"],
+    evaluate: (v) {
+      if (v[2] == 0) return FormulaResult.error('Distance cannot be zero');
+      // k = 8.988e9 N·m²/C²
+      return FormulaResult.success(8.988e9 * v[0] * v[1] / (v[2] * v[2]));
+    },
+    info: const FormulaInfo(
+      description: "Coulomb's law gives the electrostatic force between two point charges. Like charges repel, opposite charges attract.",
+      realWorldUses: "Used in capacitor design, electrostatic precipitators, particle accelerators, and molecular bonding analysis.",
+      history: "Charles-Augustin de Coulomb published it in 1785 after experiments with a torsion balance. It mirrors Newton's gravitation.",
+      variables: [
+        FormulaVariable(symbol: "F", name: "Electrostatic force", unit: "N"),
+        FormulaVariable(symbol: "k", name: "Coulomb's constant", unit: "8.988×10⁹ N·m²/C²"),
+        FormulaVariable(symbol: "q1", name: "Charge 1", unit: "C"),
+        FormulaVariable(symbol: "q2", name: "Charge 2", unit: "C"),
+        FormulaVariable(symbol: "r", name: "Distance between charges", unit: "m"),
+      ],
+    ),
+  ),
+  Formula(
+    title: "Stefan-Boltzmann: P = εσAT⁴",
+    category: "PHYSICS",
+    subcategory: "Thermodynamics",
+    inputs: ["Emissivity ε", "Area A (m²)", "Temp T (K)"],
+    evaluate: (v) {
+      // σ = 5.670e-8 W/(m²·K⁴)
+      return FormulaResult.success(v[0] * 5.670e-8 * v[1] * pow(v[2], 4));
+    },
+    info: const FormulaInfo(
+      description: "Stefan-Boltzmann law: total radiated power from a black body is proportional to the fourth power of absolute temperature.",
+      realWorldUses: "Used in spacecraft thermal design, furnace calculations, infrared thermometry, and climate modeling (Earth's energy balance).",
+      history: "Josef Stefan (1879) derived it experimentally; Ludwig Boltzmann (1884) derived it from thermodynamics.",
+      variables: [
+        FormulaVariable(symbol: "P", name: "Radiated power", unit: "W"),
+        FormulaVariable(symbol: "ε", name: "Emissivity", unit: "0-1"),
+        FormulaVariable(symbol: "σ", name: "Stefan-Boltzmann constant", unit: "5.670×10⁻⁸ W/(m²·K⁴)"),
+        FormulaVariable(symbol: "A", name: "Surface area", unit: "m²"),
+        FormulaVariable(symbol: "T", name: "Absolute temperature", unit: "K"),
+      ],
+    ),
+  ),
 ];
 
 /// Format number for display

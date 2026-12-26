@@ -310,6 +310,8 @@ class _FormulaInfoSection extends StatelessWidget {
           key: ValueKey(formula),
           info: info,
           primaryColor: primary,
+          equation: formula.equation,
+          title: formula.name,
         );
       },
     );

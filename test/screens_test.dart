@@ -301,15 +301,21 @@ void main() {
       ),
     );
 
-    expect(find.text('Description'), findsOneWidget);
+    expect(find.text('DESCRIPTION'), findsOneWidget);
+    expect(find.text('Sample description'), findsOneWidget);
+    expect(find.text('REAL WORLD USES'), findsOneWidget);
+    expect(find.text('Sample use'), findsOneWidget);
     await tester.tap(find.text('VARIABLES'));
     await tester.pumpAndSettle();
     expect(find.text('x'), findsOneWidget);
     expect(find.text('Distance'), findsOneWidget);
+    expect(find.text('Unit: m'), findsOneWidget);
+    expect(find.text('COPY ALL'), findsOneWidget);
 
     await tester.tap(find.text('HISTORY'));
     await tester.pumpAndSettle();
-    expect(find.text('Origin & Discovery'), findsOneWidget);
+    expect(find.text('ORIGIN & DISCOVERY'), findsOneWidget);
     expect(find.text('Sample history'), findsOneWidget);
+    expect(find.text('FORMULA AT A GLANCE'), findsNothing); // equation not passed
   });
 }
