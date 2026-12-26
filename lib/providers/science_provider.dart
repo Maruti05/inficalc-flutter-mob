@@ -20,6 +20,26 @@ class ScienceProvider with ChangeNotifier {
     };
   }
 
+  /// Category → subcategory → formulas, in declaration order. New formulas
+  /// added with a `subcategory` appear automatically.
+  static final Map<String, Map<String, List<Formula>>> _bySubcategory =
+      _buildSubcategoryCache();
+
+  static Map<String, Map<String, List<Formula>>> _buildSubcategoryCache() {
+    final result = <String, Map<String, List<Formula>>>{};
+    for (final formula in allFormulas) {
+      final subs = result.putIfAbsent(formula.category, () => {});
+      (subs[formula.subcategory] ??= []).add(formula);
+    }
+    return {
+      for (final category in result.entries)
+        category.key: {
+          for (final sub in category.value.entries)
+            sub.key: List<Formula>.unmodifiable(sub.value),
+        },
+    };
+  }
+
   // Current data state
   List<String> _inputs = List.filled(6, '0');
   String _result = '0';
@@ -36,6 +56,16 @@ class ScienceProvider with ChangeNotifier {
 
   List<Formula> getFormulasByCategory(String category) {
     return _formulasByCategory[category] ?? const <Formula>[];
+  }
+
+  List<String> getSubcategories(String category) {
+    return List<String>.unmodifiable(
+      _bySubcategory[category]?.keys ?? const <String>[],
+    );
+  }
+
+  List<Formula> getFormulasBySubcategory(String category, String subcategory) {
+    return _bySubcategory[category]?[subcategory] ?? const <Formula>[];
   }
 
   /// Reset state when switching to a different category tab

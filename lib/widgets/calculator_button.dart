@@ -142,18 +142,30 @@ class CalculatorButton extends StatelessWidget {
       fontSize = 12;
     }
 
+    // Keys are opaque fills, like the native iOS calculator. Twenty glass
+    // backdrop samples per frame were the main raster cost on Android GLES;
+    // the display and tab bar keep true glass.
+    final Color fill = switch (kind) {
+      _ButtonKind.action || _ButtonKind.equals => tint!,
+      _ =>
+        tint == null
+            ? colorScheme.surfaceContainerHigh
+            : Color.alphaBlend(
+                tint.withValues(alpha: 0.18),
+                colorScheme.surfaceContainerHigh,
+              ),
+    };
+
     return GlassButton.custom(
       onTap: () => _onTap(context),
       style: style,
-      surfaceStyle: runtime.solidFallback ? GlassSurfaceStyle.solid : null,
+      surfaceStyle: GlassSurfaceStyle.solid,
       tintColor: tint,
-      color: context.isSolidRendering ? tint : null,
+      color: fill,
       shape: const LiquidRoundedSuperellipse(borderRadius: 16),
       width: double.infinity,
       height: double.infinity,
       label: label,
-      quality: context.optionalControlQuality,
-      stretch: runtime.reduceMotion ? 0 : 0.22,
       interactionScale: runtime.reduceMotion ? 1.0 : 1.04,
       child: Center(
         child: Text(

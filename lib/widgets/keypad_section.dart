@@ -74,56 +74,58 @@ class _KeypadSectionState extends State<KeypadSection> {
       builder: (context, flexValue, child) {
         return Expanded(flex: (flexValue * 10).toInt(), child: child!);
       },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        child: Column(
-          children: [
-            AnimatedSwitcher(
-              duration: reduceMotion
-                  ? Duration.zero
-                  : const Duration(milliseconds: 400),
-              transitionBuilder: (child, animation) {
-                return SizeTransition(
-                  sizeFactor: animation,
-                  axis: Axis.vertical,
-                  child: FadeTransition(opacity: animation, child: child),
-                );
-              },
-              child: widget.isScientific
-                  ? Padding(
-                      key: const ValueKey('selector'),
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: _buildCategorySelector(),
-                    )
-                  : const SizedBox.shrink(key: ValueKey('none')),
-            ),
-            Expanded(
-              child: AnimatedSwitcher(
-                duration: switchDuration,
-                switchInCurve: Curves.easeOutBack,
-                switchOutCurve: Curves.easeInCubic,
+      child: RepaintBoundary(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          child: Column(
+            children: [
+              AnimatedSwitcher(
+                duration: reduceMotion
+                    ? Duration.zero
+                    : const Duration(milliseconds: 400),
                 transitionBuilder: (child, animation) {
-                  if (reduceMotion) return child;
-                  return FadeTransition(
-                    opacity: animation,
-                    child: ScaleTransition(
-                      scale: Tween<double>(
-                        begin: 0.92,
-                        end: 1.0,
-                      ).animate(animation),
-                      child: child,
-                    ),
+                  return SizeTransition(
+                    sizeFactor: animation,
+                    axis: Axis.vertical,
+                    child: FadeTransition(opacity: animation, child: child),
                   );
                 },
                 child: widget.isScientific
-                    ? _buildScientificKeypad(
-                        reduceMotion,
-                        key: const ValueKey('scientific'),
+                    ? Padding(
+                        key: const ValueKey('selector'),
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: _buildCategorySelector(),
                       )
-                    : _buildStandardKeypad(key: const ValueKey('standard')),
+                    : const SizedBox.shrink(key: ValueKey('none')),
               ),
-            ),
-          ],
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: switchDuration,
+                  switchInCurve: Curves.easeOutBack,
+                  switchOutCurve: Curves.easeInCubic,
+                  transitionBuilder: (child, animation) {
+                    if (reduceMotion) return child;
+                    return FadeTransition(
+                      opacity: animation,
+                      child: ScaleTransition(
+                        scale: Tween<double>(
+                          begin: 0.92,
+                          end: 1.0,
+                        ).animate(animation),
+                        child: child,
+                      ),
+                    );
+                  },
+                  child: widget.isScientific
+                      ? _buildScientificKeypad(
+                          reduceMotion,
+                          key: const ValueKey('scientific'),
+                        )
+                      : _buildStandardKeypad(key: const ValueKey('standard')),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

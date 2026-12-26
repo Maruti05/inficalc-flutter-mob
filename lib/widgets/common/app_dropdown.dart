@@ -28,6 +28,8 @@ class AppDropdown<T> extends StatelessWidget {
     this.buttonWidth,
     this.icon,
     this.iconOf,
+    this.subtitleOf,
+    this.subtitleStyle,
     this.semanticLabel,
     this.useRootOverlay = true,
     this.expanded = false,
@@ -36,6 +38,10 @@ class AppDropdown<T> extends StatelessWidget {
   final T value;
   final List<T> items;
   final String Function(T) labelOf;
+
+  /// Optional secondary line shown under each menu row (not on the trigger).
+  final String? Function(T)? subtitleOf;
+  final TextStyle? subtitleStyle;
   final ValueChanged<T>? onChanged;
   final TextStyle? style;
   final Color? iconColor;
@@ -77,6 +83,13 @@ class AppDropdown<T> extends StatelessWidget {
         for (final item in items)
           GlassMenuItem(
             title: labelOf(item),
+            subtitle: subtitleOf?.call(item),
+            subtitleStyle:
+                subtitleStyle ??
+                CosmicTypography.robotoMono.copyWith(
+                  fontSize: 11,
+                  color: colorScheme.onSurfaceVariant,
+                ),
             icon: iconOf != null
                 ? Icon(
                     iconOf!(item),

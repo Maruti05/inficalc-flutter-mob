@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -181,6 +183,12 @@ class _MainEntryScreenState extends State<MainEntryScreen> {
             popoverLabel: 'Science',
             height: design.tabBarHeight,
             verticalPadding: design.tabBarVerticalPadding,
+            // Keeps the pill clear of the gesture-navigation zone so every
+            // label is tappable on gesture-nav devices.
+            bottomInset: math.max(
+              MediaQuery.viewPaddingOf(context).bottom,
+              20.0,
+            ),
           ),
         ),
       ],

@@ -232,9 +232,9 @@ void main() {
       expect(config.enablePremiumLensWarp, isFalse);
       expect(config.enableHighQualityMasking, isFalse);
       expect(config.enableDynamicLighting, isFalse);
-      expect(config.controlQuality, GlassQuality.standard);
-      expect(config.tabBarIndicatorQuality, GlassQuality.standard);
-      expect(config.tabBarBackgroundQuality, GlassQuality.standard);
+      expect(config.controlQuality, GlassQuality.minimal);
+      expect(config.tabBarIndicatorQuality, GlassQuality.minimal);
+      expect(config.tabBarBackgroundQuality, GlassQuality.minimal);
       expect(config.warmupPremiumThresholdMs, 20.0);
       expect(config.effectiveTargetFrameMs(120), 8);
 

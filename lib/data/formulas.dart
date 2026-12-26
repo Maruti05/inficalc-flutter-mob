@@ -153,6 +153,9 @@ class FormulaInfo {
 class Formula {
   final String title;
   final String category;
+
+  /// Sub-group inside [category] (for example "Mechanics" under PHYSICS).
+  final String subcategory;
   final List<String> inputs;
   final FormulaResult Function(List<double> vars) evaluate;
   final List<void Function(List<double>, FormulaResult)>? validators;
@@ -161,11 +164,24 @@ class Formula {
   Formula({
     required this.title,
     required this.category,
+    required this.subcategory,
     required this.inputs,
     required this.evaluate,
     this.validators,
     this.info,
   });
+
+  /// Short display name, the title before the first colon.
+  String get name {
+    final colon = title.indexOf(':');
+    return colon < 0 ? title : title.substring(0, colon).trim();
+  }
+
+  /// Equation shown beneath the name, or null when the title has none.
+  String? get equation {
+    final colon = title.indexOf(':');
+    return colon < 0 ? null : title.substring(colon + 1).trim();
+  }
 
   /// Evaluates the formula with full error handling
   FormulaResult evaluateSafe(List<double> vars) {
@@ -196,6 +212,7 @@ final List<Formula> allFormulas = [
   Formula(
     title: "Force: F = m × a",
     category: "PHYSICS",
+    subcategory: "Mechanics",
     inputs: ["Mass (kg)", "Accel (m/s²)"],
     evaluate: (v) => FormulaResult.success(v[0] * v[1]),
     info: const FormulaInfo(
@@ -212,6 +229,7 @@ final List<Formula> allFormulas = [
   Formula(
     title: "Kinematics: v = √(u² + 2as)",
     category: "PHYSICS",
+    subcategory: "Mechanics",
     inputs: ["u (m/s)", "a (m/s²)", "s (m)"],
     evaluate: (v) {
       double result = v[0] * v[0] + 2 * v[1] * v[2];
@@ -233,6 +251,7 @@ final List<Formula> allFormulas = [
   Formula(
     title: "Weight: W = m × g",
     category: "PHYSICS",
+    subcategory: "Mechanics",
     inputs: ["Mass (kg)", "Gravity (m/s²)"],
     evaluate: (v) => FormulaResult.success(v[0] * v[1]),
     info: const FormulaInfo(
@@ -253,6 +272,7 @@ final List<Formula> allFormulas = [
   Formula(
     title: "Work Done: W = F × d",
     category: "PHYSICS",
+    subcategory: "Mechanics",
     inputs: ["Force (N)", "Dist (m)"],
     evaluate: (v) => FormulaResult.success(v[0] * v[1]),
     info: const FormulaInfo(
@@ -269,6 +289,7 @@ final List<Formula> allFormulas = [
   Formula(
     title: "Power: P = W / t",
     category: "PHYSICS",
+    subcategory: "Mechanics",
     inputs: ["Work (J)", "Time (s)"],
     evaluate: (v) {
       if (v[1] == 0) return FormulaResult.error('Time cannot be zero');
@@ -288,6 +309,7 @@ final List<Formula> allFormulas = [
   Formula(
     title: "Momentum: p = m × v",
     category: "PHYSICS",
+    subcategory: "Mechanics",
     inputs: ["Mass (kg)", "Veloc (m/s)"],
     evaluate: (v) => FormulaResult.success(v[0] * v[1]),
     info: const FormulaInfo(
@@ -304,6 +326,7 @@ final List<Formula> allFormulas = [
   Formula(
     title: "Ohm's Law: V = I × R",
     category: "PHYSICS",
+    subcategory: "Electricity",
     inputs: ["Current (A)", "Resist (Ω)"],
     evaluate: (v) => FormulaResult.success(v[0] * v[1]),
     info: const FormulaInfo(
@@ -320,6 +343,7 @@ final List<Formula> allFormulas = [
   Formula(
     title: "Pressure: P = F / A",
     category: "PHYSICS",
+    subcategory: "Matter & Fluids",
     inputs: ["Force (N)", "Area (m²)"],
     evaluate: (v) {
       if (v[1] == 0) return FormulaResult.error('Area cannot be zero');
@@ -339,6 +363,7 @@ final List<Formula> allFormulas = [
   Formula(
     title: "Density: ρ = m / V",
     category: "PHYSICS",
+    subcategory: "Matter & Fluids",
     inputs: ["Mass (kg)", "Vol (m³)"],
     evaluate: (v) {
       if (v[1] == 0) return FormulaResult.error('Volume cannot be zero');
@@ -358,6 +383,7 @@ final List<Formula> allFormulas = [
   Formula(
     title: "Speed: s = d / t",
     category: "PHYSICS",
+    subcategory: "Mechanics",
     inputs: ["Dist (m)", "Time (s)"],
     evaluate: (v) {
       if (v[1] == 0) return FormulaResult.error('Time cannot be zero');
@@ -377,6 +403,7 @@ final List<Formula> allFormulas = [
   Formula(
     title: "Kinetic Energy: KE = ½mv²",
     category: "PHYSICS",
+    subcategory: "Mechanics",
     inputs: ["Mass (kg)", "Veloc (m/s)"],
     evaluate: (v) => FormulaResult.success(0.5 * v[0] * v[1] * v[1]),
     info: const FormulaInfo(
@@ -393,6 +420,7 @@ final List<Formula> allFormulas = [
   Formula(
     title: "Potential Energy: PE = mgh",
     category: "PHYSICS",
+    subcategory: "Mechanics",
     inputs: ["Mass (kg)", "Gravity (m/s²)", "Height (m)"],
     evaluate: (v) => FormulaResult.success(v[0] * v[1] * v[2]),
     info: const FormulaInfo(
@@ -410,6 +438,7 @@ final List<Formula> allFormulas = [
   Formula(
     title: "Electric Power: P = V² / R",
     category: "PHYSICS",
+    subcategory: "Electricity",
     inputs: ["Voltage (V)", "Resist (Ω)"],
     evaluate: (v) {
       if (v[1] == 0) return FormulaResult.error('Resistance cannot be zero');
@@ -431,6 +460,7 @@ final List<Formula> allFormulas = [
   Formula(
     title: "Ideal Gas: P = nRT / V",
     category: "CHEMISTRY",
+    subcategory: "Gases",
     inputs: ["n (mol)", "T (K)", "V (m³)"],
     evaluate: (v) {
       if (v[2] == 0) return FormulaResult.error('Volume cannot be zero');
@@ -458,6 +488,7 @@ final List<Formula> allFormulas = [
   Formula(
     title: "Molarity: M = n / V",
     category: "CHEMISTRY",
+    subcategory: "Solutions",
     inputs: ["Moles (mol)", "Vol (L)"],
     evaluate: (v) {
       if (v[1] == 0) return FormulaResult.error('Volume cannot be zero');
@@ -477,6 +508,7 @@ final List<Formula> allFormulas = [
   Formula(
     title: "Moles: n = m / M",
     category: "CHEMISTRY",
+    subcategory: "Solutions",
     inputs: ["Mass (g)", "Molar Mass (g/mol)"],
     evaluate: (v) {
       if (v[1] == 0) return FormulaResult.error('Molar mass cannot be zero');
@@ -496,6 +528,7 @@ final List<Formula> allFormulas = [
   Formula(
     title: "pH: pH = -log[H⁺]",
     category: "CHEMISTRY",
+    subcategory: "Energy & Acidity",
     inputs: ["[H⁺] (mol/L)"],
     evaluate: (v) {
       if (v[0] <= 0) {
@@ -524,6 +557,7 @@ final List<Formula> allFormulas = [
   Formula(
     title: "Enthalpy: Q = mcΔT",
     category: "CHEMISTRY",
+    subcategory: "Energy & Acidity",
     inputs: ["Mass (g)", "SpecHeat (J/gK)", "ΔT (K)"],
     evaluate: (v) => FormulaResult.success(v[0] * v[1] * v[2]),
     info: const FormulaInfo(
@@ -541,6 +575,7 @@ final List<Formula> allFormulas = [
   Formula(
     title: "Charles's Law: V₂ = V₁T₂ / T₁",
     category: "CHEMISTRY",
+    subcategory: "Gases",
     inputs: ["V₁", "T₁ (K)", "T₂ (K)"],
     evaluate: (v) {
       if (v[1] == 0) {
@@ -566,6 +601,7 @@ final List<Formula> allFormulas = [
   Formula(
     title: "Boyle's Law: P₂ = P₁V₁ / V₂",
     category: "CHEMISTRY",
+    subcategory: "Gases",
     inputs: ["P₁", "V₁", "V₂"],
     evaluate: (v) {
       if (v[2] == 0) return FormulaResult.error('Final volume cannot be zero');
@@ -588,6 +624,7 @@ final List<Formula> allFormulas = [
   Formula(
     title: "Distance: √((x₂-x₁)² + (y₂-y₁)²)",
     category: "MATH",
+    subcategory: "Geometry",
     inputs: ["x1", "y1", "x2", "y2"],
     evaluate: (v) {
       double dx = v[2] - v[0];
@@ -615,6 +652,7 @@ final List<Formula> allFormulas = [
   Formula(
     title: "Line Slope: (y₂-y₁) / (x₂-x₁)",
     category: "MATH",
+    subcategory: "Geometry",
     inputs: ["x1", "y1", "x2", "y2"],
     evaluate: (v) {
       double dx = v[2] - v[0];
@@ -637,6 +675,7 @@ final List<Formula> allFormulas = [
   Formula(
     title: "Midpoint: ((x₁+x₂)/2, (y₁+y₂)/2)",
     category: "MATH",
+    subcategory: "Geometry",
     inputs: ["x1", "y1", "x2", "y2"],
     evaluate: (v) {
       double mx = (v[0] + v[2]) / 2;
@@ -663,6 +702,7 @@ final List<Formula> allFormulas = [
   Formula(
     title: "Quadratic Pos Root",
     category: "MATH",
+    subcategory: "Algebra",
     inputs: ["a", "b", "c"],
     evaluate: (v) {
       if (v[0] == 0) {
@@ -690,6 +730,7 @@ final List<Formula> allFormulas = [
   Formula(
     title: "Quadratic Neg Root",
     category: "MATH",
+    subcategory: "Algebra",
     inputs: ["a", "b", "c"],
     evaluate: (v) {
       if (v[0] == 0) {
@@ -717,6 +758,7 @@ final List<Formula> allFormulas = [
   Formula(
     title: "Circle Area: A = π × r²",
     category: "MATH",
+    subcategory: "Geometry",
     inputs: ["Radius (r)"],
     evaluate: (v) {
       if (v[0] < 0) return FormulaResult.error('Radius cannot be negative');
@@ -736,6 +778,7 @@ final List<Formula> allFormulas = [
   Formula(
     title: "Combinations: nCr",
     category: "MATH",
+    subcategory: "Combinatorics",
     inputs: ["n", "r"],
     evaluate: (v) {
       int n = v[0].floor();
@@ -766,6 +809,7 @@ final List<Formula> allFormulas = [
   Formula(
     title: "Permutations: nPr",
     category: "MATH",
+    subcategory: "Combinatorics",
     inputs: ["n", "r"],
     evaluate: (v) {
       int n = v[0].floor();
@@ -794,6 +838,7 @@ final List<Formula> allFormulas = [
   Formula(
     title: "Hypotenuse: c = √(a² + b²)",
     category: "MATH",
+    subcategory: "Geometry",
     inputs: ["a", "b"],
     evaluate: (v) =>
         FormulaResult.success(MathOps.safeSqrt(v[0] * v[0] + v[1] * v[1])),
@@ -813,6 +858,7 @@ final List<Formula> allFormulas = [
   Formula(
     title: "Vector Cross Mag: |a||b|sin(θ)",
     category: "MATH",
+    subcategory: "Vectors & Matrices",
     inputs: ["|a|", "|b|", "θ (deg)"],
     evaluate: (v) {
       double angleRad = v[2] * pi / 180;
@@ -836,6 +882,7 @@ final List<Formula> allFormulas = [
   Formula(
     title: "Dot Product: a · b",
     category: "MATH",
+    subcategory: "Vectors & Matrices",
     inputs: ["a1", "a2", "a3", "b1", "b2", "b3"],
     evaluate: (v) =>
         FormulaResult.success(v[0] * v[3] + v[1] * v[4] + v[2] * v[5]),
@@ -853,6 +900,7 @@ final List<Formula> allFormulas = [
   Formula(
     title: "2x2 Determinant: |A| = ad - bc",
     category: "MATH",
+    subcategory: "Vectors & Matrices",
     inputs: ["a", "b", "c", "d"],
     evaluate: (v) => FormulaResult.success(v[0] * v[3] - v[1] * v[2]),
     info: const FormulaInfo(

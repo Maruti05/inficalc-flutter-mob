@@ -31,7 +31,7 @@ class GlassRuntimeData {
   /// Caps a configured quality by the adaptive engine's effective tier.
   GlassQuality capQuality(GlassQuality requested) {
     final effective = effectiveQuality;
-    return effective != null && effective.index < requested.index
+    return effective != null && effective.rank < requested.rank
         ? effective
         : requested;
   }

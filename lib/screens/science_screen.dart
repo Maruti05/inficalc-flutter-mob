@@ -6,7 +6,7 @@ import '../core/theme.dart';
 import '../data/formulas.dart';
 import '../providers/science_provider.dart';
 import '../providers/theme_provider.dart';
-import '../widgets/common/app_choice.dart';
+import '../widgets/common/app_dropdown.dart';
 import '../widgets/common/app_scaffold.dart';
 import '../widgets/common/app_section_header.dart';
 import '../widgets/common/app_surface.dart';
@@ -16,8 +16,7 @@ import '../widgets/formula_info_card.dart';
 /// Shared implementation for the Mathematics, Physics and Chemistry tabs.
 ///
 /// The screen is split into small [Selector] widgets so that typing an input
-/// only rebuilds the result text, not the whole screen, formula chips or text
-/// fields.
+/// only rebuilds the result text, not the pickers or text fields.
 class ScienceScreen extends StatelessWidget {
   final String title;
   final String headerLabel;
@@ -47,7 +46,7 @@ class ScienceScreen extends StatelessWidget {
               uppercase: false,
             ),
             const SizedBox(height: AppSpacing.md),
-            _FormulaSelector(category: category),
+            _FormulaPicker(category: category),
             const SizedBox(height: AppSpacing.xxxl),
             _FormulaInputs(precision: precision),
             const SizedBox(height: AppSpacing.xxxl),
@@ -60,40 +59,96 @@ class ScienceScreen extends StatelessWidget {
   }
 }
 
-class _FormulaSelector extends StatelessWidget {
+/// Two native pull-downs: a topic (subcategory) picker and a formula picker
+/// whose rows show the equation in a small monospace line.
+class _FormulaPicker extends StatelessWidget {
   final String category;
-  const _FormulaSelector({required this.category});
+  const _FormulaPicker({required this.category});
 
   @override
   Widget build(BuildContext context) {
-    final formulas = context.read<ScienceProvider>().getFormulasByCategory(
-      category,
-    );
+    final science = context.read<ScienceProvider>();
+    final topics = science.getSubcategories(category);
+    final tokens = context.tokens;
 
-    return SizedBox(
-      height: 50,
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      borderRadius: BorderRadius.circular(tokens.radiusXLarge),
       child: Selector<ScienceProvider, Formula>(
-        selector: (_, science) => science.currentFormula,
-        builder: (context, currentFormula, _) {
-          return ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: formulas.length,
-            separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
-            itemBuilder: (context, index) {
-              final formula = formulas[index];
-              final isSelected = identical(formula, currentFormula);
-              return AppChip(
-                label: formula.title,
-                selected: isSelected,
-                onSelected: (_) {
-                  if (!isSelected) {
-                    context.read<ScienceProvider>().updateFormula(formula);
+        selector: (_, s) => s.currentFormula,
+        builder: (context, current, _) {
+          final formulas = science.getFormulasBySubcategory(
+            category,
+            current.subcategory,
+          );
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const _PickerLabel('TOPIC'),
+              AppDropdown<String>(
+                value: current.subcategory,
+                items: topics,
+                labelOf: (topic) => topic,
+                expanded: true,
+                semanticLabel: 'Topic',
+                onChanged: (topic) {
+                  final list = science.getFormulasBySubcategory(
+                    category,
+                    topic,
+                  );
+                  if (list.isNotEmpty) science.updateFormula(list.first);
+                },
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              const _PickerLabel('FORMULA'),
+              AppDropdown<Formula>(
+                value: current,
+                items: formulas,
+                labelOf: (formula) => formula.name,
+                subtitleOf: (formula) => formula.equation,
+                expanded: true,
+                semanticLabel: 'Formula',
+                onChanged: (formula) {
+                  if (!identical(formula, current)) {
+                    science.updateFormula(formula);
                   }
                 },
-              );
-            },
+              ),
+              if (current.equation != null) ...[
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  current.equation!,
+                  style: CosmicTypography.robotoMono.copyWith(
+                    fontSize: 13,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ],
           );
         },
+      ),
+    );
+  }
+}
+
+class _PickerLabel extends StatelessWidget {
+  const _PickerLabel(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+      child: Text(
+        text,
+        style: CosmicTypography.inter.copyWith(
+          fontSize: 10,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 1.6,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
       ),
     );
   }
@@ -198,6 +253,7 @@ class _ResultCard extends StatelessWidget {
     return Selector<ScienceProvider, String>(
       selector: (_, science) => science.result,
       builder: (context, result, _) {
+        // No box shadow: a blurred shadow repaints on every scroll frame.
         return AppSurface(
           variant: AppSurfaceVariant.card,
           width: double.infinity,
@@ -208,13 +264,6 @@ class _ResultCard extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: primary.withValues(alpha: 0.3),
-              blurRadius: 20,
-              offset: const Offset(0, 10),
-            ),
-          ],
           child: Column(
             children: [
               Text(

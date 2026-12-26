@@ -122,7 +122,7 @@ class GlassDesignConfig {
     this.backgroundGlowOpacity = 1.0,
     this.tabBarHeight = 54,
     this.tabBarHorizontalPadding = 21,
-    this.tabBarVerticalPadding = 8,
+    this.tabBarVerticalPadding = 4,
     this.tabBarIndicatorOpacity = 0.16,
     this.tabBarSelectedFontSize = 10.5,
     this.tabBarUnselectedFontSize = 10.5,

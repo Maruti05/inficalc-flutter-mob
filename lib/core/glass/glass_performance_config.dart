@@ -128,7 +128,7 @@ class GlassPerformanceConfig {
     }
 
     GlassQuality capTo(GlassQuality requested) {
-      return requested.index > ceiling.index ? ceiling : requested;
+      return requested.rank > ceiling.rank ? ceiling : requested;
     }
 
     final bool adaptive;
@@ -197,9 +197,17 @@ class GlassPerformanceConfig {
         ceiling == GlassQuality.premium &&
         !reduceMotion &&
         !lowPower;
+    // Automatic keeps controls and the tab bar on the lightest glass tier.
+    // Measured on Android GLES, the standard single-pass shader costs roughly
+    // 2-3x more raster time per frame during tab and page transitions.
+    final bool explicitStandard = preference == GlassQualityPreference.standard;
     final GlassQuality controlQuality = minimalOnly
         ? GlassQuality.minimal
-        : (explicitPremium ? GlassQuality.premium : GlassQuality.standard);
+        : (explicitPremium
+              ? GlassQuality.premium
+              : (explicitStandard
+                    ? GlassQuality.standard
+                    : GlassQuality.minimal));
 
     final warmupPremium = switch (tier) {
       GlassPerformanceTier.high => 20.0,
@@ -235,7 +243,8 @@ class GlassPerformanceConfig {
       enableGlassShaders: maxQuality != GlassQuality.minimal && !lowPower,
       controlQuality: controlQuality,
       tabBarIndicatorQuality: controlQuality,
-      tabBarBackgroundQuality: minimalOnly
+      tabBarBackgroundQuality:
+          minimalOnly || controlQuality == GlassQuality.minimal
           ? GlassQuality.minimal
           : GlassQuality.standard,
       ceiling: ceiling,

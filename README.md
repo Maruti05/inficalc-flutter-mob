@@ -68,8 +68,9 @@ rendering changes.
   brightness and primary colors for glass widgets on Flutter 3.50+.
 - Added a performance-first control/render policy:
   - automatic mode keeps adaptive quality negotiation for hero surfaces
-  - buttons, chips, inputs, menus, dialogs, sheets, keypad keys and the tab
-    bar run on the single-pass `standard` shader by default
+  - buttons, inputs, menus, dialogs, sheets and the tab bar run on the
+    lightest `minimal` glass tier by default; keypad keys are opaque solid
+    fills, and the display and tab bar keep glass
   - premium lens warp, high-quality masking and dynamic pointer lighting are
     opt-in through the explicit Premium preference on capable hardware
   - controls inside solid cards now inherit `GlassSurfaceStyle.solid`
@@ -113,10 +114,12 @@ rendering changes.
   ghosting behind the selected icon. Indicator quality remains capped to the
   standard single-pass shader.
 - Tuned the floating tab bar for smooth Android GLES interaction:
-  - compact floating bar: `54` height, `21` horizontal padding, `8` vertical
-    padding, `22` icon size, `10.5` label size
-  - adaptive-capped `standard` single-pass shader for the moving indicator
-  - `standard` static track with `groupBackdrop: true`
+  - compact floating bar: `54` height, `21` horizontal padding, `4` vertical
+    padding, `22` icon size, `10.5` label size, lifted `20` px above the
+    bottom edge so labels stay clear of the gesture zone
+  - minimal-tier glass for the moving indicator in automatic mode (capped by
+    the adaptive tier at runtime)
+  - `groupBackdrop: true` for the hoisted backdrop read
   - no lifted lens warp, no jelly bounce, no directional glow layer
   - spring-driven pill movement with subtle `scaleOnly` press feedback
   - transparent `Material` wrapper avoids missing-`Material` fallbacks
@@ -163,10 +166,14 @@ rendering changes.
 ### Science formulas
 
 - **Mathematics:** formulas with descriptions, real-world uses, history and
-  variable metadata
-- **Physics:** formulas, descriptions, variables and formula info cards
-- **Chemistry:** formulas, descriptions, variables and formula info cards
-- Shared inputs and chips backed by native glass components
+  variable metadata, grouped into Geometry, Algebra, Vectors & Matrices and
+  Combinatorics
+- **Physics:** grouped into Mechanics, Matter & Fluids and Electricity
+- **Chemistry:** grouped into Gases, Solutions and Energy & Acidity
+- Each screen has a **Topic** pull-down (subcategory) and a **Formula**
+  pull-down. Formula rows show the equation in a small monospace line.
+- New formulas are added by setting `category` and `subcategory` on a
+  `Formula` in `lib/data/formulas.dart`; the pickers update automatically.
 - Formula information card with reusable segmented tabs
 
 ### Unit Converter
@@ -427,12 +434,12 @@ Additional rules:
 - **Reduce motion** disables jelly, press scale, dynamic lighting and
   background animation.
 - **Automatic mode (default):** adaptive quality and frame-time hysteresis stay
-  active for hero glass, while dense controls and chrome use single-pass
-  `standard` rendering. Dynamic lighting, lifted lens warp and high-quality
-  masking for controls are off unless the user explicitly selects **Premium**
-  on capable hardware. The floating tab bar always uses masked clipping so
-  selected/unselected icons never ghost over each other, with its indicator
-  shader capped to the standard tier.
+  active for hero glass, while controls and chrome use the `minimal` tier.
+  The standard shader is used only when the user selects **Standard**.
+  Dynamic lighting, lifted lens warp and high-quality masking for controls are
+  off unless the user explicitly selects **Premium** on capable hardware. The
+  floating tab bar always uses masked clipping so selected/unselected icons
+  never ghost over each other.
 - **Explicit Premium:** on capable hardware (`high` tier, shader support and no
   power saver) opts into premium control/overlay quality, lifted lens optics,
   high-quality masking and pointer-driven dynamic lighting.
@@ -461,13 +468,16 @@ Settings displays the active tier and detected performance profile.
   `AppScaffoldBackgroundScope`.
 - `GlassTabBar.bottom` uses `groupBackdrop: true` to share the scaffold's
   hoisted backdrop read.
-- Static tab track uses `standard` quality; the moving indicator uses
-  `tabBarIndicatorQuality` (standard in automatic mode), capped by the active
-  adaptive tier at runtime.
+- The moving tab indicator uses `tabBarIndicatorQuality` (minimal in automatic
+  mode), capped by the active adaptive tier at runtime.
 - Tab bar uses the masked dual-layer path (`MaskingQuality.high`) so the
   selected icon/label cannot ghost over the unselected copy; lens magnification,
   jelly physics and glow are disabled, and the moving indicator/static track
-  stay on the fast standard shader tier. At rest no `saveLayer` clip is used.
+  stay on the minimal tier in automatic mode. At rest no `saveLayer` clip is
+  used.
+- Quality caps compare `GlassQuality.rank` (premium > standard > minimal),
+  never the enum index. The package declares `standard` before `premium`, so
+  index comparisons incorrectly raised controls to premium on capable devices.
 - The Science extra-button menu is scoped to the control quality hint, keeping
   popover rendering lightweight where supported.
 - Shared `AppButton`, `AppIconButton`, `CalculatorButton`, `AppChip`,

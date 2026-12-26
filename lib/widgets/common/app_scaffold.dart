@@ -30,6 +30,38 @@ class AppScaffoldBackgroundScope extends InheritedWidget {
       oldWidget.transparent != transparent;
 }
 
+class _EmbeddedHeader extends StatelessWidget {
+  const _EmbeddedHeader({
+    required this.title,
+    required this.leading,
+    required this.actions,
+  });
+
+  final Widget title;
+  final Widget? leading;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      type: MaterialType.transparency,
+      child: SizedBox(
+        height: 56,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            children: [
+              ?leading,
+              Expanded(child: title),
+              ...actions,
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Application-wide scaffold that uses [GlassScaffold] + [GlassAppBar] in
 /// glass mode and transparent Material chrome over the same ambient background
 /// in solid/battery fallback mode.
@@ -94,6 +126,26 @@ class AppScaffold extends StatelessWidget {
         child: body,
       ),
     );
+
+    // Pages hosted by the tab shell already sit inside the shell's glass
+    // scaffold. A second nested GlassScaffold + blurred GlassAppBar per page
+    // doubled the backdrop passes on every tab switch, so embedded pages use a
+    // plain header row instead.
+    if (embedded) {
+      return Column(
+        children: [
+          SafeArea(
+            bottom: false,
+            child: _EmbeddedHeader(
+              title: titleWidget,
+              leading: leadingWidget,
+              actions: actions,
+            ),
+          ),
+          Expanded(child: safeBody),
+        ],
+      );
+    }
 
     if (runtime.solidFallback) {
       return Stack(

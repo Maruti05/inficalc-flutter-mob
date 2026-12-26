@@ -16,6 +16,18 @@ enum GlassQualityPreference {
   batterySaver,
 }
 
+/// Quality ordering for caps and comparisons. The package's enum declaration
+/// order is not a ranking (`standard` is declared before `premium`), so never
+/// compare [GlassQuality.index] directly.
+extension GlassQualityRank on GlassQuality {
+  /// Higher is better: premium > standard > minimal.
+  int get rank => switch (this) {
+    GlassQuality.premium => 3,
+    GlassQuality.standard => 2,
+    GlassQuality.minimal => 1,
+  };
+}
+
 extension GlassQualityPreferenceX on GlassQualityPreference {
   String get label => switch (this) {
     GlassQualityPreference.automatic => 'AUTO',
